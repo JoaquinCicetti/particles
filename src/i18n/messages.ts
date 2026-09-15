@@ -271,6 +271,8 @@ export const M = defineMessages({
 
   // ── /hardware: the Growcast + device page (manual §2–§4 + labels printed on the device)
   hwNav: { id: 'hw.nav', defaultMessage: 'HARDWARE' },
+  // the software page's own strings live in src/software/i18n; only the nav label is shared
+  swNav: { id: 'sw.nav', defaultMessage: 'SOFTWARE' },
   hwDocTitle: { id: 'hw.docTitle', defaultMessage: 'Hardware — Growcast' },
   hwKicker: { id: 'hw.kicker', defaultMessage: '01 — DISPOSITIVOS' },
   hwTitle: { id: 'hw.title', defaultMessage: 'Growcast<accent>+</accent>' },

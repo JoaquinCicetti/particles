@@ -3,6 +3,7 @@ import { FormattedMessage, useIntl, type MessageDescriptor } from 'react-intl'
 import { Link } from 'react-router'
 import { Canvas } from '@react-three/fiber'
 import { M } from '../i18n/messages'
+import { SOFTWARE_PATH } from '../lib/route'
 import ContactCta from '../ui/ContactCta'
 import ContactDialog from '../ui/ContactDialog'
 import LangPicker from '../ui/LangPicker'
@@ -193,6 +194,7 @@ export default function HardwarePage() {
             <i aria-hidden />
             {t(M.hwNav)}
           </span>
+          <Link to={SOFTWARE_PATH}>{t(M.swNav)}</Link>
           <a href="#contact">{t(M.navContacto)}</a>
         </div>
         <div className="nav-right">

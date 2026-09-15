@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react'
 import { M } from '../i18n/messages'
-import { HARDWARE_PATH } from '../lib/route'
+import { HARDWARE_PATH, SOFTWARE_PATH } from '../lib/route'
 import { scrollToSection } from '../lib/scroll'
 
 /**
@@ -20,7 +20,10 @@ export const NAV = [
 ] as const
 
 /** Other pages of the site, listed after the sections; these are router links, not anchors. */
-export const PAGES = [{ path: HARDWARE_PATH, msg: M.hwNav }] as const
+export const PAGES = [
+  { path: HARDWARE_PATH, msg: M.hwNav },
+  { path: SOFTWARE_PATH, msg: M.swNav },
+] as const
 
 /** Click handler for `href="#id"` links: jump there without a native fragment scroll. */
 export function onAnchorClick(e: MouseEvent<HTMLAnchorElement>) {

@@ -60,7 +60,7 @@ export default {
       },
       fontFamily: {
         sans: ['Aeonik', 'system-ui', 'sans-serif'],
-        mono: ['IBM Plex Mono', 'monospace'],
+        mono: ['Aeonik', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         'accordion-down': {

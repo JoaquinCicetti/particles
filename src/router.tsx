@@ -1,6 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import RootLayout, { RouteFallback } from './Root'
-import { DESIGNER_PATHS, HARDWARE_PATH, LEGACY_PATHS, LEGAL_PATHS, loadDesigner } from './lib/route'
+import { DESIGNER_PATHS, HARDWARE_PATH, LEGACY_PATHS, LEGAL_PATHS, SOFTWARE_PATH, loadDesigner } from './lib/route'
 
 /**
  * Every view is its own chunk, fetched by its route: the designer never pulls
@@ -24,6 +24,7 @@ export const router = createBrowserRouter([
         children: Object.values(DESIGNER_PATHS).map((path) => ({ path, element: null })),
       },
       { path: HARDWARE_PATH, lazy: async () => ({ Component: (await import('./hardware/HardwarePage')).default }) },
+      { path: SOFTWARE_PATH, lazy: async () => ({ Component: (await import('./software/SoftwarePage')).default }) },
       ...Object.values(LEGAL_PATHS).map((path) => ({ path, lazy: legal })),
       ...Object.entries(LEGACY_PATHS).map(([from, to]) => ({ path: from, element: <Navigate to={to} replace /> })),
       { path: '*', lazy: async () => ({ Component: (await import('./legal/LegalPage')).NotFoundRoute }) },

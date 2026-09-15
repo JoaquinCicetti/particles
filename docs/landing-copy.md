@@ -159,3 +159,54 @@ soportes de pared, «Industria Argentina».
 | hw.eco.title | Un equipo, sus sensores y sus salidas. | §3.2 |
 | hw.eco.1–3 | Growcast + · Tres salidas · Temperatura, humedad y CO₂ | §2, §3.4, §3.1 |
 | (soluciones) | reutiliza solutions.title/body y los kicker/title/lede de silos, cultivo y maduración | ya mapeados |
+
+## Software (`/software`)
+
+La página de la plataforma. Además del manual del cliente, la fuente es el **manual de usuario del
+producto** (la wiki de Growcast, leída por su MCP con `get_doc`): cada página se cita como
+`/wiki/...`. Los números de las maquetas (24,6 °C, códigos de lote, fechas) son ilustrativos y la
+página lo dice (`sw.mockNote`). **Sin nombres de personas**: operario, turno de noche, administrador.
+
+Lo que la maqueta de diseño decía y **no** va, porque ninguna fuente lo sostiene: alertas por
+WhatsApp, escalamiento «al siguiente responsable», «lecturas cada 30 s», «histórico sin recorte»,
+«64 reglas», «histéresis por nodo», «prioridad entre equipos», «simulación sobre el histórico»,
+«usuarios ilimitados», «registro inmutable», «14 herramientas expuestas», «copia local de 30 días».
+
+| Clave | Texto | Fuente |
+|---|---|---|
+| sw.hero.title | La sala, en una pantalla. | §3.2 "desde un mismo lugar y en un dispositivo" |
+| sw.hero.lede | Condiciones actuales, gráficos históricos, alertas, automatizaciones y la trazabilidad de cada lote, desde un mismo lugar y en un dispositivo. Una plataforma para salas, silos, tanques y establecimientos. | §3.2, §3.3, §4.6 |
+| sw.beat.1 | Monitoreo — Cada variable, cada salida y cada sala en una misma vista: condiciones actuales, comparación entre sectores y gráficos históricos. | §3.3, `/wiki/monitor/dashboards` |
+| sw.beat.2 | Automatizaciones — Condiciones combinadas, rangos horarios y acciones sobre las salidas, con plantillas o pieza por pieza. La lógica corre en el equipo. | §4.3, `/wiki/control/advanced-automations` ("la lógica corre en el dispositivo") |
+| sw.beat.3 | Alarmas — Umbrales por variable y por sala. Cuando una alarma se dispara queda registrada y avisa por push, Telegram o mail, hasta que alguien la reconoce. | `/wiki/monitor/alarms`, `/wiki/notifications` |
+| sw.beat.5 | Trazabilidad — Cada medición, alarma, automatización y tarea queda en el historial del lote, a nombre de quien la hizo. | §3.5 "Todo queda registrado", `/wiki/monitor/activity` |
+| sw.beat.4 | Agentes — Por MCP, un asistente de IA lee sus salas, variables, lotes y eventos, responde con datos reales y registra el trabajo del día. | `/wiki/management/mcp` |
+| sw.card.* | Tarjetas conceptuales de la escena, una sola noche contada seis veces: la ventana de la app con sus últimos eventos, la analítica (HR, temperatura y el deshumidificador que la regla enciende), la alarma (PUSH · TELEGRAM · MAIL), la regla como cadena de nodos (condición → retardo → Y con rango horario → salida), el historial del lote y la pregunta al asistente. Valores ilustrativos. | `/wiki/notifications` (canales), `/wiki/control/advanced-automations` (condición, retardo, grupo, rango horario; "la salida se apaga al instante"), `/wiki/traceability/analytics`, `/wiki/monitor/activity` |
+| sw.mod.1 | Monitoreo en tiempo real — sin depender de recorridas. Chips: TEMP · HR · CO₂ · SUSTRATO · VPD | §4.1, §3.1 |
+| sw.mod.2 | Automatizaciones — mediciones, horarios e intervalos, combinados entre sí. Plantillas o lógica avanzada por nodos. | §4.3, `/wiki/control/automations`, `/wiki/control/advanced-automations` |
+| sw.mod.3 | Trazabilidad — cada lote con su ambiente, sus tareas y quién las hizo. Informe por sala, lote, ciclo o ejemplar. | §4.6, `/wiki/traceability/informs`, `/wiki/monitor/activity` |
+| sw.mod.4 | Paneles a medida — varios paneles por organización, widgets por pregunta. | `/wiki/monitor/dashboards` |
+| sw.mod.5 | Planificación — lotes activos con su día de producción, calendario de tareas por sala y tareas por estado. | `/wiki/management/lots`, `/wiki/monitor/widgets` |
+| sw.mod.6 | Analítica — varias variables sobre un mismo eje de tiempo, capas de eventos y exportación a CSV. | `/wiki/traceability/analytics` |
+| sw.mod.7 | Alarmas — umbral, estado esperado y reconocimiento. Aviso por push, Telegram o mail. | `/wiki/monitor/alarms`, `/wiki/notifications` |
+| sw.mod.8 | MCP · asistentes de IA — consulta, registra y pide confirmación antes de tocar el hardware. Chips: CLAUDE · CHATGPT · GEMINI | `/wiki/management/mcp` |
+| sw.panels.* | Cada pregunta, su panel — widgets de calendario, insumos, estado de hardware, dinámicas, comparación de ciclos y alarmas; se acomodan en la grilla, se guardan como panel, quedan para toda la organización. | `/wiki/monitor/dashboards`, `/wiki/monitor/widgets` |
+| sw.w.* | Nombres de widgets tal como los lista el manual del producto (Calendario, Insumos, Activaciones, Hardware, Dinámicas, Comparación de ciclos, Gantt de ciclos, Alarmas); valores ilustrativos | `/wiki/monitor/widgets` |
+| sw.plan.* | El equipo sabe qué toca hoy — lotes con día de producción, calendario, tareas; cada persona con su rol (Operario, Cultivador, Administrador) | `/wiki/management/lots`, `/wiki/traceability/lot-history`, `/wiki/management/team` |
+| (etapas, salas, tareas) | Maduración · Curado · Secado · Almacenaje; Sala 2, Cámara 1; Limpieza, Aplicación fitosanitaria, Medición manual — genéricos a todos los rubros, nunca los de un cultivo | §5 (rubros) |
+| sw.ana.* | Todas las series, un mismo eje de tiempo — capas de eventos (desconexiones, cambios manuales, cambios por automatización, alarmas, tareas); salidas como % de tiempo activas; mín / prom / máx; Exportar CSV | `/wiki/traceability/analytics` |
+| sw.rules.* | Lógica, no casillas — condiciones, rangos horarios, retardos (5 s – 6 h), osciladores, grupos Y / O; Agente · Editor · Simulador; memoria del equipo | `/wiki/control/advanced-automations`, `/wiki/simulator` |
+| sw.trace.* | Cada lote, con toda su historia — genealogía (clonar) y variedad, salas con sus variables, tareas con sus demoras, insumos (fitosanitario, desinfectante — nunca agua ni nutrientes, que suenan a cultivo), alarmas reconocidas; encabezado del informe (tareas / total, insumos, alarmas, duración); consumo por semana; informe PDF; CSV; "a nombre de quien lo hizo" | `/wiki/traceability/informs` (encabezado y línea de tiempo), `/wiki/traceability/genealogy`, `/wiki/management/lots`, `/wiki/traceability/analytics`, `/wiki/monitor/activity` |
+| sw.gen.* | Tarjetas del árbol: variedad, cantidad, creado, rendimiento, calidad, archivado / activo; arista «Clonar» | `/wiki/traceability/genealogy`, `/wiki/management/lots` |
+| sw.mcp.* | Sus datos, como herramientas — lee salas, variables, lotes, ciclos, tareas y paneles; Claude, ChatGPT, Gemini; rol de su cuenta; confirmación antes de actuar sobre el hardware. Conversación marcada como ilustrativa. | `/wiki/management/mcp` |
+| sw.faq.1 | La plataforma trabaja con los equipos Growcast… | §2 |
+| sw.faq.2 | Las automatizaciones corren en el propio equipo… estado de seguridad | `/wiki/control/advanced-automations` |
+| sw.faq.3 | Roles: Operario, Cultivador, Administrador; invitación | `/wiki/management/team` |
+| sw.faq.4 | Push, Telegram o mail; cada usuario elige; queda en Actividad | `/wiki/notifications`, `/wiki/monitor/alarms` |
+| sw.faq.5 | Paneles propios, de la organización | `/wiki/monitor/dashboards` |
+| sw.faq.6 | Qué es MCP | `/wiki/management/mcp` |
+| sw.faq.7 | Qué puede hacer el asistente; confirmación; no elimina ni administra usuarios | `/wiki/management/mcp` |
+| sw.faq.8 | CSV desde Analítica; informes PDF, enlace, correo | `/wiki/traceability/analytics`, `/wiki/traceability/informs` |
+| sw.faq.9 | Suscripción; plan PRO; historial según plan | `/wiki/control/advanced-automations`, `/wiki/traceability/analytics` |
+| sw.faq.10 | En la nube de Growcast | §2 "datos en la nube" |
+| (contacto) | reutiliza contact.* y finale.fine | ya mapeados |

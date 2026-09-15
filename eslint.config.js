@@ -22,11 +22,11 @@ export default defineConfig([
     },
   },
   {
-    // shadcn generates these verbatim from its registry, and its canonical
-    // shape exports a component next to its cva variants. Keeping the files
-    // unedited is what lets a component be re-added or copied from the app
-    // repo without a diff, so the fast-refresh rule yields here instead.
-    files: ['src/components/ui/**/*.{ts,tsx}'],
+    // shadcn and Kibo UI generate these from their registries, and their
+    // canonical shape exports a component next to its cva variants. Keeping
+    // the files close to the registry is what lets a component be re-added or
+    // copied from the app repo without a diff, so the fast-refresh rule yields.
+    files: ['src/components/**/*.{ts,tsx}'],
     rules: {
       'react-refresh/only-export-components': 'off',
     },

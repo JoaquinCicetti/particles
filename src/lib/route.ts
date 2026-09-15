@@ -21,6 +21,9 @@ export const LEGAL_PATHS = {
 /** The hardware product page: the Growcast + device, its sensor and its salidas. */
 export const HARDWARE_PATH = '/hardware'
 
+/** The software product page: the platform — paneles, automatizaciones, alarmas, trazabilidad, MCP. */
+export const SOFTWARE_PATH = '/software'
+
 /** The site's first URLs were Spanish; links out there still point at them. */
 export const LEGACY_PATHS: Record<string, string> = {
   '/disenador': DESIGNER_PATHS.grow,
