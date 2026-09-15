@@ -24,7 +24,7 @@ export function setSection(id: string | null) {
   scrollState.section = id
   // The hash follows the section you are actually looking at, INCLUDING back
   // to nothing: scrolling up out of the solutions used to leave a stale
-  // #cultivo in the bar forever.
+  // #growing in the bar forever.
   history.replaceState(history.state, '', id ? `#${id}` : bareUrl())
   window.dispatchEvent(new CustomEvent(SECTION_EVENT, { detail: id }))
 }

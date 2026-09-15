@@ -1,9 +1,10 @@
 import { useEffect, useRef, type MouseEvent } from 'react'
 import { useIntl } from 'react-intl'
+import { Link } from 'react-router'
 import { M } from '../i18n/messages'
 import LangPicker from './LangPicker'
 import LegalLinks from './LegalLinks'
-import { HOME, NAV, onAnchorClick } from './nav'
+import { HOME, NAV, PAGES, onAnchorClick } from './nav'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
@@ -86,6 +87,12 @@ export default function MenuSheet({ open, onClose }: { open: boolean; onClose: (
               <span className="sheet-num">0{i + 1}</span>
               {intl.formatMessage(n.msg)}
             </a>
+          ))}
+          {PAGES.map((pg) => (
+            <Link key={pg.path} to={pg.path} className="sheet-link sheet-page" onClick={onClose}>
+              <span className="sheet-num">→</span>
+              {intl.formatMessage(pg.msg)}
+            </Link>
           ))}
         </nav>
         <LegalLinks className="sheet-legal" />

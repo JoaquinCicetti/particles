@@ -73,7 +73,7 @@ const SOLUTIONS: Solution[] = [
     design: { path: DESIGNER_PATHS.silo, cta: M.silosDesignCta, note: M.silosDesignNote },
   },
   {
-    id: 'cultivo',
+    id: 'growing',
     n: '02',
     kicker: M.cultivoKicker,
     title: M.cultivoTitle,
@@ -102,7 +102,7 @@ const SOLUTIONS: Solution[] = [
     design: { path: DESIGNER_PATHS.grow, cta: M.cultivoDesignCta, note: M.designNote },
   },
   {
-    id: 'maduracion',
+    id: 'ripening',
     n: '03',
     kicker: M.maduracionKicker,
     title: M.maduracionTitle,
@@ -133,9 +133,9 @@ const SOLUTIONS: Solution[] = [
 ]
 
 const FIGURES: Record<string, React.ReactNode> = {
-  cultivo: <GrowRoomFigure />,
+  growing: <GrowRoomFigure />,
   silos: <SiloFigure />,
-  maduracion: <CuringRoomFigure />,
+  ripening: <CuringRoomFigure />,
 }
 
 export default function Solutions({ onContact }: { onContact: () => void }) {
@@ -296,7 +296,7 @@ export default function Solutions({ onContact }: { onContact: () => void }) {
         </section>
       ))}
 
-      <section id="contacto" className="sol sol-contact">
+      <section id="contact" className="sol sol-contact">
         <span className="kicker">
           <FormattedMessage {...M.contactKicker} />
         </span>

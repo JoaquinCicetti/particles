@@ -4,45 +4,33 @@ import { PerspectiveCamera, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import deviceUrl from './media/device.glb?url'
-import type { Pose } from './scroll'
+import { deg, type Focus, type Pose } from './scroll'
 
 /**
  * The Growcast + device from the client's CAD export (meshopt-compressed, see
- * raw/hardware). The parts keep their CAD names, so the cover, the rear panel,
- * the side acrylics and the front electronics can slide apart for the exploded
- * view. Everything that moves is driven from a ref (a `Pose`, see scroll.ts),
- * once per frame: scrolling never re-renders React.
+ * scripts/hardware-assets.sh). The scroll hands it a target `Pose` — an orbit
+ * angle, a zoom and which part to centre — and the model eases toward it every
+ * frame, so the camera glides from the ports to the antenna to the salidas as
+ * the story goes by. Nothing here re-renders React.
  */
 
-/** Part groups by CAD name, and how far (model units) and which way each slides. */
-const PARTS: [RegExp, THREE.Vector3][] = [
-  // cover + its four screws and standoffs (the ones at the top edge)
-  [/^01193w0003$|^2\.004$|^08001w0056\.00[4-7]$|^pan_head_phillip_mc_screw_m2\.01[0156]$/, new THREE.Vector3(0, 95, 0)],
-  // rear panel: the three salidas, their labels, the IEC inlet, bolts
-  [/^01193w0004|^SALIDA |^1\.004$|^MAI-ELE-INT|^Bolt\.|^Nut\./, new THREE.Vector3(0, 0, -85)],
-  [/^Acrilico grande$/, new THREE.Vector3(55, 0, 0)],
-  [/^Acrilico grande\.001$/, new THREE.Vector3(-55, 0, 0)],
-  // front electronics: LED board, RJ45s, antenna and its connector
-  [/^placa-leds|^AlexisJC|^SOLID\.(092|200)$|^ant\.step$|^conn_body|^SMA_threads|^socket\.step$|^COMPOUND|^08002w0051|^3\.002$/, new THREE.Vector3(0, 0, 38)],
-]
+/** The parts the story looks at, by CAD name; several names average to one point. */
+const FOCUS_NODES: Record<Exclude<Focus, 'center'>, string[]> = {
+  ports: ['SOLID.092', 'SOLID.200', 'COMPOUND.012'], // the three RJ45s: SENSORES · DISPOSITIVOS · ETHERNET
+  antenna: ['ant.step'],
+  outputs: ['SALIDA 1', 'SALIDA 2', 'SALIDA 3', 'MAI-ELE-INT'],
+  leds: ['placa-leds PCB.step'],
+}
 
-type Part = { node: THREE.Object3D; rest: THREE.Vector3; dir: THREE.Vector3 }
-
-/** One clone per view (an object can't hang from two scenes); geometry and materials stay shared. */
 function useDevice() {
   const { scene } = useGLTF(deviceUrl, false, true)
   return useMemo(() => {
     const root = scene.clone(true)
-    const parts: Part[] = []
+    const byName = new Map<string, THREE.Object3D>()
     let stray: THREE.Object3D | null = null
     root.traverse((o) => {
       if (o.name === 'Plane') stray = o // a flat ground plane left in the export
-      for (const [re, dir] of PARTS) {
-        if (re.test(o.name)) {
-          parts.push({ node: o, rest: o.position.clone(), dir })
-          break
-        }
-      }
+      byName.set(o.name, o)
     })
     if (stray) (stray as THREE.Object3D).removeFromParent()
     // the export's top node carries the CAD's axis swap; the parts under it
@@ -55,11 +43,27 @@ function useDevice() {
     const center = box.getCenter(new THREE.Vector3())
     // longest side = 2 units, so the camera below frames it at any aspect
     const k = 2 / Math.max(size.x, size.y, size.z)
-    return { root, parts, center, k }
+    const focus = { center: new THREE.Vector3() } as Record<Focus, THREE.Vector3>
+    for (const key of Object.keys(FOCUS_NODES) as (keyof typeof FOCUS_NODES)[]) {
+      const v = new THREE.Vector3()
+      const tmp = new THREE.Vector3()
+      let n = 0
+      for (const name of FOCUS_NODES[key]) {
+        const node = byName.get(name)
+        if (!node) continue
+        v.add(node.getWorldPosition(tmp))
+        n++
+      }
+      if (n) v.divideScalar(n)
+      focus[key] = v.sub(center)
+    }
+    focus.antenna.y += 0.22 // the rod, not its base
+    focus.leds.y += 0.06 // the LED row sits above the board's centre
+    return { root, center, k, focus }
   }, [scene])
 }
 
-/** Studio light for dark plastic: a neutral room reflected in the housing, keyed from above right, lime from behind. */
+/** Studio light for near-black plastic: a neutral room in the housing, a hard key, a fill from the camera, lime from behind. */
 function Studio() {
   const gl = useThree((s) => s.gl)
   const env = useMemo(() => {
@@ -71,9 +75,7 @@ function Studio() {
   useEffect(() => () => env.dispose(), [env])
   return (
     <>
-      {/* attaches to this view's scene as `environment`; a dim room keeps the plastic from going grey */}
       <primitive object={env} attach="environment" />
-      {/* the housing is near-black plastic: it needs a hard key, a fill from the camera and a lime rim to read */}
       <hemisphereLight args={['#f2f2f4', '#26262c', 0.9]} />
       <directionalLight position={[3, 5, 4]} intensity={3.2} color="#f7f8f2" />
       <directionalLight position={[0, 1.5, 6]} intensity={1.4} color="#e9eaf0" />
@@ -82,20 +84,21 @@ function Studio() {
   )
 }
 
+const ease = (a: number, b: number, dt: number) => a + (b - a) * Math.min(1, dt * 5)
+
 export default function DeviceModel({
   pose,
-  idle = false,
   onReady,
 }: {
   pose: RefObject<Pose>
-  idle?: boolean
-  /** fires once the model is in the scene (the GLB has loaded), so a poster can step aside */
+  /** fires once the model is in the scene (the GLB has loaded), so the loading note can go */
   onReady?: () => void
 }) {
-  const { root, parts, center, k } = useDevice()
+  const { root, center, k, focus } = useDevice()
   const pivot = useRef<THREE.Group>(null)
-  // the idle turn accumulates here, on top of whatever pose the page sets
-  const spin = useRef(0)
+  // the eased state: where the model is now, chasing the scroll's target
+  const cur = useRef({ rotY: -30, rotX: 12, zoom: 1, f: new THREE.Vector3() })
+  const scratch = useMemo(() => ({ f: new THREE.Vector3(), euler: new THREE.Euler() }), [])
 
   useEffect(() => {
     onReady?.()
@@ -103,19 +106,31 @@ export default function DeviceModel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
     const p = pose.current
     const g = pivot.current
     if (!p || !g) return
-    if (idle) spin.current += Math.min(dt, 0.05) * 0.3
-    g.rotation.set(p.rotX, p.rotY + spin.current, 0)
-    g.scale.setScalar(k * p.zoom)
-    for (const q of parts) q.node.position.copy(q.rest).addScaledVector(q.dir, p.explode)
+    const c = cur.current
+    c.rotY = ease(c.rotY, p.rotY, dt)
+    c.rotX = ease(c.rotX, p.rotX, dt)
+    c.zoom = ease(c.zoom, p.zoom, dt)
+    scratch.f.lerpVectors(focus[p.from], focus[p.to], p.t)
+    c.f.lerp(scratch.f, Math.min(1, dt * 5))
+    // a breath of life on top of the scroll pose
+    const t = state.clock.elapsedTime
+    const ry = deg(c.rotY + Math.sin(t * 0.5) * 2)
+    const rx = deg(c.rotX + Math.sin(t * 0.37) * 1)
+    const s = k * c.zoom
+    g.rotation.set(rx, ry, 0)
+    g.scale.setScalar(s)
+    // slide the pivot so the part in focus sits where the camera looks
+    scratch.euler.set(rx, ry, 0)
+    g.position.copy(c.f).multiplyScalar(s).applyEuler(scratch.euler).negate()
   })
 
   return (
     <>
-      <PerspectiveCamera makeDefault fov={28} position={[0, 0.55, 5.6]} onUpdate={(c) => c.lookAt(0, -0.05, 0)} />
+      <PerspectiveCamera makeDefault fov={28} position={[0, 0.3, 5.6]} onUpdate={(c) => c.lookAt(0, 0, 0)} />
       <Studio />
       <group ref={pivot}>
         <primitive object={root} position={[-center.x, -center.y, -center.z]} />

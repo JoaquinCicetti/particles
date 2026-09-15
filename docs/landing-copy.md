@@ -115,9 +115,9 @@ una zona, como una sala en la app: una sala de cultivo, un silo (o celda) o una 
 
 | Clave | Texto | Destino |
 |---|---|---|
-| sol.cultivo.designCta | Diseñe su sala | /disenador |
-| sol.silos.designCta | Diseñe su silo | /disenador/silos |
-| sol.maduracion.designCta | Diseñe su cámara | /disenador/maduracion |
+| sol.cultivo.designCta | Diseñe su sala | /designer |
+| sol.silos.designCta | Diseñe su silo | /designer/silos |
+| sol.maduracion.designCta | Diseñe su cámara | /designer/curing |
 | sol.designNote | ÁRMELA EN 3D Y PIDA SU COTIZACIÓN · GRATIS, SIN REGISTRO | sala, cámara |
 | sol.silos.designNote | ÁRMELO EN 3D Y PIDA SU COTIZACIÓN · GRATIS, SIN REGISTRO | silo |
 
@@ -136,7 +136,10 @@ La página del equipo Growcast +. Los nombres de producto salen de lo impreso en
 (SALIDA 1–3, SENSORES, DISPOSITIVOS, ETHERNET) y de los archivos del cliente
 (`SENSOR THC` = temperatura, humedad, CO₂). Todo lo demás es el manual. **No hay ficha
 técnica ni FAQ**: el manual no da valores (relés, bus, IP, memoria, conectividad, OTA),
-así que hasta que ingeniería los confirme no se publican.
+así que la ficha y el FAQ llevan el aviso «valores / respuestas de maqueta — a confirmar»
+hasta que ingeniería los confirme. Lo que sí es del equipo real: entrada IEC 220 V, tres
+tomacorrientes con «MÁX 10A», puertos SENSORES · DISPOSITIVOS · ETHERNET, antena, LEDs,
+soportes de pared, «Industria Argentina».
 
 | Clave | Texto | Fuente |
 |---|---|---|

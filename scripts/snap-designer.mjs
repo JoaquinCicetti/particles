@@ -67,17 +67,17 @@ const flushed = () => wait(600)
 // every designer also carries Growcast's four devices and one free-form peripheral (1 output)
 const GROWCAST = ['Growcast+', 'Growcast Industria (tablero)', 'Módulo de control', 'Expansor', 'Otro periférico']
 const CATALOGS = {
-  '/disenador': {
+  '/designer': {
     sensors: 6,
     outputs: 5,
     labels: ['Rack', 'Mesa de cultivo', 'TEROS 12', 'Temperatura y presión', 'Humedad de suelo', ...GROWCAST],
   },
-  '/disenador/silos': {
+  '/designer/silos': {
     sensors: 3,
     outputs: 3,
     labels: ['Aireador', 'Extractor', 'Temperatura y humedad interior', 'CO₂', 'Temperatura y humedad exterior', ...GROWCAST],
   },
-  '/disenador/maduracion': {
+  '/designer/curing': {
     sensors: 2,
     outputs: 7,
     labels: ['Estantería para quesos', 'Colgadero para chacinados', 'Pallet / estiba', 'Carro móvil', 'Equipo de frío', ...GROWCAST],
@@ -101,7 +101,7 @@ for (const [route, want] of Object.entries(CATALOGS)) {
 }
 
 // ── a silo IS the zone: equipment and sensors go inside it and on its roof ──
-await openFresh('/disenador/silos')
+await openFresh('/designer/silos')
 for (const l of ['Extractor', 'Temperatura y humedad interior', 'CO₂', 'Temperatura y humedad exterior', 'Aireador']) {
   await clickLib(l)
 }
@@ -148,8 +148,8 @@ await clickText('.dz-lib-panel button', 'Silo')
 await wait(300)
 
 // ── switching designers keeps each one's tabs apart ──
-await page.evaluate(() => [...document.querySelectorAll('.dz-kindnav a')].find((a) => a.getAttribute('href') === '/disenador/maduracion')?.click())
-await page.waitForFunction(() => location.pathname === '/disenador/maduracion')
+await page.evaluate(() => [...document.querySelectorAll('.dz-kindnav a')].find((a) => a.getAttribute('href') === '/designer/curing')?.click())
+await page.waitForFunction(() => location.pathname === '/designer/curing')
 await wait(500)
 check('switch goes to the curing designer', (await tabNames()).every((n) => /^Cámara/.test(n)), (await tabNames()).join(', '))
 await page.goBack()
@@ -175,15 +175,15 @@ const badFile = {
 }
 fs.writeFileSync(path.join(TMP, 'silo.growcast.json'), JSON.stringify(siloFile))
 fs.writeFileSync(path.join(TMP, 'mixed.growcast.json'), JSON.stringify(badFile))
-await page.goto(`${BASE}/disenador`, { waitUntil: 'networkidle0' })
+await page.goto(`${BASE}/designer`, { waitUntil: 'networkidle0' })
 await page.waitForSelector('.dz canvas')
 let input = await page.$('.dz-actions input[type=file]')
 await input.uploadFile(path.join(TMP, 'silo.growcast.json'))
-await page.waitForFunction(() => location.pathname === '/disenador/silos', { timeout: 5000 }).catch(() => {})
+await page.waitForFunction(() => location.pathname === '/designer/silos', { timeout: 5000 }).catch(() => {})
 await wait(500)
 check(
   'a silo file imported on the grow page opens in the silo designer',
-  new URL(page.url()).pathname === '/disenador/silos' &&
+  new URL(page.url()).pathname === '/designer/silos' &&
     (await page.$eval('.dz-tab.is-active .dz-tab-name', (e) => e.textContent)) === 'Silo importado',
   new URL(page.url()).pathname,
 )
@@ -205,7 +205,7 @@ const legacy = {
   version: 1,
 }
 await page.evaluate((v) => localStorage.setItem('gc_designer_v1', JSON.stringify(v)), legacy)
-await page.goto(`${BASE}/disenador`, { waitUntil: 'networkidle0' })
+await page.goto(`${BASE}/designer`, { waitUntil: 'networkidle0' })
 await page.waitForSelector('.dz canvas')
 await wait(500)
 check(
@@ -219,7 +219,7 @@ const phone = await browser.newPage()
 await spanish(phone)
 await phone.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
 phone.on('pageerror', (e) => logs.push(`[mobile] pageerror: ${e.message}`))
-await phone.goto(`${BASE}/disenador/silos`, { waitUntil: 'networkidle0' })
+await phone.goto(`${BASE}/designer/silos`, { waitUntil: 'networkidle0' })
 await phone.waitForSelector('.dz canvas')
 await wait(1500)
 await phone.screenshot({ path: path.join(TMP, 'dz-silos-mobile.png') })
@@ -235,7 +235,7 @@ await wait(2500)
 const hrefs = await land.$$eval('.sol-design a', (as) => as.map((a) => `${a.closest('section')?.id}:${a.getAttribute('href')}`))
 check(
   'landing links each solution to its designer',
-  ['cultivo:/disenador', 'silos:/disenador/silos', 'maduracion:/disenador/maduracion'].every((h) => hrefs.includes(h)),
+  ['cultivo:/designer', 'silos:/designer/silos', 'maduracion:/designer/curing'].every((h) => hrefs.includes(h)),
   hrefs.join(' '),
 )
 await land.evaluate(() => document.getElementById('silos').scrollIntoView({ behavior: 'instant' }))

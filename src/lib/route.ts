@@ -6,20 +6,30 @@
 
 /** One designer engine, three catalogs: each kind has its own route. */
 export const DESIGNER_PATHS = {
-  grow: '/disenador',
-  silo: '/disenador/silos',
-  curing: '/disenador/maduracion',
+  grow: '/designer',
+  silo: '/designer/silos',
+  curing: '/designer/curing',
 } as const
 
 /** Legal documents: plain reading pages, linked from the footer and the menu. */
 export const LEGAL_PATHS = {
-  terms: '/terminos',
-  privacy: '/privacidad',
-  regret: '/arrepentimiento',
+  terms: '/terms',
+  privacy: '/privacy',
+  regret: '/withdrawal',
 } as const
 
 /** The hardware product page: the Growcast + device, its sensor and its salidas. */
 export const HARDWARE_PATH = '/hardware'
+
+/** The site's first URLs were Spanish; links out there still point at them. */
+export const LEGACY_PATHS: Record<string, string> = {
+  '/disenador': DESIGNER_PATHS.grow,
+  '/disenador/silos': DESIGNER_PATHS.silo,
+  '/disenador/maduracion': DESIGNER_PATHS.curing,
+  '/terminos': LEGAL_PATHS.terms,
+  '/privacidad': LEGAL_PATHS.privacy,
+  '/arrepentimiento': LEGAL_PATHS.regret,
+}
 
 export type LegalDoc = keyof typeof LEGAL_PATHS
 

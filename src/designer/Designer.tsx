@@ -12,7 +12,7 @@ export function DesignerRoute() {
 }
 
 /**
- * Free, public designers (lazy chunk behind /disenador…): grow rooms, grain
+ * Free, public designers (lazy chunk behind /designer…): grow rooms, grain
  * plants and curing rooms share this engine, each with its own catalog. Designs
  * live in tabs autosaved to localStorage and travel as versioned JSON files.
  */

@@ -1,6 +1,7 @@
 import { useIntl } from 'react-intl'
+import { Link } from 'react-router'
 import { M } from '../i18n/messages'
-import { HOME, NAV, onAnchorClick } from './nav'
+import { HOME, NAV, PAGES, onAnchorClick } from './nav'
 import { useActiveSection } from './useActiveSection'
 
 /**
@@ -44,6 +45,12 @@ export default function SideNav() {
             </a>
           )
         })}
+        {PAGES.map((pg) => (
+          <Link key={pg.path} to={pg.path} className="sidenav-item sidenav-page">
+            <span>{intl.formatMessage(pg.msg)}</span>
+            <i aria-hidden />
+          </Link>
+        ))}
       </div>
     </nav>
   )

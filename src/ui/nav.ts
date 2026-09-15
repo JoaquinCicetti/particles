@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react'
 import { M } from '../i18n/messages'
+import { HARDWARE_PATH } from '../lib/route'
 import { scrollToSection } from '../lib/scroll'
 
 /**
@@ -13,10 +14,13 @@ export const HOME = { id: 'top', msg: M.navInicio } as const
 /** The sections, in page order: the three solutions, then contact. */
 export const NAV = [
   { id: 'silos', msg: M.navSilos },
-  { id: 'cultivo', msg: M.navCultivo },
-  { id: 'maduracion', msg: M.navMaduracion },
-  { id: 'contacto', msg: M.navContacto },
+  { id: 'growing', msg: M.navCultivo },
+  { id: 'ripening', msg: M.navMaduracion },
+  { id: 'contact', msg: M.navContacto },
 ] as const
+
+/** Other pages of the site, listed after the sections; these are router links, not anchors. */
+export const PAGES = [{ path: HARDWARE_PATH, msg: M.hwNav }] as const
 
 /** Click handler for `href="#id"` links: jump there without a native fragment scroll. */
 export function onAnchorClick(e: MouseEvent<HTMLAnchorElement>) {

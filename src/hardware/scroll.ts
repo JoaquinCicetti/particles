@@ -6,17 +6,42 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
  * curves are the ones from the Claude Design mock.
  */
 
-/** What the scroll tells the 3D device each frame (see DeviceModel). */
+/** A part of the device the camera can centre on (see DeviceModel). */
+export type Focus = 'center' | 'ports' | 'antenna' | 'outputs' | 'leds'
+
+/** What the scroll asks of the 3D device: an orbit, a zoom and a part to centre. */
 export type Pose = {
-  /** radians about Y: 0 shows the front (LEDs, ports, antenna), π the rear (salidas) */
+  /** degrees about Y: 0 shows the front (LEDs, ports, antenna), 180 the rear (salidas) */
   rotY: number
   rotX: number
-  /** 0 assembled … 1 fully exploded */
-  explode: number
   zoom: number
+  /** the part in focus, blending from `from` to `to` by `t` */
+  from: Focus
+  to: Focus
+  t: number
 }
 
-export const restPose = (): Pose => ({ rotY: -0.45, rotX: 0.2, explode: 0, zoom: 1 })
+/** One beat of the story: the view that goes with a text window. */
+export type Shot = { rotY: number; rotX: number; zoom: number; focus: Focus }
+
+export const smooth = (t: number) => t * t * (3 - 2 * t)
+
+/** The pose at progress `p` (0…1) along a list of shots, easing between neighbours. */
+export function shotAt(shots: Shot[], p: number): Pose {
+  const x = clamp(p, 0, 1) * (shots.length - 1)
+  const i = Math.min(shots.length - 2, Math.floor(x))
+  const t = smooth(x - i)
+  const a = shots[i]
+  const b = shots[i + 1]
+  return {
+    rotY: lerp(a.rotY, b.rotY, t),
+    rotX: lerp(a.rotX, b.rotX, t),
+    zoom: lerp(a.zoom, b.zoom, t),
+    from: a.focus,
+    to: b.focus,
+    t,
+  }
+}
 
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 /** 0 → 1 across [a, b] */

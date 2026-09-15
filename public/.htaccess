@@ -1,5 +1,5 @@
 # Apache (Donweb): single-page app — every path that isn't a real file
-# (/disenador, /disenador/silos, …) is served by index.html
+# (/designer, /designer/silos, /hardware, …) is served by index.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
