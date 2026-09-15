@@ -211,7 +211,10 @@ varying vec3 vColor;
 
 void main() {
   float d = length(gl_PointCoord - 0.5);
-  float a = smoothstep(0.5, 0.08, d) * vAlpha;
+  // not smoothstep(0.5, 0.08, d): GLSL leaves edge0 >= edge1 undefined, and
+  // while desktop and Apple GPUs return the mirrored falloff anyway, Android
+  // drivers are free to return 0 — every fragment discarded, no particles
+  float a = (1.0 - smoothstep(0.08, 0.5, d)) * vAlpha;
   if (a < 0.003) discard;
   gl_FragColor = vec4(vColor, a);
 }
