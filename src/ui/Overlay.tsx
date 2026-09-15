@@ -9,107 +9,47 @@ import ContactCta from './ContactCta'
 import LangPicker from './LangPicker'
 import SensorIcon from './SensorIcon'
 import { onAnchorClick } from './nav'
+import { ringLayout, type Box } from './metricRing'
 
-// sensor chips. Airflow is gone — the label was the only thing distinguishing
-// it and the chips no longer carry labels. Positions are set per chip in CSS.
+// sensor chips, in ring order: clockwise from the top. pH and pressure are
+// `wide`: a phone never shows them (the stylesheet hides them), and a screen
+// where six cards do not fit around the vortex drops them too (see layout).
 const METRICS = [
-  { icon: 'temp', label: M.mTempLabel, value: '18.4', unit: '°C' },
-  { icon: 'hum', label: M.mHumLabel, value: '61.2', unit: '%HR' },
-  { icon: 'co2', label: M.mCo2Label, value: '412', unit: 'PPM' },
-  { icon: 'ec', label: M.mEcLabel, value: '1.9', unit: 'mS/cm' },
-  { icon: 'ph', label: M.mPhLabel, value: '6.3', unit: 'pH' },
-  { icon: 'press', label: M.mPressLabel, value: '1.2', unit: 'bar' },
+  { icon: 'temp', label: M.mTempLabel, value: '18.4', unit: '°C', wide: false },
+  { icon: 'hum', label: M.mHumLabel, value: '61.2', unit: '%HR', wide: false },
+  { icon: 'co2', label: M.mCo2Label, value: '412', unit: 'PPM', wide: false },
+  { icon: 'ec', label: M.mEcLabel, value: '1.9', unit: 'mS/cm', wide: false },
+  { icon: 'ph', label: M.mPhLabel, value: '6.3', unit: 'pH', wide: true },
+  { icon: 'press', label: M.mPressLabel, value: '1.2', unit: 'bar', wide: true },
 ] as const
 // hold the chips back until the particle wall is building behind them — the
-// dense field is what gives the mono type enough contrast to read. Widened
-// from [0.3, 0.56] so the five arrivals have somewhere to spread out.
+// dense field is what gives the type enough contrast to read
 const METRIC_WINDOW: [number, number] = [0.28, 0.6]
+/** each chip arrives this much scroll after the one before it, around the ring */
+const STAGGER = 0.03
 /**
- * Which safe box the stylesheet will map the scatter into. Read once, at
- * module init: the chip layout is drawn once per load too, so re-reading it on
- * resize would only matter to someone dragging a desktop window across 720px
- * mid-story.
+ * The float, in px: the whole ring rises RISE through its window and each chip
+ * bobs by BOB. Both are part of the clearance the layout keeps from the nav and
+ * the bottom chrome, so a chip can never float under either. The rise is shared,
+ * so the cards never move relative to each other beyond two bobs.
  */
-const PHONE = typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 720px)').matches
+const RISE = 24
+const BOB = 4
+const GAP = 20
 
 /** sparkline box, in its own user units */
 const SPARK: [number, number] = [72, 30]
+
 /**
- * The chips rise as ONE field: a single amplitude, off a single progress
- * through METRIC_WINDOW, so every card translates by exactly the same amount
- * at any moment and their relative positions never change.
- *
- * They used to carry a per-chip rise distance and therefore a per-chip speed,
- * which is what made them cross and overlap in flight. No static layout can
- * survive that — five boxes moving past one another at different rates will
- * collide whatever their starting spacing — so the variation moved to the
- * things that cannot cause a collision: when each chip fades in, how it sways,
- * and the phase of its idle bob.
+ * One short trace per chip — a bounded random walk plotted into the SPARK box,
+ * as both a line and the area under it. Seeded off the clock rather than
+ * Math.random() to stay with the codebase's seeded-PRNG convention.
  */
-const RISE = 34 // vh travelled bottom-to-top
-const RISE_DROP = 0.52 // how much of that sits below the resting slot
-/**
- * Per-chip entry delays and per-chip bubble motion, both drawn fresh PER PAGE
- * LOAD from one seeded pass.
- *
- * On the entry order: any fixed table is a sequence however you permute it —
- * the same chips arrive in the same order every time, and after two viewings
- * you are watching a cue list. Two earlier attempts failed for a subtler reason
- * as well: .metric-1..6 are laid out alternating left/right and descending, so
- * a table scrambled by array INDEX can still sort into a tidy spatial sweep,
- * which is exactly what happened both times. So the order is shuffled on every
- * load, and the gaps are CLUSTERED rather than even — a pair, a pause, a burst
- * of three, a pause, a straggler — because even gaps read as a drumbeat no
- * matter which chip sits on which beat. The slots below are far wider than the
- * first pass: three chips used to land inside 0.02 of scroll, which is a
- * single beat, not a burst.
- *
- * On the motion: the chips are effervescence. Each is a bubble in the same flow
- * the particles are in, so it RISES through its window (it used to drift down
- * as a parallax against the climbing camera, which read as sinking), carries
- * its own rise distance and rate, sways gently sideways on its own phase, and
- * swells a little as it goes.
- *
- * Seeded off the clock rather than Math.random() to stay with the codebase's
- * seeded-PRNG convention (react-hooks/purity forbids Math.random in render;
- * this runs once at module init, but the convention is worth keeping).
- */
-const { METRIC_DELAY, METRIC_BUBBLE, METRIC_SPARK, METRIC_SPOT } = (() => {
+const METRIC_SPARK = (() => {
   const rnd = createRandom((Date.now() & 0xffff) | 1)
-  const shuffle = <T,>(xs: T[]) => {
-    for (let i = xs.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1))
-      const tmp = xs[i]
-      xs[i] = xs[j]
-      xs[j] = tmp
-    }
-    return xs
-  }
-
-  const slots = [0, 0.03, 0.088, 0.108, 0.128, 0.176].map((v) => v + rnd() * 0.026)
-  const order = shuffle(METRICS.map((_, i) => i))
-  const delay = new Array<number>(METRICS.length).fill(0)
-  order.forEach((chip, k) => {
-    delay[chip] = slots[k] ?? 0
-  })
-
-  // Horizontal drift only. Capped at 0.9vw (~13px at 1440) — two chips can
-  // close on each other by twice that, which the scatter's MIN_U allows for.
-  const bubble = METRICS.map(() => ({
-    sway: 0.35 + rnd() * 0.55,
-    swaySpeed: 0.22 + rnd() * 0.3,
-    phase: rnd() * Math.PI * 2,
-  }))
-
-  /**
-   * One short trace per chip — a bounded random walk plotted into the SPARK
-   * box, as both a line and the area under it. Drawn from the same seeded pass
-   * so every load gets its own readings; the point is that the five chips
-   * never show the same trace twice, not that any of them means something.
-   */
   const N = 13
   const [SW, SH] = SPARK
-  const spark = METRICS.map(() => {
+  return METRICS.map(() => {
     let v = 0.35 + rnd() * 0.3
     const pts: string[] = []
     for (let i = 0; i < N; i++) {
@@ -119,91 +59,6 @@ const { METRIC_DELAY, METRIC_BUBBLE, METRIC_SPARK, METRIC_SPOT } = (() => {
     const line = pts.join(' ')
     return { line, area: `M0 ${SH} L ${line} L ${SW} ${SH} Z` }
   })
-
-  /**
-   * Where each chip sits, as a 0..1 pair the stylesheet maps into the safe box
-   * for the current breakpoint. Drawn per load, because a hand-placed table
-   * always ends up reading as one: the last one stacked three chips down the
-   * left edge and left the middle empty.
-   *
-   * Each draw is a LATIN HYPERCUBE sample — every chip gets its own column of
-   * the width and its own row of the height, jittered inside that cell.
-   * Plain uniform randomness clumps (two chips in one corner and a bare half
-   * is the common draw); stratifying both axes guarantees the chips cover the
-   * frame however the dice land.
-   *
-   * Stratification alone is not enough, though: a card is wider than its own
-   * cell, so two chips in neighbouring columns AND neighbouring rows still
-   * land on top of each other. So a draw is rejected if any pair is close on
-   * BOTH axes — that is exactly the box-overlap test — and also if the five
-   * sort into a straight diagonal, which satisfies every cell and still reads
-   * as a queue. After the tries run out the last draw stands; it is always a
-   * valid sample, just possibly a crowded one.
-   */
-  const n = METRICS.length
-  /**
-   * Card size as a fraction of the band it sits in — the minimum separation a
-   * pair needs on an axis before their boxes stop touching.
-   *
-   * The two breakpoints are genuinely different problems. On a desktop the
-   * band is ~900 px wide and a card ~230 px, so either axis can do the
-   * separating. On a phone the band is ~226 px and the card ~177 px: no two
-   * chips can ever be a card apart horizontally, so the vertical axis has to
-   * carry it alone — hence the near-1 MIN_U, and the tighter vertical jitter
-   * below that keeps consecutive rows from eating into each other.
-   */
-  const MIN_U = PHONE ? 0.85 : 0.3
-  const MIN_V = PHONE ? 0.15 : 0.21
-  /**
-   * How much of its own cell a point may wander, per axis. The vertical figure
-   * is what guarantees phone spacing: there, consecutive rows are a sixth of
-   * the band apart (0.167) and the jitter can only eat a tenth of that, which
-   * keeps every gap at MIN_V or above by construction rather than by rejection.
-   */
-  const JIT_U = 0.76
-  const JIT_V = PHONE ? 0.1 : 0.76
-  /**
-   * The caption's corner, in the same 0..1 space: a chip whose left edge is
-   * left of `u` AND whose top is below `v` lands on the copy. On a desktop
-   * there is room to route around it. On a phone the caption spans the full
-   * width, so nothing could satisfy it — there the band itself stops above the
-   * copy instead (see the stylesheet), and this stays null.
-   */
-  const AVOID = PHONE ? null : { u: 0.6, v: 0.5 }
-  const onCaption = (pts: Array<{ u: number; v: number }>) =>
-    !!AVOID && pts.some((pt) => pt.u < AVOID.u && pt.v > AVOID.v)
-
-  const draw = () => {
-    const cols = shuffle(METRICS.map((_, i) => i))
-    const rows = shuffle(METRICS.map((_, i) => i))
-    return METRICS.map((_, k) => ({
-      u: (cols[k] + (1 - JIT_U) / 2 + rnd() * JIT_U) / n,
-      v: (rows[k] + (1 - JIT_V) / 2 + rnd() * JIT_V) / n,
-    }))
-  }
-
-  const crowded = (pts: Array<{ u: number; v: number }>) => {
-    for (let i = 0; i < pts.length; i++)
-      for (let j = i + 1; j < pts.length; j++)
-        if (Math.abs(pts[i].u - pts[j].u) < MIN_U && Math.abs(pts[i].v - pts[j].v) < MIN_V) return true
-    const byU = [...pts].sort((a, b) => a.u - b.u).map((pt) => pt.v)
-    return (
-      byU.every((v, i) => i === 0 || v > byU[i - 1]) || byU.every((v, i) => i === 0 || v < byU[i - 1])
-    )
-  }
-
-  /**
-   * Two passes, because the constraints differ in kind. Clearing the caption
-   * is a preference — ~96 % of draws manage it — while pair spacing is not
-   * negotiable, so a failure to find a draw that does both falls back to one
-   * that at least does not overlap, and the caption's scrim covers the rest.
-   */
-  let spot = draw()
-  let tries = 0
-  for (; tries < 600 && (crowded(spot) || onCaption(spot)); tries++) spot = draw()
-  for (; tries < 800 && crowded(spot); tries++) spot = draw()
-
-  return { METRIC_DELAY: delay, METRIC_BUBBLE: bubble, METRIC_SPARK: spark, METRIC_SPOT: spot }
 })()
 
 const PHASE_AT = [0, 0.16, 0.32, 0.5, 0.62, 0.88] as const
@@ -234,6 +89,111 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
     const railFill = el.querySelector<HTMLElement>('[data-rail-fill]')
     const railDot = el.querySelector<HTMLElement>('[data-rail-dot]')
     const phaseEl = el.querySelector<HTMLElement>('[data-phase]')
+    const nav = el.querySelector<HTMLElement>('.nav')
+    const sidenav = el.querySelector<HTMLElement>('.sidenav')
+    const still = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+    const windowOf = (s: HTMLElement) => (s.dataset.window ?? '0,1').split(',').map(Number)
+    // the captions on screen while the chips are — really on screen, not just
+    // fading out as the first chip starts to fade in
+    const captions = sections.filter((s) => {
+      const [a, b] = windowOf(s)
+      return Math.min(b, METRIC_WINDOW[1]) - Math.max(a, METRIC_WINDOW[0]) > 0.05
+    })
+
+    /**
+     * Where each shown chip rests, recomputed whenever the viewport or a card
+     * changes size (a breakpoint, a font swap, a language with longer labels).
+     */
+    let ring: Array<{ el: HTMLElement; x: number; y: number; delay: number }> = []
+    const layout = () => {
+      const W = el.clientWidth
+      const H = el.clientHeight
+      const rect = (x: Element | null) => {
+        const r = x?.getBoundingClientRect()
+        return r && r.width > 0 ? r : null
+      }
+      const clear = 12 + RISE / 2 + BOB
+      // offsets, not a rect: the nav slides in on start, and a transform
+      // mid-slide would misplace the whole ring
+      const top = (nav ? nav.offsetTop + nav.offsetHeight : 0) + clear
+      const phaseTop = (rect(phaseEl)?.top ?? H) - clear
+      const captionBoxes = captions.flatMap((s) => {
+        const r = rect(s)
+        // a block drifts 28px either way through its window
+        return r ? [{ x: r.left, y: r.top - 28, w: r.width, h: r.height + 56 }] : []
+      })
+      const side = rect(sidenav)
+      const phone = window.matchMedia('(max-width: 720px)').matches
+      const pad = Math.max(12, W * 0.03)
+      // two cards side by side on a phone have ~20px between them in all
+      const gap = Math.min(GAP, W * 0.03)
+      /**
+       * `floor`: whether a caption as wide as the screen (a phone's) is a floor
+       * the ring stays above, or only something to avoid. A narrower caption is
+       * always only avoided — as a floor, a portrait tablet's 62 % caption left
+       * no row that cleared the side index.
+       */
+      const fit = (set: HTMLElement[], floor: boolean) => {
+        let bottom = phaseTop
+        const avoid: Box[] = []
+        for (const b of captionBoxes)
+          if (floor && b.w > W * 0.8) bottom = Math.min(bottom, b.y - clear)
+          else avoid.push(b)
+        return {
+          set,
+          ...ringLayout({
+            view: { w: W, h: H },
+            sizes: set.map((c) => ({ w: c.offsetWidth, h: c.offsetHeight })),
+            safe: { top, bottom, left: pad, right: W - pad },
+            reach: side ? side.left - gap : W - pad,
+            // the index and the rail beside it, out to the edge
+            block: side ? [{ x: side.left, y: side.top, w: W - side.left, h: side.height }] : [],
+            avoid,
+            gap,
+            // A phone has no room to spare: its diamond stands as tall as it
+            // can around the exact centre. Anywhere larger the cards gather in
+            // close around the vortex, which keeps a wider hole: the dark core
+            // it spins around is ~11 % × 18 % of a desktop screen.
+            core: phone ? { w: 0.04, h: 0.04 } : { w: 0.16, h: 0.24 },
+            scales: phone ? [1] : [0.5, 0.6, 0.7, 0.8, 0.9, 1],
+            tall: phone,
+          }),
+        }
+      }
+      // Above a phone's caption first. When not even a diamond fits there — a
+      // 360×640 phone — the caption is only avoided, and its scrim covers the
+      // card that ends up behind it.
+      const fitBest = (set: HTMLElement[]) => {
+        const above = fit(set, true)
+        if (above.hard === 0) return above
+        const around = fit(set, false)
+        return around.hard < above.hard ? around : above
+      }
+      const shown = cards.filter((c) => c.offsetWidth > 0)
+      // on a phone temperature takes co2's slot, the bottom of the diamond,
+      // instead of sitting up under the nav
+      if (phone) {
+        const temp = shown.findIndex((el) => el.dataset.metric === 'temp')
+        const co2 = shown.findIndex((el) => el.dataset.metric === 'co2')
+        if (temp >= 0 && co2 >= 0) [shown[temp], shown[co2]] = [shown[co2], shown[temp]]
+      }
+      const narrow = shown.filter((c) => !c.classList.contains('metric-wide'))
+      // six make a circle when they fit around the vortex; otherwise the core
+      // four make a diamond
+      const full = fitBest(shown)
+      const four = narrow.length < shown.length ? fitBest(narrow) : full
+      const pick = full.hard === 0 || full.hard < four.hard ? full : four
+      for (const c of cards)
+        if (!pick.set.includes(c)) {
+          c.style.visibility = 'hidden'
+          c.style.opacity = '0'
+        }
+      ring = pick.set.map((c, k) => ({ el: c, x: pick.boxes[k].x, y: pick.boxes[k].y, delay: k * STAGGER }))
+    }
+    const ro = new ResizeObserver(layout)
+    ro.observe(el)
+    cards.forEach((c) => ro.observe(c))
 
     let raf = 0
     let lastPhase = ''
@@ -262,7 +222,7 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
       if (hint) hint.style.opacity = String(1 - smoothstep(0.01, 0.05, p))
 
       for (const s of sections) {
-        const [a, b] = (s.dataset.window ?? '0,1').split(',').map(Number)
+        const [a, b] = windowOf(s)
         const o = fadeWindow(p, a, b, 0.22)
         const t = Math.min(1, Math.max(0, (p - a) / (b - a)))
         s.style.opacity = String(o)
@@ -270,22 +230,22 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
         s.style.visibility = o < 0.01 ? 'hidden' : 'visible'
       }
 
-      // one rise for the whole field — see RISE. Computed once per frame, not
-      // per card, precisely so no two cards can drift apart vertically.
       const [a0, b] = METRIC_WINDOW
-      const fieldT = Math.min(1, Math.max(0, (p - a0) / (b - a0)))
-      const fieldY = lerp(RISE * RISE_DROP, -RISE * (1 - RISE_DROP), fieldT)
-
-      cards.forEach((c, i) => {
-        const a = a0 + (METRIC_DELAY[i] ?? 0)
-        const o = fadeWindow(p, a, b, 0.22)
-        const bub = METRIC_BUBBLE[i]
+      const rise = still ? 0 : lerp(RISE / 2, -RISE / 2, Math.min(1, Math.max(0, (p - a0) / (b - a0))))
+      ring.forEach((r, i) => {
+        const o = fadeWindow(p, a0 + r.delay, b, 0.22)
+        const c = r.el
+        if (o < 0.01) {
+          if (c.style.visibility !== 'hidden') {
+            c.style.visibility = 'hidden'
+            c.style.opacity = '0'
+          }
+          return
+        }
+        const bob = still ? 0 : Math.sin(now * 0.0012 * (0.8 + 0.07 * i) + i * 1.9) * BOB
+        c.style.visibility = 'visible'
         c.style.opacity = String(o)
-        // effervescence: the field rises past the resting slots while each chip
-        // sways on its own phase and swells as it arrives
-        const x = Math.sin(now * 0.001 * bub.swaySpeed + bub.phase) * bub.sway
-        c.style.transform = `translate(${x}vw, ${fieldY}vh) scale(${0.68 + 0.32 * o})`
-        c.style.visibility = o < 0.01 ? 'hidden' : 'visible'
+        c.style.transform = `translate3d(${r.x}px, ${r.y + rise + bob}px, 0) scale(${0.94 + 0.06 * o})`
       })
 
       // the rail is a map of the whole page (story + solutions)
@@ -307,7 +267,10 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+    }
   }, [])
 
   return (
@@ -369,13 +332,8 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
       {/* each chip is a little instrument: what it measures, the reading, and
           the trace behind it. Icon + number alone read as a loose tag. */}
       {METRICS.map((m, i) => (
-        <div
-          key={m.icon}
-          className="metric"
-          data-metric
-          style={{ ['--u' as string]: METRIC_SPOT[i].u, ['--v' as string]: METRIC_SPOT[i].v }}
-        >
-          <div className="metric-float" style={{ animationDelay: `${-i * 0.7}s` }}>
+        <div key={m.icon} className={m.wide ? 'metric metric-wide' : 'metric'} data-metric={m.icon}>
+          <div className="metric-float">
             <span className="metric-head">
               <SensorIcon name={m.icon} />
               <span className="metric-name">{intl.formatMessage(m.label)}</span>

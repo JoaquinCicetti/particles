@@ -421,19 +421,17 @@ body {
   border-width: 0 1px 1px 0;
 }
 
-/* sensor chips (story) — icon + value + unit, bubbling around the stream */
+/* sensor chips (story) — a ring around the vortex. Overlay measures the cards
+   and places each one with a transform (see metricRing.ts), so the stylesheet
+   only pins them to the corner that transform starts from. */
 .metric {
   position: absolute;
+  left: 0;
+  top: 0;
   opacity: 0;
+  visibility: hidden;
   z-index: 2; /* behind the narrative text */
   will-change: transform, opacity;
-  /* --u / --v are a 0..1 scatter drawn per load in Overlay; this maps them
-     into the band the chips may occupy. The right stop is a hard one: past it
-     a card slides under the section index and the progress rail. */
-  --chip-w: 15rem;
-  --mx-max: calc(100% - var(--rail-reserve) - var(--chip-w));
-  left: clamp(1rem, calc(3% + var(--u, 0.5) * 63%), var(--mx-max));
-  top: calc(14% + var(--v, 0.5) * 62%);
 }
 
 .metric-float {
@@ -443,11 +441,10 @@ body {
   padding: 0.85rem 1.1rem 0.9rem;
   border: 1px solid var(--brand-dim);
   border-radius: calc(var(--radius) + 0.25rem);
-  background: rgba(19, 19, 23, 0.8);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  /* no backdrop-filter, same as .panel: six of them re-blurring the live
+     canvas every frame is what made the chips stutter */
+  background: rgba(19, 19, 23, 0.88);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
-  animation: chip-float 4.2s ease-in-out infinite;
 }
 
 .metric-head {
@@ -504,16 +501,6 @@ body {
 
 .metric-float .metric-value {
   font-size: 2.7rem;
-}
-
-@keyframes chip-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(calc(var(--bob, 7px) * -1));
-  }
 }
 
 /* visible to screen readers only — the sensor chips show icon + number + unit,
@@ -1525,23 +1512,9 @@ body {
     height: 1.05rem;
   }
 
-  /* out-of-phase bobbing closes the gap between two cards by twice this, and
-     the phone's rows have far less room to give than the desktop's */
-  .metric-float {
-    --bob: 3px;
-  }
-
-  /* no index or rail here, so the only right stop is the card's own width;
-     the band starts lower, under the hero copy */
-  .metric {
-    --chip-w: 12rem;
-    --mx-max: calc(100% - var(--chip-w));
-    left: clamp(0.75rem, calc(3% + var(--u, 0.5) * 58%), var(--mx-max));
-    /* The band stops above the caption rather than routing around it: at this
-       width the copy spans the full column, so there is no "around". Six
-       cards in 52 % of the height is a near-even stack — the scatter shows in
-       the horizontal stagger, and in when each one arrives. */
-    top: calc(10% + var(--v, 0.5) * 52%);
+  /* four chips fit around the vortex on a phone; pH and pressure sit out */
+  .metric-wide {
+    display: none;
   }
 
   .rail,
@@ -1610,11 +1583,29 @@ body {
 
 }
 
+/* the narrowest phones: two sensor cards side by side have ~336px between them */
+@media (max-width: 380px) {
+  .metric-float {
+    padding: 0.45rem 0.6rem 0.5rem;
+  }
+
+  .metric-float .metric-value {
+    font-size: 1.45rem;
+  }
+
+  .metric-read {
+    gap: 0.55rem;
+  }
+
+  .metric-spark {
+    width: 2.9rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .grain,
   .hint-wheel,
-  .hint-chevron,
-  .metric-float {
+  .hint-chevron {
     animation: none;
   }
 
