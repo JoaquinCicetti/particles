@@ -9,6 +9,9 @@ import ContactDialog from '../ui/ContactDialog'
 import LangPicker from '../ui/LangPicker'
 import LegalLinks from '../ui/LegalLinks'
 import DeviceModel from './DeviceModel'
+import IndustrialFigure from './IndustrialFigure'
+import SystemFigure from './SystemFigure'
+import { HwIcon, type HwIconKey } from './icons'
 import { alphaVideo, beatIndexAt, lightBeats, prefersReducedMotion, shotAt, useReveal, useScrubVideo, useStageProgress, type Pose, type Shot } from './scroll'
 import sensorWebm from './media/sensor.webm'
 import sensorHevc from './media/sensor.mp4'
@@ -33,31 +36,33 @@ const controlVideo = alphaVideo(controlWebm, controlHevc)
  * and the manual (§3, §4).
  */
 
+/** A chip: a label printed on the device (the same in every language) or a translated one. */
+type Chip = string | MessageDescriptor
+
 /** The story: the opening view, one shot per part, then the spec sheet. The device always fits its frame: zooms stay near 1. */
-const STORY: { shot: Shot; title?: MessageDescriptor; body: MessageDescriptor; specs?: true }[] = [
+const STORY: { shot: Shot; title?: MessageDescriptor; body: MessageDescriptor; chips?: Chip[]; specs?: true }[] = [
   { shot: { rotY: -32, rotX: 12, zoom: 0.85, focus: 'center' }, body: M.hwLede },
-  { shot: { rotY: -14, rotX: 6, zoom: 0.95, focus: 'ports' }, title: M.hwStep1Title, body: M.hwStep1Body },
+  { shot: { rotY: -14, rotX: 6, zoom: 0.95, focus: 'ports' }, title: M.hwStep1Title, body: M.hwStep1Body, chips: ['SENSORES', 'DISPOSITIVOS', 'RJ45'] },
   // the antenna sits front-right, so the orbit swings left to bring it round
-  { shot: { rotY: -50, rotX: 20, zoom: 0.95, focus: 'antenna' }, title: M.hwStep2Title, body: M.hwStep2Body },
-  { shot: { rotY: 165, rotX: 8, zoom: 0.9, focus: 'outputs' }, title: M.hwStep3Title, body: M.hwStep3Body },
-  { shot: { rotY: 372, rotX: -2, zoom: 0.92, focus: 'leds' }, title: M.hwStep4Title, body: M.hwStep4Body },
+  { shot: { rotY: -50, rotX: 20, zoom: 0.95, focus: 'antenna' }, title: M.hwStep2Title, body: M.hwStep2Body, chips: ['Wi‑Fi', M.hwChipAntenna, 'NUBE'] },
+  { shot: { rotY: 165, rotX: 8, zoom: 0.9, focus: 'outputs' }, title: M.hwStep3Title, body: M.hwStep3Body, chips: ['SALIDA 1 · 2 · 3', '10 A', M.hwSpec10V] },
+  { shot: { rotY: 372, rotX: -2, zoom: 0.92, focus: 'leds' }, title: M.hwStep4Title, body: M.hwStep4Body, chips: ['ON', 'ESTADO', 'NUBE', 'ERROR'] },
   // back round to the opening three-quarter view for the whole unit
-  { shot: { rotY: 328, rotX: 12, zoom: 0.85, focus: 'center' }, title: M.hwStep5Title, body: M.hwStep5Body },
+  { shot: { rotY: 328, rotX: 12, zoom: 0.85, focus: 'center' }, title: M.hwStep5Title, body: M.hwStep5Body, chips: [M.hwChipExtender, M.hwSensorTitle, M.hwCtrlTitle] },
   // the spec sheet, with the unit seen a little more from above
   { shot: { rotY: 300, rotX: 22, zoom: 0.8, focus: 'center' }, title: M.hwSpecTitle, body: M.hwSpecLede, specs: true },
 ]
 const SHOTS = STORY.map((s) => s.shot)
 
-const CAPS: { title: MessageDescriptor; body: MessageDescriptor }[] = [
-  { title: M.hwCap1Title, body: M.hwCap1Body },
-  { title: M.hwCap2Title, body: M.hwCap2Body },
-  { title: M.hwCap3Title, body: M.hwCap3Body },
-  { title: M.hwCap4Title, body: M.hwCap4Body },
-  { title: M.hwCap5Title, body: M.hwCap5Body },
-  { title: M.hwCap6Title, body: M.hwCap6Body },
-]
+type Beat = { body: MessageDescriptor; chips: Chip[] }
 
-type Beat = { body: MessageDescriptor; chips: MessageDescriptor[] }
+/** the places Growcast is installed (the manual's §5), each with its glyph */
+const SECTORS: { icon: HwIconKey; label: MessageDescriptor }[] = [
+  { icon: 'silo', label: M.hwIndChip1 },
+  { icon: 'dairy', label: M.hwIndChip2 },
+  { icon: 'cheese', label: M.hwIndChip3 },
+  { icon: 'irrigation', label: M.hwIndChip4 },
+]
 
 /** The sensor modules: one body, the variables it comes in (the manual's list), and what the platform does with the readings. */
 const SENSOR: Beat[] = [
@@ -82,10 +87,22 @@ const FAQ = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => ({
   a: M[`hwFaq${i}A` as keyof typeof M] as MessageDescriptor,
 }))
 
+/** A row of chips: device labels as they are, the rest translated. */
+function Chips({ chips, className = 'sol-chips' }: { chips: Chip[]; className?: string }) {
+  const t = useIntl().formatMessage
+  return (
+    <ul className={className}>
+      {chips.map((c) => (
+        <li key={typeof c === 'string' ? c : c.id}>{typeof c === 'string' ? c : t(c)}</li>
+      ))}
+    </ul>
+  )
+}
+
 /**
  * A module family on a pinned stage: the client's turntable render, scrubbed
  * by the scroll, beside a heading and three beats. The frame is square unless
- * told otherwise.
+ * told otherwise; `flip` puts the media on the left.
  */
 function ModuleStage({
   id,
@@ -95,6 +112,7 @@ function ModuleStage({
   poster,
   beats,
   portrait,
+  flip,
   reduced,
 }: {
   id: string
@@ -104,6 +122,7 @@ function ModuleStage({
   poster: string
   beats: Beat[]
   portrait?: boolean
+  flip?: boolean
   reduced: boolean
 }) {
   const t = useIntl().formatMessage
@@ -120,13 +139,14 @@ function ModuleStage({
   )
   useStageProgress(stage, onTick)
   return (
-    <section className="hw-stage" ref={stage} id={id} aria-label={t(title)}>
+    <section className={flip ? 'hw-stage is-flip' : 'hw-stage'} ref={stage} id={id} aria-label={t(title)}>
       <div className="hw-pin">
-        <div className="hw-glass" aria-hidden />
-        <div className="hw-glow" aria-hidden />
-        <div className={portrait ? 'hw-video-box is-portrait' : 'hw-video-box'} data-ready={ready && !reduced}>
-          <img className="hw-video-poster" src={poster} alt="" />
-          {!reduced && <video ref={videoRef} className="hw-video" src={video} muted playsInline preload="auto" />}
+        <div className="hw-frame">
+          <div className="hw-glow" aria-hidden />
+          <div className={portrait ? 'hw-video-box is-portrait' : 'hw-video-box'} data-ready={ready && !reduced}>
+            <img className="hw-video-poster" src={poster} alt="" />
+            {!reduced && <video ref={videoRef} className="hw-video" src={video} muted playsInline preload="auto" />}
+          </div>
         </div>
       </div>
       <div className="hw-beats hw-module-beats">
@@ -138,11 +158,7 @@ function ModuleStage({
           <div key={w.body.id} className="hw-beat hw-beat-step" data-beat>
             <span className="sol-step-n">0{i + 1}</span>
             <p className="hw-lede">{t(w.body)}</p>
-            <ul className="sol-chips">
-              {w.chips.map((c) => (
-                <li key={c.id}>{t(c)}</li>
-              ))}
-            </ul>
+            <Chips chips={w.chips} />
           </div>
         ))}
       </div>
@@ -205,21 +221,22 @@ export default function HardwarePage() {
 
       <section className="hw-stage hw-story" ref={stage} aria-label={t(M.hwNav)}>
         <div className="hw-pin">
-          <div className="hw-glass" aria-hidden />
-          <div className="hw-glow" aria-hidden />
-          {/* our own frame: the Canvas's wrapper sets its own inline width and height */}
-          <div className="hw-gl">
-            <Canvas
-              dpr={[1, 1.5]}
-              gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMappingExposure: 1.35 }}
-              style={{ pointerEvents: 'none' }}
-            >
-              <Suspense fallback={null}>
-                <DeviceModel pose={pose} onReady={() => setModelReady(true)} />
-              </Suspense>
-            </Canvas>
+          <div className="hw-frame">
+            <div className="hw-glow" aria-hidden />
+            {/* our own box: the Canvas's wrapper sets its own inline width and height */}
+            <div className="hw-gl">
+              <Canvas
+                dpr={[1, 1.5]}
+                gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMappingExposure: 1.35 }}
+                style={{ pointerEvents: 'none' }}
+              >
+                <Suspense fallback={null}>
+                  <DeviceModel pose={pose} onReady={() => setModelReady(true)} />
+                </Suspense>
+              </Canvas>
+            </div>
+            {!modelReady && <span className="metric-note hw-loading">{t(M.hwLoading)}</span>}
           </div>
-          {!modelReady && <span className="metric-note hw-loading">{t(M.hwLoading)}</span>}
         </div>
         <div className="hw-beats">
           {STORY.map((s, i) => (
@@ -231,12 +248,7 @@ export default function HardwarePage() {
                     <FormattedMessage {...M.hwTitle} values={{ accent: (c) => <span className="accent">{c}</span> }} />
                   </h1>
                   <p className="hw-lede">{t(s.body)}</p>
-                  <ul className="sol-chips hw-chips">
-                    <li>{t(M.hwChipOutputs)}</li>
-                    <li>{t(M.hwChipSensors)}</li>
-                    <li>{t(M.hwChipDevices)}</li>
-                    <li>{t(M.hwChipEthernet)}</li>
-                  </ul>
+                  <Chips className="sol-chips hw-chips" chips={[M.hwChipOutputs, M.hwChipSensors, M.hwChipDevices, M.hwChipWifi]} />
                   <div className="hw-hero-actions">
                     <ContactCta onClick={openContact} />
                     <span className="metric-note">{t(M.hint)}</span>
@@ -247,6 +259,7 @@ export default function HardwarePage() {
                   <span className="sol-step-n">0{i}</span>
                   <h2 className="hw-h2">{s.title && t(s.title)}</h2>
                   <p className="hw-lede">{t(s.body)}</p>
+                  {s.chips && <Chips chips={s.chips} />}
                   {s.specs && (
                     <dl className="hw-specs">
                       {SPECS.map((r) => (
@@ -272,6 +285,7 @@ export default function HardwarePage() {
         poster={sensorPoster}
         beats={SENSOR}
         portrait
+        flip
         reduced={reduced}
       />
 
@@ -291,69 +305,37 @@ export default function HardwarePage() {
           <h2 className="hw-h2 hw-h2-lg">{t(M.hwInstTitle)}</h2>
           <p className="hw-lede">{t(M.hwInstBody)}</p>
 
-          {/* the system: the cloud above the hub, the module families either side */}
-          <div className="hw-system" aria-label={t(M.hwInstTitle)}>
-            <div className="hw-node is-cloud" data-reveal>
-              <h3 className="hw-h3">{t(M.hwSysCloud)}</h3>
-              <p>{t(M.hwSysCloudBody)}</p>
+          {/* how the families connect, in the client's line art */}
+          <div className="panel hw-fig-panel" data-reveal>
+            <div className="hw-fig-head">
+              <span className="metric-label">{t(M.solFigureTag)}</span>
+              <span className="metric-note">{t(M.hwSysNet)} · {t(M.hwSysRj45)}</span>
             </div>
-            <div className="hw-link is-up" aria-hidden>
-              <i />
-              <span>{t(M.hwSysNet)}</span>
-            </div>
-            <div className="hw-node" data-reveal>
-              <span className="metric-label">02</span>
-              <h3 className="hw-h3">{t(M.hwSensorTitle)}</h3>
-              <p>{t(M.hwSysSensors)}</p>
-            </div>
-            <div className="hw-link" aria-hidden>
-              <i />
-              <span>{t(M.hwSysRj45)}</span>
-            </div>
-            <div className="hw-node is-hub" data-reveal>
-              <span className="metric-label">01</span>
-              <h3 className="hw-h3">Growcast +</h3>
-              <p>{t(M.hwSysHub)}</p>
-            </div>
-            <div className="hw-link" aria-hidden>
-              <i />
-              <span>{t(M.hwSysRj45)}</span>
-            </div>
-            <div className="hw-node" data-reveal>
-              <span className="metric-label">03</span>
-              <h3 className="hw-h3">{t(M.hwCtrlTitle)}</h3>
-              <p>{t(M.hwSysControl)}</p>
-            </div>
+            <SystemFigure />
           </div>
 
+          {/* the industrial case: the site, the board, and where it goes */}
           <div className="panel hw-industrial" data-reveal>
-            <div>
-              <h3 className="hw-h3">{t(M.hwIndTitle)}</h3>
+            <div className="hw-industrial-copy">
+              <span className="metric-label">
+                <HwIcon name="board" /> {t(M.hwIndFigBoard)}
+              </span>
+              <h3 className="hw-h2">{t(M.hwIndTitle)}</h3>
+              <p className="hw-lede">{t(M.hwIndLede)}</p>
               <p>{t(M.hwIndBody)}</p>
-              <ul className="sol-chips">
-                <li>{t(M.hwIndChip1)}</li>
-                <li>{t(M.hwIndChip2)}</li>
-                <li>{t(M.hwIndChip3)}</li>
-                <li>{t(M.hwIndChip4)}</li>
+              <ul className="sol-chips hw-chips-ico">
+                {SECTORS.map((s) => (
+                  <li key={s.icon}>
+                    <HwIcon name={s.icon} />
+                    {t(s.label)}
+                  </li>
+                ))}
               </ul>
+              <ContactCta onClick={openContact} />
             </div>
-            <ContactCta onClick={openContact} />
-          </div>
-        </div>
-      </section>
-
-      <section className="hw-section" id="capabilities">
-        <div className="hw-wrap">
-          <span className="kicker">{t(M.hwCapKicker)}</span>
-          <h2 className="hw-h2 hw-h2-lg">{t(M.hwCapTitle)}</h2>
-          <div className="hw-grid">
-            {CAPS.map((c, i) => (
-              <div key={c.title.id} className="panel hw-cap" data-reveal>
-                <span className="metric-label">4.{i + 1}</span>
-                <h3 className="hw-h3">{t(c.title)}</h3>
-                <p>{t(c.body)}</p>
-              </div>
-            ))}
+            <div className="hw-industrial-fig">
+              <IndustrialFigure />
+            </div>
           </div>
         </div>
       </section>

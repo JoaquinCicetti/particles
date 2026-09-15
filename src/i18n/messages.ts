@@ -279,12 +279,14 @@ export const M = defineMessages({
   hwLede: {
     id: 'hw.lede',
     defaultMessage:
-      'El equipo de control de la plataforma. Recibe los sensores y dispositivos por sus puertos, acciona hasta tres salidas eléctricas y se conecta a la nube por Wi‑Fi o Ethernet. Aluminio, acrílico y acero; 277 × 144 × 147 mm; 2 kg.',
+      'El equipo de control de la plataforma. Recibe los sensores y dispositivos por sus puertos, acciona hasta tres salidas eléctricas y envía todo a la nube por Wi‑Fi. Aluminio, acrílico y acero; 277 × 144 × 147 mm; 2 kg.',
   },
   hwChipOutputs: { id: 'hw.chip.outputs', defaultMessage: '3 salidas' },
   hwChipSensors: { id: 'hw.chip.sensors', defaultMessage: 'Sensores' },
   hwChipDevices: { id: 'hw.chip.devices', defaultMessage: 'Dispositivos' },
-  hwChipEthernet: { id: 'hw.chip.ethernet', defaultMessage: 'Ethernet' },
+  hwChipWifi: { id: 'hw.chip.wifi', defaultMessage: 'Wi‑Fi' },
+  hwChipExtender: { id: 'hw.chip.extender', defaultMessage: 'Extensor' },
+  hwChipAntenna: { id: 'hw.chip.antenna', defaultMessage: 'Antena externa' },
   hwSeeEquipment: { id: 'hw.seeEquipment', defaultMessage: 'Ver los equipos' },
   hwLoading: { id: 'hw.loading', defaultMessage: 'CARGANDO MODELO 3D' },
 
@@ -296,11 +298,11 @@ export const M = defineMessages({
     defaultMessage:
       'Dos puertos RJ45 en el frente reciben los sensores y los dispositivos Growcast: temperatura, humedad, CO₂, humedad del suelo, conductividad, pH, presión, estado de equipos.',
   },
-  hwStep2Title: { id: 'hw.step.2.title', defaultMessage: 'Antena y puerto ETHERNET' },
+  hwStep2Title: { id: 'hw.step.2.title', defaultMessage: 'Antena Wi‑Fi' },
   hwStep2Body: {
     id: 'hw.step.2.body',
     defaultMessage:
-      'Wi‑Fi por la antena o cable por el puerto ETHERNET. Por cualquiera de los dos, la información llega de forma continua a la plataforma.',
+      'La antena externa conecta el equipo a la plataforma Growcast por Wi‑Fi. Mediciones y estados de equipos llegan a la nube de forma continua, y desde allí se ven en tiempo real, se reciben alertas y se revisa el histórico.',
   },
   hwStep3Title: { id: 'hw.step.3.title', defaultMessage: 'Tres salidas' },
   hwStep3Body: {
@@ -321,21 +323,6 @@ export const M = defineMessages({
       'Growcast + crece con la instalación: por sus puertos RJ45 se suman extensores y módulos, sensores y de control, en la cantidad que haga falta.',
   },
 
-  // capabilities — the manual's §4 headings, one line each
-  hwCapKicker: { id: 'hw.cap.kicker', defaultMessage: '05 — CAPACIDADES' },
-  hwCapTitle: { id: 'hw.cap.title', defaultMessage: 'Lo que se repite en todas las aplicaciones.' },
-  hwCap1Title: { id: 'hw.cap.1.title', defaultMessage: 'Monitoreo en tiempo real' },
-  hwCap1Body: { id: 'hw.cap.1.body', defaultMessage: 'Conocer qué está ocurriendo sin depender de recorridas, controles presenciales o mediciones aisladas.' },
-  hwCap2Title: { id: 'hw.cap.2.title', defaultMessage: 'Alertas tempranas' },
-  hwCap2Body: { id: 'hw.cap.2.body', defaultMessage: 'Aviso cuando una variable alcanza una condición definida o se detecta un desvío relevante.' },
-  hwCap3Title: { id: 'hw.cap.3.title', defaultMessage: 'Automatización' },
-  hwCap3Body: { id: 'hw.cap.3.body', defaultMessage: 'Control de equipos por mediciones de sensores, horarios o intervalos, individuales o simultáneos.' },
-  hwCap4Title: { id: 'hw.cap.4.title', defaultMessage: 'Información histórica' },
-  hwCap4Body: { id: 'hw.cap.4.body', defaultMessage: 'La evolución de variables y equipos, para revisar qué ocurrió y comparar períodos.' },
-  hwCap5Title: { id: 'hw.cap.5.title', defaultMessage: 'Indicadores' },
-  hwCap5Body: { id: 'hw.cap.5.body', defaultMessage: 'Los datos individuales se transforman en indicadores específicos para cada actividad.' },
-  hwCap6Title: { id: 'hw.cap.6.title', defaultMessage: 'Trazabilidad y gestión' },
-  hwCap6Body: { id: 'hw.cap.6.body', defaultMessage: 'Registro de ciclos, lotes, eventos, tareas, condiciones ambientales y actividades realizadas.' },
 
   // the sensor, scrubbed by scroll
   // the second family: one body for every variable, the client's turntable scrubbed by scroll
@@ -363,7 +350,7 @@ export const M = defineMessages({
   hwCtrlChipHistory: { id: 'hw.ctrl.chip.history', defaultMessage: 'Histórico' },
   hwCtrlChipPeriods: { id: 'hw.ctrl.chip.periods', defaultMessage: 'Comparar períodos' },
 
-  // the installation: how the families connect (RJ45 in, Wi‑Fi/Ethernet out), and
+  // the installation: how the families connect (RJ45 in, Wi‑Fi out), and
   // the industrial case — the manual's "sensores, tableros y plataforma" (§6) and
   // the equipment it names (aireadores §5.1, bombas y electroválvulas §5.3)
   hwInstKicker: { id: 'hw.inst.kicker', defaultMessage: '04 — INSTALACIONES' },
@@ -371,7 +358,7 @@ export const M = defineMessages({
   hwInstBody: {
     id: 'hw.inst.body',
     defaultMessage:
-      'Los módulos se conectan a Growcast + por RJ45 y Growcast + envía todo a la plataforma por Wi‑Fi o Ethernet. La misma base tecnológica sirve para una sala o para una instalación industrial.',
+      'Los módulos se conectan a Growcast + por RJ45 y Growcast + envía todo a la plataforma por Wi‑Fi. La misma base tecnológica sirve para una sala o para una instalación industrial.',
   },
   hwSysSensors: { id: 'hw.sys.sensors', defaultMessage: 'Miden en los puntos relevantes de la operación.' },
   hwSysHub: { id: 'hw.sys.hub', defaultMessage: 'Recibe los módulos, acciona hasta tres salidas y envía todo a la nube.' },
@@ -379,7 +366,7 @@ export const M = defineMessages({
   hwSysCloud: { id: 'hw.sys.cloud', defaultMessage: 'Plataforma Growcast' },
   hwSysCloudBody: { id: 'hw.sys.cloud.body', defaultMessage: 'Tiempo real, históricos, alertas y automatizaciones.' },
   hwSysRj45: { id: 'hw.sys.rj45', defaultMessage: 'RJ45' },
-  hwSysNet: { id: 'hw.sys.net', defaultMessage: 'Wi‑Fi / Ethernet' },
+  hwSysNet: { id: 'hw.sys.net', defaultMessage: 'Wi‑Fi' },
   hwIndTitle: { id: 'hw.ind.title', defaultMessage: 'Instalaciones industriales' },
   hwIndBody: {
     id: 'hw.ind.body',
@@ -390,6 +377,34 @@ export const M = defineMessages({
   hwIndChip2: { id: 'hw.ind.chip.2', defaultMessage: 'Tambos e industria láctea' },
   hwIndChip3: { id: 'hw.ind.chip.3', defaultMessage: 'Quesos y chacinados' },
   hwIndChip4: { id: 'hw.ind.chip.4', defaultMessage: 'Riego' },
+  hwIndLede: {
+    id: 'hw.ind.lede',
+    defaultMessage: 'Donde hay una planta, un acopio o un tambo, el equipo y sus módulos van en un tablero eléctrico, y el tablero acciona los equipos de la instalación.',
+  },
+  // labels inside the two figures (short — rendered in the SVG)
+  hwFigExtender: { id: 'hw.fig.extender', defaultMessage: 'EXTENSOR' },
+  hwFigDevice: { id: 'hw.fig.device', defaultMessage: 'GROWCAST +' },
+  hwFigControl: { id: 'hw.fig.control', defaultMessage: 'MÓDULO DE CONTROL' },
+  hwFigSensors: { id: 'hw.fig.sensors', defaultMessage: 'MÓDULOS SENSORES' },
+  hwFigCloud: { id: 'hw.fig.cloud', defaultMessage: 'NUBE · PLATAFORMA' },
+  hwFigFan: { id: 'hw.fig.fan', defaultMessage: 'VENTILADOR' },
+  hwFigLamp: { id: 'hw.fig.lamp', defaultMessage: 'LUZ' },
+  hwFigPump: { id: 'hw.fig.pump', defaultMessage: 'BOMBA' },
+  hwFigRj45: { id: 'hw.fig.rj45', defaultMessage: 'RJ45' },
+  hwFigWifi: { id: 'hw.fig.wifi', defaultMessage: 'WI‑FI' },
+  hwFigAria: {
+    id: 'hw.fig.aria',
+    defaultMessage: 'Esquema: módulos sensores y un extensor alimentan a Growcast + por RJ45; un módulo de control acciona un ventilador, una luz y una bomba; Growcast + envía todo a la nube por Wi‑Fi.',
+  },
+  hwIndFigSilo: { id: 'hw.ind.fig.silo', defaultMessage: 'ACOPIO' },
+  hwIndFigPlant: { id: 'hw.ind.fig.plant', defaultMessage: 'PLANTA' },
+  hwIndFigBoard: { id: 'hw.ind.fig.board', defaultMessage: 'TABLERO ELÉCTRICO' },
+  hwIndFigIrrigation: { id: 'hw.ind.fig.irrigation', defaultMessage: 'RIEGO' },
+  hwIndFigAerator: { id: 'hw.ind.fig.aerator', defaultMessage: 'AIREADOR' },
+  hwIndFigAria: {
+    id: 'hw.ind.fig.aria',
+    defaultMessage: 'Esquema de una instalación industrial: los sensores del silo, la planta y la línea de riego reportan al tablero eléctrico Growcast, que acciona el aireador y la bomba y envía todo a la nube.',
+  },
   hwSensorChipNow: { id: 'hw.sensor.chip.now', defaultMessage: 'Condiciones actuales' },
   hwSensorChipHistory: { id: 'hw.sensor.chip.history', defaultMessage: 'Gráficos históricos' },
   hwSensorChipTrends: { id: 'hw.sensor.chip.trends', defaultMessage: 'Tendencias' },
@@ -419,12 +434,12 @@ export const M = defineMessages({
   hwSpec7K: { id: 'hw.spec.7.k', defaultMessage: "Protección" },
   hwSpec7V: { id: 'hw.spec.7.v', defaultMessage: "Fusibles cerámicos" },
   hwSpec8K: { id: 'hw.spec.8.k', defaultMessage: "Conectividad" },
-  hwSpec8V: { id: 'hw.spec.8.v', defaultMessage: "Wi-Fi / Ethernet" },
+  hwSpec8V: { id: 'hw.spec.8.v', defaultMessage: "Wi‑Fi" },
   hwSpec9K: { id: 'hw.spec.9.k', defaultMessage: "Puertos de expansión" },
   hwSpec9V: { id: 'hw.spec.9.v', defaultMessage: "RJ45" },
   hwSpec10K: { id: 'hw.spec.10.k', defaultMessage: "Puertos de potencia" },
   hwSpec10V: { id: 'hw.spec.10.v', defaultMessage: "3 patas o Schuko" },
-  hwFaqKicker: { id: 'hw.faq.kicker', defaultMessage: "06 — PREGUNTAS" },
+  hwFaqKicker: { id: 'hw.faq.kicker', defaultMessage: "05 — PREGUNTAS" },
   hwFaqTitle: { id: 'hw.faq.title', defaultMessage: "Hardware · FAQ" },
   hwFaqNote: { id: 'hw.faq.note', defaultMessage: "RESPUESTAS DE MAQUETA — A CONFIRMAR" },
   hwFaq1Q: { id: 'hw.faq.1.q', defaultMessage: "¿Growcast + funciona sin internet?" },

@@ -1,12 +1,14 @@
 /* ── /hardware: the Growcast + device page ──
    Landing tokens and components (kicker, panel, chips, CTAs) with the page's
-   own layout under `.hw`. A stage is a two-column section: the media is
-   pinned on the right for its whole height while the copy scrolls by on the
-   left in beats, and the beat level with the reader is the one lit. */
+   own layout under `.hw`. A stage is a two-column section: the media sits on
+   a glass pane pinned for the stage's whole height while the copy scrolls by
+   in beats, and the beat level with the reader is the one lit. Stages
+   alternate sides: the device right, the sensors left, the control right. */
 
 .hw {
   --hw-gutter: var(--gutter, clamp(1.5rem, 6vw, 6rem));
   --hw-dots: radial-gradient(rgba(202, 216, 110, 0.2) 1px, transparent 1.4px);
+  --hw-nav: calc(4.4rem + env(safe-area-inset-top));
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
@@ -16,7 +18,7 @@
 }
 
 /* the fine lime dot grid from the home page's solutions section, fixed behind
-   the page so the pinned media can paint the same grid and stay in phase */
+   the page so the panes blur the same grid wherever they are */
 .hw::before {
   content: '';
   position: fixed;
@@ -42,8 +44,8 @@
   margin: 0;
   font-family: var(--display, var(--body));
   font-weight: 500;
-  font-size: clamp(1.3rem, 2.5vw, 2rem);
-  line-height: 1.3;
+  font-size: clamp(1.4rem, 2.6vw, 2.1rem);
+  line-height: 1.25;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -67,21 +69,8 @@
   margin: 1.2rem 0 0;
   max-width: 34rem;
   font-weight: 300;
-  font-size: clamp(1.02rem, 1.3vw, 1.18rem);
-  line-height: 1.7;
-  color: var(--fg-dim);
-}
-
-.hw-lede-sm {
-  max-width: 24rem;
-  font-size: 1rem;
-}
-
-.hw-cap p {
-  margin: 0.7rem 0 0;
-  font-weight: 300;
-  font-size: 0.96rem;
-  line-height: 1.6;
+  font-size: clamp(1.06rem, 1.4vw, 1.26rem);
+  line-height: 1.65;
   color: var(--fg-dim);
 }
 
@@ -140,7 +129,7 @@
   box-shadow: 0 0 8px rgba(238, 247, 180, 0.6);
 }
 
-/* ── stages (the story, the sensor): pinned media, scrolling beats ── */
+/* ── stages: pinned media on glass, scrolling beats ── */
 .hw-stage {
   position: relative;
   display: grid;
@@ -154,7 +143,8 @@
   border-top: 0;
 }
 
-/* the media column: pinned to the viewport for the stage's whole height */
+/* the media column: pinned to the viewport for the stage's whole height; the
+   pane sits centred in the room under the nav */
 .hw-pin {
   position: sticky;
   top: 0;
@@ -165,122 +155,27 @@
   place-items: center;
   height: 100vh;
   height: 100dvh;
-  padding: 5.5rem 0 4rem;
+  padding: var(--hw-nav) 0 1.5rem;
 }
 
-/* the copy column: the opening beat fills the first screen, then one shorter
-   beat per part, strung on a thread that runs through their step markers.
-   The room after the last beat keeps the media pinned while it is read. */
-.hw-beats {
+.hw-stage.is-flip .hw-pin {
   grid-column: 1;
-  grid-row: 1;
-  min-width: 0;
-  padding-bottom: 22vh;
 }
 
-.hw-beat {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-height: 70vh;
-  padding: 2.5rem 0;
-  opacity: calc(0.45 + 0.55 * var(--k, 0));
-}
-
-.hw-story .hw-beat:first-child {
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 5rem 0 3rem;
-}
-
-/* a part beat: the step marker in a narrow first column, the words beside it */
-.hw-beat-step {
-  display: grid;
-  grid-template-columns: 2.4rem minmax(0, 1fr);
-  column-gap: 1.2rem;
-  align-content: center;
-}
-
-.hw-beat-step > * {
+.hw-stage.is-flip .hw-beats {
   grid-column: 2;
 }
 
-.hw-beat-step .sol-step-n {
-  grid-column: 1;
-  grid-row: 1;
+/* the pane: clear frosted glass, lit from behind at two corners, lime ticks
+   on the other two — like the landing's panels. Not full height: a little
+   shorter than the room, so it reads as an object, not a column. */
+.hw-frame {
   position: relative;
-  z-index: 1;
-  margin-top: 0;
-  background: var(--bg);
-}
-
-/* the thread: through the markers' centres, fading in at the first, out at the last */
-.hw-beat-step::before {
-  content: '';
-  grid-column: 1;
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(1.2rem - 0.5px);
-  width: 1px;
-  background: var(--brand-dim);
-}
-
-.hw-beat-step:nth-child(2)::before {
-  background: linear-gradient(to bottom, transparent, var(--brand-dim) 45%);
-}
-
-.hw-beat-step:last-child::before {
-  background: linear-gradient(to bottom, var(--brand-dim) 55%, transparent);
-}
-
-.hw-beat .hw-h2 {
-  margin-top: 0.3rem;
-}
-
-.hw-beat .hw-lede {
-  margin-top: 1rem;
-  max-width: 26rem;
-}
-
-.hw-beat .hw-h1 + .hw-lede {
-  max-width: 30rem;
-}
-
-.hw-chips {
-  margin-top: 1.8rem;
-}
-
-.hw-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.4rem;
-  margin-top: 2.2rem;
-}
-
-/* the canvas: the pinned area between the nav and the bottom margin. No
-   mask and no bleed — the shots are framed so the whole device stays inside */
-.hw-gl {
-  position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
-  height: 100%;
-}
-
-/* the glass: a frosted pane the media sits on, blurring the dot grid behind it
-   on desktop and the copy that scrolls under it on a phone. Lime ticks on two
-   corners, like the landing's panels. */
-.hw-glass {
-  position: absolute;
-  top: 5.5rem;
-  right: 0;
-  bottom: 4rem;
-  left: 0;
-  /* clear, lit from behind: a lime-white light at the top-left corner and a
-     fainter one bottom-right, over a light frost. The middle stays the
-     quietest so the turntables' graded ground sits there without a box. */
+  height: min(72vh, 680px);
+  overflow: hidden;
   background:
     radial-gradient(70% 55% at 12% 8%, rgba(238, 247, 180, 0.2), transparent 70%),
     radial-gradient(55% 45% at 90% 96%, rgba(202, 216, 110, 0.12), transparent 70%),
@@ -292,39 +187,41 @@
     0 24px 60px rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(24px) saturate(1.2) brightness(1.15);
   -webkit-backdrop-filter: blur(24px) saturate(1.2) brightness(1.15);
-  pointer-events: none;
 }
 
-.hw-glass::before,
-.hw-glass::after {
+.hw-frame::before,
+.hw-frame::after {
   content: '';
   position: absolute;
+  z-index: 2;
   width: 0.85rem;
   height: 0.85rem;
   border-color: var(--brand);
   border-style: solid;
+  pointer-events: none;
 }
 
-.hw-glass::before {
+.hw-frame::before {
   top: -1px;
   left: -1px;
   border-width: 1px 0 0 1px;
 }
 
-.hw-glass::after {
+.hw-frame::after {
   bottom: -1px;
   right: -1px;
   border-width: 0 1px 1px 0;
 }
 
-.hw-gl,
-.hw-video-box {
+/* the canvas fills the pane; the shots are framed so the whole device stays inside */
+.hw-gl {
+  position: absolute;
+  inset: 0;
   z-index: 1;
 }
 
 .hw-glow {
   position: absolute;
-  z-index: 1;
   width: min(78%, 460px);
   aspect-ratio: 1;
   border-radius: 50%;
@@ -336,7 +233,7 @@
 .hw-loading {
   position: absolute;
   z-index: 1;
-  bottom: 5.4rem;
+  bottom: 1.4rem;
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -354,17 +251,17 @@
 }
 
 /* the module turntables: keyed off their rendered ground, so the module
-   floats on the glass with nothing around it */
+   floats on the pane with nothing around it, a shadow under it */
 .hw-video-box {
   position: relative;
-  width: min(86%, 440px, 60vh);
+  z-index: 1;
+  width: min(80%, 420px, 58vh);
   aspect-ratio: 1;
-  /* a shadow under the module: it sits on the pane rather than floats, and a grey body still reads */
   filter: drop-shadow(0 26px 34px rgba(0, 0, 0, 0.55));
 }
 
 .hw-video-box.is-portrait {
-  width: min(100%, 380px, 52vh);
+  width: min(70%, 340px, 50vh);
   aspect-ratio: 3 / 4;
 }
 
@@ -390,25 +287,119 @@
   opacity: 0;
 }
 
+/* the copy column: the opening beat fills the first screen, then one beat
+   per part, close enough to read as one text, strung on a thread through
+   their step markers. The room after the last beat keeps the pane pinned
+   while it is read. */
+.hw-beats {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  padding-bottom: 24vh;
+}
+
+.hw-beat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 48vh;
+  padding: 2rem 0;
+  opacity: calc(0.5 + 0.5 * var(--k, 0));
+}
+
+.hw-story .hw-beat:first-child {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 5rem 0 3rem;
+}
+
+/* a part beat: the step marker in a narrow first column, the words beside it */
+.hw-beat-step {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  column-gap: 1.2rem;
+  align-content: center;
+}
+
+.hw-beat-step > * {
+  grid-column: 2;
+}
+
+.hw-beat-step .sol-step-n {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  margin-top: 0.2rem;
+  background: var(--bg);
+}
+
+/* the thread: through the markers' centres, fading in at the first, out at the last */
+.hw-beat-step::before {
+  content: '';
+  grid-column: 1;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(1.2rem - 0.5px);
+  width: 1px;
+  background: var(--brand-dim);
+}
+
+.hw-beat-step:nth-child(2)::before {
+  background: linear-gradient(to bottom, transparent, var(--brand-dim) 45%);
+}
+
+.hw-beat-step:last-child::before {
+  background: linear-gradient(to bottom, var(--brand-dim) 55%, transparent);
+}
+
+.hw-beat .hw-h2 {
+  margin-top: 0.2rem;
+}
+
+.hw-beat .hw-lede {
+  margin-top: 0.9rem;
+  max-width: 30rem;
+}
+
+.hw-beat .hw-h1 + .hw-lede {
+  max-width: 32rem;
+}
+
+.hw-beat .sol-chips {
+  margin-top: 1.3rem;
+}
+
+.hw-chips {
+  margin-top: 1.8rem;
+}
+
+.hw-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.4rem;
+  margin-top: 2.2rem;
+}
+
 .hw-beats-head {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 46vh;
+  min-height: 42vh;
   padding-top: 6rem;
 }
 
 .hw-module-beats .hw-beat {
-  min-height: 58vh;
-  padding: 2rem 0;
+  min-height: 44vh;
+  padding: 1.6rem 0;
 }
 
 .hw-module-beats .hw-beat .hw-lede {
   margin-top: 0.4rem;
-}
-
-.hw-module-beats .sol-chips {
-  margin-top: 1.4rem;
 }
 
 /* ── in-flow sections ── */
@@ -421,39 +412,6 @@
 .hw-wrap {
   max-width: 96rem;
   margin: 0 auto;
-}
-
-.hw-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-  gap: 1.2rem;
-  margin-top: 3.4rem;
-}
-
-/* six capabilities: two rows of three, never four and two */
-#capabilities .hw-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-}
-
-/* the panel brings the frame and the lime corners; the padding is ours */
-.hw-cap {
-  display: flex;
-  flex-direction: column;
-  padding: 1.6rem 1.5rem 1.7rem;
-  transition: border-color 0.25s ease;
-}
-
-.hw-cap .metric-label {
-  display: block;
-  margin-bottom: 0.2rem;
-}
-
-.hw-cap p {
-  margin-bottom: 0;
-}
-
-.hw-cap:hover {
-  border-color: var(--brand);
 }
 
 /* reveal once, staggered across the row */
@@ -471,12 +429,6 @@
 }
 .hw [data-reveal]:nth-child(4) {
   transition-delay: 0.18s;
-}
-.hw [data-reveal]:nth-child(5) {
-  transition-delay: 0.24s;
-}
-.hw [data-reveal]:nth-child(6) {
-  transition-delay: 0.3s;
 }
 
 .hw [data-reveal].is-in {
@@ -521,134 +473,136 @@
   color: var(--fg-dim);
 }
 
-/* ── the installation: the system diagram and the industrial case ── */
-.hw-system {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-rows: auto auto auto;
-  column-gap: 1rem;
-  align-items: stretch;
-  margin-top: 3.4rem;
-}
-
-.hw-node {
-  position: relative;
-  padding: 1.4rem 1.5rem 1.5rem;
-  border: 1px solid var(--brand-faint);
-  background: rgba(19, 19, 23, 0.55);
-}
-
-.hw-node p {
-  margin: 0.6rem 0 0;
-  font-weight: 300;
-  font-size: 0.94rem;
-  line-height: 1.55;
+/* ── the installation: the system figure and the industrial case ── */
+.hw-fig-panel {
+  margin-top: 3rem;
+  padding: 1.6rem 1.8rem 1.4rem;
   color: var(--fg-dim);
 }
 
-.hw-node .metric-label {
-  display: block;
-  margin-bottom: 0.2rem;
-}
-
-.hw-node .hw-h3 {
-  margin-top: 0.2rem;
-}
-
-/* the hub sits in the middle row, lit; the cloud above it; the families beside it */
-.hw-system .hw-node:not(.is-cloud) {
-  grid-row: 3;
-}
-
-.hw-node.is-hub {
-  grid-column: 3;
-  border-color: var(--brand-dim);
-  box-shadow: 0 0 40px rgba(202, 216, 110, 0.08);
-}
-
-.hw-node.is-cloud {
-  grid-column: 3;
-  grid-row: 1;
-  text-align: center;
-  border-style: dashed;
-}
-
-/* a link: a line with its label; up between cloud and hub, across between the families */
-.hw-link {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  grid-row: 3;
-  min-width: 5.5rem;
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--brand);
-  white-space: nowrap;
-}
-
-.hw-link i {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background: var(--brand-dim);
-}
-
-.hw-link span {
-  position: relative;
-  padding: 0 0.5rem;
-  background: var(--bg);
-}
-
-.hw-link.is-up {
-  grid-column: 3;
-  grid-row: 2;
-  min-height: 4.5rem;
-}
-
-.hw-link.is-up i {
-  left: 50%;
-  right: auto;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  height: auto;
-}
-
-.hw-industrial {
+.hw-fig-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 1.6rem 3rem;
-  margin-top: 1.2rem;
-  padding: 1.8rem 1.8rem 2rem;
+  gap: 0.6rem 2rem;
 }
 
-.hw-industrial > div {
-  max-width: 44rem;
+.hw-fig-head .metric-note {
+  margin: 0;
 }
 
-.hw-industrial p {
-  margin: 0.7rem 0 0;
+.hw-figure {
+  margin: 1rem 0 0;
+}
+
+/* the client's line drawings inside the figures, in lime */
+.hw-art {
+  color: var(--brand);
+}
+
+.hw-icon {
+  flex: none;
+  display: inline-block;
+  vertical-align: -0.2em;
+  color: var(--brand);
+}
+
+/* the industrial case: the site on the right, the words on the left, a trace
+   of circuit board fading in behind the site */
+.hw-industrial {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 2rem clamp(2rem, 4vw, 4rem);
+  align-items: center;
+  margin-top: 1.4rem;
+  padding: clamp(1.8rem, 3vw, 3rem);
+  overflow: hidden;
+}
+
+.hw-industrial::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 46%;
+  height: 100%;
+  background: var(--brand);
+  opacity: 0.05;
+  mask: url('./media/pcb.svg') right top / 320px 320px repeat;
+  -webkit-mask: url('./media/pcb.svg') right top / 320px 320px repeat;
+  -webkit-mask-image:
+    url('./media/pcb.svg'),
+    linear-gradient(to left, #000 40%, transparent);
+  mask-image:
+    url('./media/pcb.svg'),
+    linear-gradient(to left, #000 40%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+.hw-industrial-copy {
+  position: relative;
+}
+
+.hw-industrial-copy .metric-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hw-industrial-copy .hw-h2 {
+  margin-top: 0.8rem;
+}
+
+.hw-industrial-copy .hw-lede {
+  margin-top: 1rem;
+  max-width: none;
+}
+
+.hw-industrial-copy > p:not(.hw-lede) {
+  margin: 0.9rem 0 0;
   font-weight: 300;
   font-size: 0.98rem;
   line-height: 1.65;
   color: var(--fg-dim);
 }
 
-.hw-industrial .sol-chips {
-  margin-top: 1.3rem;
+.hw-industrial-copy .cta {
+  margin-top: 1.8rem;
+}
+
+/* chips with a glyph */
+.hw-chips-ico {
+  margin-top: 1.4rem;
+}
+
+.hw-chips-ico li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hw-industrial-fig {
+  position: relative;
+  color: var(--fg-dim);
+}
+
+.hw-industrial-fig .fig {
+  margin: 0;
 }
 
 /* ── FAQ ── */
 .hw-faq-wrap {
   max-width: 72rem;
+}
+
+.hw-draft {
+  display: block;
+  margin-top: 1.4rem;
+  line-height: 1.9;
 }
 
 .hw-faq {
@@ -744,7 +698,7 @@
 }
 
 /* ── one-column stages (phones and portrait tablets) ──
-   The media pins to the top half of the screen on its glass, and the beats
+   The pane pins to the top half of the screen, under the nav, and the beats
    scroll through the half below it, passing behind the glass as they leave. */
 @media (max-width: 960px) {
   .hw-stage {
@@ -752,35 +706,31 @@
     padding: 0 1.25rem;
   }
 
-  .hw-pin {
+  .hw-pin,
+  .hw-stage.is-flip .hw-pin {
     grid-column: 1;
     grid-row: 1;
     z-index: 2;
     height: 50vh;
     height: 50dvh;
-    padding: 4.6rem 0 1rem;
-    overflow: hidden;
+    padding: var(--hw-nav) 0 0;
   }
 
-  /* the pane starts under the nav, not behind it, and runs to the gutters */
-  .hw-glass {
-    top: calc(4.4rem + env(safe-area-inset-top));
-    right: 0;
-    bottom: 0;
-    left: 0;
+  .hw-frame {
+    height: 100%;
     border-width: 1px 0;
-    box-shadow: none;
   }
 
-  .hw-glass::before {
+  .hw-frame::before {
     left: 0;
   }
 
-  .hw-glass::after {
+  .hw-frame::after {
     right: 0;
   }
 
-  .hw-beats {
+  .hw-beats,
+  .hw-stage.is-flip .hw-beats {
     grid-column: 1;
     grid-row: 2;
     padding-bottom: 12vh;
@@ -788,9 +738,9 @@
 
   .hw-beat,
   .hw-story .hw-beat:first-child {
-    min-height: 50vh;
-    min-height: 50dvh;
-    padding: 1.5rem 0;
+    min-height: 44vh;
+    min-height: 44dvh;
+    padding: 1.4rem 0;
   }
 
   .hw-beats-head {
@@ -799,19 +749,30 @@
   }
 
   .hw-module-beats .hw-beat {
-    min-height: 50vh;
-    min-height: 50dvh;
+    min-height: 44vh;
+    min-height: 44dvh;
   }
 
   .hw-video-box,
   .hw-video-box.is-portrait {
     width: auto;
-    height: 100%;
+    height: 84%;
     max-height: none;
   }
 
   .hw-loading {
-    bottom: 1.6rem;
+    bottom: 1rem;
+  }
+
+  .hw-industrial {
+    grid-template-columns: 1fr;
+  }
+
+  .hw-industrial::before {
+    width: 100%;
+    height: 50%;
+    top: auto;
+    bottom: 0;
   }
 }
 
@@ -828,7 +789,7 @@
   }
 
   .hw-beat .hw-lede {
-    font-size: 0.98rem;
+    font-size: 1rem;
     line-height: 1.55;
   }
 
@@ -841,35 +802,13 @@
     text-align: left;
   }
 
-  /* the system stacks: cloud, hub, then the families, links turned upright */
-  .hw-system {
-    grid-template-columns: 1fr;
-    grid-template-rows: none;
-  }
-
-  .hw-system .hw-node,
-  .hw-system .hw-node:not(.is-cloud),
-  .hw-link,
-  .hw-link.is-up {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  .hw-link {
-    min-height: 3.6rem;
-  }
-
-  .hw-link i {
-    left: 50%;
-    right: auto;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    height: auto;
-  }
-
   .hw-section {
     padding: 8vh 1.25rem;
+  }
+
+  .hw-fig-panel,
+  .hw-industrial {
+    padding: 1.2rem 1rem;
   }
 
   .hw-contact {
