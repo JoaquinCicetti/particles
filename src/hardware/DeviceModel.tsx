@@ -92,7 +92,7 @@ function useDevice() {
   }, [scene])
 }
 
-/** Studio light for near-black plastic: a neutral room in the housing, a hard key, a fill from the camera, lime from behind. */
+/** Studio light for near-black plastic: a neutral room in the housing, a hard key, a fill from the camera. No lime on it: the pane's backlight stays behind the device, the only lime is the LEDs' own. */
 function Studio() {
   const gl = useThree((s) => s.gl)
   const env = useMemo(() => {
@@ -108,7 +108,7 @@ function Studio() {
       <hemisphereLight args={['#f2f2f4', '#26262c', 0.9]} />
       <directionalLight position={[3, 5, 4]} intensity={3.2} color="#f7f8f2" />
       <directionalLight position={[0, 1.5, 6]} intensity={1.4} color="#e9eaf0" />
-      <directionalLight position={[-4, 1.5, -3]} intensity={1.6} color="#cad86e" />
+      <directionalLight position={[-4, 1.5, -3]} intensity={0.9} color="#e9eaf0" />
     </>
   )
 }

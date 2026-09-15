@@ -122,9 +122,9 @@ function SoftwarePage() {
         <div className="hw-wrap">
           <span className="kicker">{t(S.modKicker)}</span>
           <h2 className="hw-h2 hw-h2-lg">{t(S.modTitle)}</h2>
-          <div className="hw-grid sw-grid">
+          <div className="sw-grid">
             {MODULES.map((m) => (
-              <div key={m.title.id} className="panel hw-cap sw-mod" data-reveal>
+              <div key={m.title.id} className="panel sw-mod" data-reveal>
                 <m.Icon className="sw-mod-icon" aria-hidden />
                 <h3 className="hw-h3">{t(m.title)}</h3>
                 <p>{t(m.body)}</p>
