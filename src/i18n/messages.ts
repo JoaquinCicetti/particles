@@ -102,6 +102,7 @@ export const M = defineMessages({
   legalRegret: { id: 'legal.regret', defaultMessage: 'Botón de arrepentimiento' },
   legalBack: { id: 'legal.back', defaultMessage: 'Volver al inicio' },
   legalSpanishOnly: { id: 'legal.spanishOnly', defaultMessage: 'Documento disponible solo en español.' },
+  notFoundTitle: { id: 'notFound.title', defaultMessage: 'Página no encontrada' },
   regretFormTitle: { id: 'regret.formTitle', defaultMessage: 'Solicitar la revocación' },
   regretFormSub: {
     id: 'regret.formSub',

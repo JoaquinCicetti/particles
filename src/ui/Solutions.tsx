@@ -5,7 +5,8 @@ import { M } from '../i18n/messages'
 import { setSection } from '../lib/scroll'
 import { EMAIL, WHATSAPP_FOOTER, WHATSAPP_FOOTER_DISPLAY, whatsappUrl } from '../lib/contact'
 import LegalLinks from './LegalLinks'
-import { DESIGNER_PATHS, loadDesigner, onNavClick } from '../lib/route'
+import { Link } from 'react-router'
+import { DESIGNER_PATHS, loadDesigner } from '../lib/route'
 import ContactCta from './ContactCta'
 import SiloFigure from './SiloFigure'
 import GrowRoomFigure from './GrowRoomFigure'
@@ -212,16 +213,15 @@ export default function Solutions({ onContact }: { onContact: () => void }) {
               {intl.formatMessage(s.who)}
             </p>
             <div className="sol-design">
-              <a
+              <Link
                 className="cta"
-                href={s.design.path}
-                onClick={onNavClick}
+                to={s.design.path}
                 onPointerEnter={() => void loadDesigner()}
                 onFocus={() => void loadDesigner()}
               >
                 <span className="cta-label">{intl.formatMessage(s.design.cta)}</span>
                 <span className="cta-arrow" aria-hidden>→</span>
-              </a>
+              </Link>
               <span className="metric-note">{intl.formatMessage(s.design.note)}</span>
             </div>
           </div>

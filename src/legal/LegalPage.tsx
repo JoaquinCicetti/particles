@@ -1,9 +1,10 @@
-import { Fragment, useEffect, useState, type FormEvent } from 'react'
+import { Fragment, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { FormattedMessage, useIntl } from 'react-intl'
+import { Link, useLocation } from 'react-router'
 import { useLocale } from '../i18n/I18nProvider'
 import { M } from '../i18n/messages'
 import { LEGAL_EMAIL } from '../lib/contact'
-import { onNavClick, type LegalDoc } from '../lib/route'
+import { legalDocAt, type LegalDoc } from '../lib/route'
 import LegalLinks from '../ui/LegalLinks'
 import {
   COMPANY,
@@ -20,12 +21,63 @@ import './legal.css'
 
 const TITLES: Record<LegalDoc, string> = { terms: TERMS_TITLE, privacy: PRIVACY_TITLE, regret: REGRET_TITLE }
 
+/** Route component: the three legal paths share this chunk and pick their document by path. */
+export function LegalRoute() {
+  const doc = legalDocAt(useLocation().pathname) ?? 'terms'
+  return <LegalPage doc={doc} />
+}
+
+/** Any path no route claims: the legal pages' reading layout, one line and the way home. */
+export function NotFoundRoute() {
+  const title = useIntl().formatMessage(M.notFoundTitle)
+  useDocTitle(title)
+  return (
+    <LegalShell>
+      <span className="kicker">404</span>
+      <h1>{title}</h1>
+    </LegalShell>
+  )
+}
+
 /** Terms, privacy policy and the "botón de arrepentimiento": one reading layout, Spanish copy. */
 export default function LegalPage({ doc }: { doc: LegalDoc }) {
   const intl = useIntl()
   const { locale } = useLocale()
   const title = TITLES[doc]
+  useDocTitle(title)
 
+  return (
+    <LegalShell lang="es">
+      <span className="kicker">{COMPANY}</span>
+      <h1>{title}</h1>
+      {locale !== 'es' && (
+        <p className="legal-note" lang={locale}>
+          {intl.formatMessage(M.legalSpanishOnly)}
+        </p>
+      )}
+
+      {doc === 'terms' && TERMS.map((b, i) => <LegalBlock key={i} block={b} />)}
+
+      {doc === 'privacy' && (
+        <>
+          {PRIVACY.map((b, i) => (
+            <LegalBlock key={i} block={b} />
+          ))}
+          <p className="legal-closing">{PRIVACY_CLOSING}</p>
+        </>
+      )}
+
+      {doc === 'regret' && (
+        <>
+          <LegalBlock block={REGRET} />
+          <RegretForm />
+        </>
+      )}
+    </LegalShell>
+  )
+}
+
+function useDocTitle(title: string) {
   useEffect(() => {
     const prev = document.title
     document.title = `${title} — Growcast`
@@ -33,45 +85,25 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
       document.title = prev
     }
   }, [title])
+}
 
+/** Brand and the way back on top, the legal links at the foot. */
+function LegalShell({ lang, children }: { lang?: string; children: ReactNode }) {
+  const intl = useIntl()
   return (
     <div className="legal">
       <header className="legal-top">
-        <a className="brand" href="/" onClick={onNavClick} aria-label={intl.formatMessage(M.brandAria)}>
+        <Link className="brand" to="/" aria-label={intl.formatMessage(M.brandAria)}>
           <span className="brand-mark" aria-hidden />
           <span className="wordmark">Growcast</span>
-        </a>
-        <a className="legal-back" href="/" onClick={onNavClick}>
+        </Link>
+        <Link className="legal-back" to="/">
           <span aria-hidden>←</span> {intl.formatMessage(M.legalBack)}
-        </a>
+        </Link>
       </header>
 
-      <main className="legal-doc" lang="es">
-        <span className="kicker">{COMPANY}</span>
-        <h1>{title}</h1>
-        {locale !== 'es' && (
-          <p className="legal-note" lang={locale}>
-            {intl.formatMessage(M.legalSpanishOnly)}
-          </p>
-        )}
-
-        {doc === 'terms' && TERMS.map((b, i) => <LegalBlock key={i} block={b} />)}
-
-        {doc === 'privacy' && (
-          <>
-            {PRIVACY.map((b, i) => (
-              <LegalBlock key={i} block={b} />
-            ))}
-            <p className="legal-closing">{PRIVACY_CLOSING}</p>
-          </>
-        )}
-
-        {doc === 'regret' && (
-          <>
-            <LegalBlock block={REGRET} />
-            <RegretForm />
-          </>
-        )}
+      <main className="legal-doc" lang={lang}>
+        {children}
       </main>
 
       <footer className="legal-foot">

@@ -7,6 +7,7 @@
   "legal.regret": "Withdrawal button",
   "legal.back": "Back to home",
   "legal.spanishOnly": "This document is available in Spanish only.",
+  "notFound.title": "Page not found",
   "regret.formTitle": "Request the revocation",
   "regret.formSub": "Fill in your details and your email app opens with the request ready to send to {email}.",
   "regret.name": "Full name",

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { IntlShape } from 'react-intl'
+import { useNavigate } from 'react-router'
 import { openDesignFile } from './actions'
 import { useDesigner } from './store'
 
@@ -62,6 +63,7 @@ export function useShortcuts() {
 /** Drop a .json anywhere on the page to open it; returns "a file is over us". */
 export function useFileDrop(intl: IntlShape) {
   const [over, setOver] = useState(false)
+  const navigate = useNavigate()
   useEffect(() => {
     let depth = 0
     const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files')
@@ -85,7 +87,7 @@ export function useFileDrop(intl: IntlShape) {
       depth = 0
       setOver(false)
       const file = e.dataTransfer?.files[0]
-      if (file) void openDesignFile(file, intl)
+      if (file) void openDesignFile(file, intl, navigate)
     }
     window.addEventListener('dragenter', enter)
     window.addEventListener('dragover', dragOver)
@@ -97,6 +99,6 @@ export function useFileDrop(intl: IntlShape) {
       window.removeEventListener('dragleave', leave)
       window.removeEventListener('drop', drop)
     }
-  }, [intl])
+  }, [intl, navigate])
   return over
 }

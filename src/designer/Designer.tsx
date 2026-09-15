@@ -1,9 +1,15 @@
 import { useLayoutEffect } from 'react'
-import type { DesignerKind } from '../lib/route'
+import { useLocation } from 'react-router'
+import { designerKindAt, type DesignerKind } from '../lib/route'
 import './designer.css'
 import DesignerIntl from './i18n/DesignerIntl'
 import { useDesigner } from './store'
 import Workspace from './Workspace'
+
+/** Route component: the three designer paths are children of one route, so this stays mounted across kinds. */
+export function DesignerRoute() {
+  return <Designer kind={designerKindAt(useLocation().pathname) ?? 'grow'} />
+}
 
 /**
  * Free, public designers (lazy chunk behind /disenador…): grow rooms, grain
