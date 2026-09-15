@@ -37,4 +37,6 @@ The current scene is a placeholder proving the pipeline (path-following particle
 
 ## Deploy
 
-Vercel Hobby (free): `npm i -g vercel && vercel`.
+Static build: `pnpm build`, then upload `dist/` to the Apache host. `public/.htaccess`
+serves `index.html` for every app route (`/disenador`, `/hardware`, …) and sets the cache
+headers.

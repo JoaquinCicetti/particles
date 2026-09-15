@@ -22,7 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-.vercel
+
+# client source media (CAD GLB, 1080p60 renders): too heavy for git; only the
+# web-optimized versions get committed
+raw/
 
 # local verification screenshots
 scripts/*.png
