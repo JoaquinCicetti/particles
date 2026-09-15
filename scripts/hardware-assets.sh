@@ -2,18 +2,19 @@
 # Rebuild src/hardware/media from the client's sources in raw/hardware (not in
 # git: an 18 MB CAD GLB and three 1080p60 HEVC turntable renders).
 #
-#   sh scripts/hardware-assets.sh
+#   sh scripts/hardware-assets.sh            # or RAW=/elsewhere sh scripts/hardware-assets.sh
 #
-# Needs ffmpeg, cwebp and npx. The renders sit on a teal ground (#252e30). The
-# device stills keep their colour but get their dark tones shifted onto the page
-# ground (LUT); the sensor turntable, whose halo stayed green under that, is
-# desaturated and its ground pulled down to the page's instead (GRADE).
+# Needs ffmpeg (with libvpx and videotoolbox), cwebp and npx. The renders sit
+# on a teal ground (#252e30): it is keyed out by hue and saturation (the
+# modules are neutral black and grey, so a plain chroma key takes them too),
+# then the module is desaturated and its darks pulled to the page's (GRADE).
+# MAIN DOMÉSTICO.mp4 is the Growcast + itself, which the page shows as the GLB.
 set -eu
 cd "$(dirname "$0")/.."
-RAW=raw/hardware
+RAW="${RAW:-raw/hardware}"
 OUT=src/hardware/media
 GRADE="hue=s=0.12,curves=m='0/0 0.10/0.08 0.19/0.125 0.30/0.27 1/1',colorbalance=bs=0.03:bm=0.01"
-LUT="lutrgb=r='val-8*clip(1-val/150\,0\,1)':g='val-17*clip(1-val/150\,0\,1)':b='val-16*clip(1-val/150\,0\,1)'"
+KEY="format=rgba,hsvkey=hue=192:sat=0.27:val=0.19:similarity=SIM:blend=0.04"
 TMP="$(mktemp -d)"
 
 # the device: meshopt + webp, parts kept as separate named nodes for the
@@ -24,17 +25,25 @@ npx -y @gltf-transform/cli@4 optimize "$RAW/Mainobjeto3dlanding.glb" "$OUT/devic
   --simplify-ratio 0.2 --simplify-error 0.0008 \
   --join false --flatten false --instance false --palette false
 
-# the sensor turntable, framed 3:4 on the sensor, every 3rd frame a keyframe so
-# scrubbing by scroll seeks instantly in both directions
-ffmpeg -v error -y -i "$RAW/SENSOR THC.mp4" -an \
-  -vf "fps=30,crop=600:800:660:0,scale=600:800,$GRADE" \
-  -c:v libx264 -preset slow -crf 26 -g 3 -keyint_min 3 -sc_threshold 0 \
-  -pix_fmt yuv420p -movflags +faststart "$OUT/sensor-thc.mp4"
-
-# stills for the equipment cards
-ffmpeg -v error -y -ss 7.5 -i "$RAW/MAIN DOMÉSTICO.mp4" -frames:v 1 -vf "crop=1080:1080:420:0,scale=720:-2,$LUT" "$TMP/main.png"
-ffmpeg -v error -y -ss 15 -i "$RAW/SALIDAS.mp4" -frames:v 1 -vf "crop=1080:1080:420:0,scale=720:-2,$LUT" "$TMP/salidas.png"
-ffmpeg -v error -y -ss 0 -i "$RAW/SENSOR THC.mp4" -frames:v 1 -vf "crop=600:800:660:0,$GRADE" "$TMP/sensor.png"
-for f in main salidas sensor; do cwebp -quiet -q 82 "$TMP/$f.png" -o "$OUT/$f.webp"; done
+# the turntables, scrubbed by scroll on the page, with a transparent ground.
+# Two encodings of each: VP9 in WebM (Chrome, Firefox, Edge) and HEVC in MP4
+# (Safari, every iOS browser) — each engine renders one of them with alpha and
+# the other with a black ground, and the page picks by engine. 12 fps is
+# plenty for a scrub; a keyframe every 8 frames keeps seeks instant. The
+# sensor module is framed 3:4, the control module (SALIDAS) square.
+# the sensor module is a light grey that vanished on the lit glass: its mids are pulled down to graphite
+SENSOR_VF="crop=600:800:660:0,scale=450:600,$(echo "$KEY" | sed s/SIM/0.07/),$GRADE,curves=m='0/0 0.25/0.15 0.55/0.36 1/1'"
+CONTROL_VF="crop=900:900:510:90,scale=540:540,$(echo "$KEY" | sed s/SIM/0.06/),$GRADE"
+VP9="-c:v libvpx-vp9 -pix_fmt yuva420p -crf 40 -b:v 0 -g 8 -keyint_min 8 -deadline good -cpu-used 2 -row-mt 1 -auto-alt-ref 0"
+HEVC="-c:v hevc_videotoolbox -alpha_quality 0.55 -q:v 42 -g 8 -tag:v hvc1 -pix_fmt yuva420p -movflags +faststart"
+for m in sensor:"SENSOR THC" control:SALIDAS; do
+  name="${m%%:*}"; src="${m#*:}"
+  if [ "$name" = sensor ]; then vf="$SENSOR_VF"; else vf="$CONTROL_VF"; fi
+  ffmpeg -v error -y -i "$RAW/$src.mp4" -an -vf "fps=12,$vf,format=yuva420p" $VP9 "$OUT/$name.webm"
+  ffmpeg -v error -y -i "$RAW/$src.mp4" -an -vf "fps=12,$vf,format=yuva420p" $HEVC "$OUT/$name.mp4"
+  # the poster: the first frame, transparent too, so the box is never empty
+  ffmpeg -v error -y -i "$RAW/$src.mp4" -frames:v 1 -vf "$vf,format=rgba" "$TMP/$name.png"
+  cwebp -quiet -q 82 -exact "$TMP/$name.png" -o "$OUT/$name.webp"
+done
 rm -rf "$TMP"
 ls -la "$OUT"

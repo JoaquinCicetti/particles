@@ -76,6 +76,62 @@ export function useStageProgress(ref: RefObject<HTMLElement | null>, onTick: (p:
   }, [ref, onTick])
 }
 
+let phone: MediaQueryList | null = null
+
+/** The reader's line, in viewport px: mid-screen, or the middle of the lower half where the stage is one column (phones, tablets) and the copy scrolls under the pinned media. */
+const focusLine = () => {
+  phone ??= window.matchMedia('(max-width: 960px)')
+  return window.innerHeight * (phone.matches ? 0.75 : 0.5)
+}
+
+/**
+ * Lights the beat that is in front of the reader: sets `--k` (0…1) on every
+ * `[data-beat]` under `root`, 1 while its middle is within `band` of the focus
+ * line, easing to 0 over `fade` beyond it (both as fractions of the viewport).
+ */
+export function lightBeats(root: HTMLElement, band = 0.18, fade = 0.26) {
+  const h = window.innerHeight
+  const focus = focusLine()
+  for (const el of root.querySelectorAll<HTMLElement>('[data-beat]')) {
+    const r = el.getBoundingClientRect()
+    const d = Math.abs((r.top + r.bottom) / 2 - focus) / h
+    el.style.setProperty('--k', (1 - seg(d, band, band + fade)).toFixed(3))
+  }
+}
+
+/**
+ * Where the reader is among the beats, as a fractional index: 1.5 is halfway
+ * from the middle of beat 1 to the middle of beat 2. Read from the beats'
+ * actual positions, so their heights are free to differ.
+ */
+export function beatIndexAt(root: HTMLElement): number {
+  const focus = focusLine()
+  const mids: number[] = []
+  for (const el of root.querySelectorAll<HTMLElement>('[data-beat]')) {
+    const r = el.getBoundingClientRect()
+    mids.push((r.top + r.bottom) / 2)
+  }
+  if (mids.length < 2 || focus <= mids[0]) return 0
+  for (let i = 1; i < mids.length; i++) {
+    if (focus <= mids[i]) return i - 1 + seg(focus, mids[i - 1], mids[i])
+  }
+  return mids.length - 1
+}
+
+/**
+ * A transparent video comes in two encodings: WebKit (Safari, every iOS
+ * browser) renders HEVC's alpha channel and not VP9's; everything else the
+ * other way round. Picked by engine rather than by <source> order, since both
+ * Chrome and Safari can "play" both files — one of them with a black ground.
+ */
+export const alphaVideo = (webm: string, hevc: string) => {
+  const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent
+  // every iOS browser is WebKit, whatever it calls itself (CriOS, FxiOS, EdgiOS)
+  if (/iPhone|iPad|iPod/.test(ua)) return hevc
+  if (/Chrome|Chromium|Edg|OPR|Firefox/.test(ua)) return webm
+  return /AppleWebKit/.test(ua) ? hevc : webm
+}
+
 /**
  * A video scrubbed by scroll instead of played: `seek(p)` moves it to that
  * fraction of its length. `ready` flips once a frame can be shown, so a poster

@@ -22,16 +22,45 @@ const FOCUS_NODES: Record<Exclude<Focus, 'center'>, string[]> = {
   leds: ['placa-leds PCB.step'],
 }
 
+const LIME = new THREE.Color('#cad86e')
+
 function useDevice() {
   const { scene } = useGLTF(deviceUrl, false, true)
   return useMemo(() => {
     const root = scene.clone(true)
     const byName = new Map<string, THREE.Object3D>()
+    /** the window and the LEDs: the materials the interior light breathes through */
+    const lit: THREE.MeshStandardMaterial[] = []
     let stray: THREE.Object3D | null = null
     root.traverse((o) => {
       if (o.name === 'Plane') stray = o // a flat ground plane left in the export
       byName.set(o.name, o)
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh || Array.isArray(mesh.material)) return
+      const src = mesh.material as THREE.MeshStandardMaterial
+      // the printed labels are textured quads lying flat on the case and the
+      // window is a sheet over the board: both share a surface with the part
+      // under them and fight it for the depth buffer, so the letters flicker.
+      // Draw them last, pulled a hair toward the camera, without writing depth.
+      if (src.transparent) {
+        const m = src.clone()
+        m.depthWrite = false
+        m.polygonOffset = true
+        m.polygonOffsetFactor = -2
+        m.polygonOffsetUnits = -2
+        mesh.material = m
+        mesh.renderOrder = 1
+        if (m.name === 'Glass') lit.push(m)
+      } else if (src.name.startsWith('LED')) {
+        const m = src.clone()
+        mesh.material = m
+        lit.push(m)
+      }
     })
+    for (const m of lit) {
+      m.emissive = LIME.clone()
+      m.emissiveIntensity = 0.6
+    }
     if (stray) (stray as THREE.Object3D).removeFromParent()
     // the export's top node carries the CAD's axis swap; the parts under it
     // are laid out Y up / Z front (cover at +Y, LEDs and ports at +Z, salidas
@@ -59,7 +88,7 @@ function useDevice() {
     }
     focus.antenna.y += 0.22 // the rod, not its base
     focus.leds.y += 0.06 // the LED row sits above the board's centre
-    return { root, center, k, focus }
+    return { root, center, k, focus, lit }
   }, [scene])
 }
 
@@ -85,6 +114,8 @@ function Studio() {
 }
 
 const ease = (a: number, b: number, dt: number) => a + (b - a) * Math.min(1, dt * 5)
+/** how far the part in focus is pulled toward the centre: half way, so the device never leaves its frame */
+const SLIDE = 0.5
 
 export default function DeviceModel({
   pose,
@@ -94,8 +125,9 @@ export default function DeviceModel({
   /** fires once the model is in the scene (the GLB has loaded), so the loading note can go */
   onReady?: () => void
 }) {
-  const { root, center, k, focus } = useDevice()
+  const { root, center, k, focus, lit } = useDevice()
   const pivot = useRef<THREE.Group>(null)
+  const lamp = useRef<THREE.PointLight>(null)
   // the eased state: where the model is now, chasing the scroll's target
   const cur = useRef({ rotY: -30, rotX: 12, zoom: 1, f: new THREE.Vector3() })
   const scratch = useMemo(() => ({ f: new THREE.Vector3(), euler: new THREE.Euler() }), [])
@@ -120,19 +152,32 @@ export default function DeviceModel({
     const t = state.clock.elapsedTime
     const ry = deg(c.rotY + Math.sin(t * 0.5) * 2)
     const rx = deg(c.rotX + Math.sin(t * 0.37) * 1)
-    const s = k * c.zoom
+    // the camera frames by height, so a frame narrower than 4:5 (a tablet's
+    // column) would crop the sides: scale the device down to fit its width
+    const { width, height } = state.size
+    const fit = Math.min(1, width / height / 0.8)
+    const s = k * c.zoom * fit
     g.rotation.set(rx, ry, 0)
     g.scale.setScalar(s)
     // slide the pivot so the part in focus sits where the camera looks
     scratch.euler.set(rx, ry, 0)
-    g.position.copy(c.f).multiplyScalar(s).applyEuler(scratch.euler).negate()
+    g.position.copy(c.f).multiplyScalar(s * SLIDE).applyEuler(scratch.euler).negate()
+    // the lime inside breathes slowly, like the app's live dot
+    const pulse = 0.72 + Math.sin(t * 1.4) * 0.28
+    if (lamp.current) lamp.current.intensity = 6 * pulse
+    for (const m of g.userData.lit as THREE.MeshStandardMaterial[]) m.emissiveIntensity = 0.35 + pulse * 0.75
   })
 
   return (
     <>
-      <PerspectiveCamera makeDefault fov={28} position={[0, 0.3, 5.6]} onUpdate={(c) => c.lookAt(0, 0, 0)} />
+      {/* a tight depth range: the device sits 3…8 units out, and a 0.1…1000
+          range would leave the coplanar parts of the CAD nothing to resolve with */}
+      <PerspectiveCamera makeDefault fov={28} near={1} far={30} position={[0, 0.3, 5.6]} onUpdate={(c) => c.lookAt(0, 0, 0)} />
       <Studio />
-      <group ref={pivot}>
+      {/* the pivot carries the materials the lamp breathes through, so the frame loop can reach them */}
+      <group ref={pivot} userData={{ lit }}>
+        {/* lime inside the housing: it leaks through the window, the LEDs and the label film */}
+        <pointLight ref={lamp} color={LIME} intensity={6} distance={2.6} decay={2} position={[0, 0.05, 0]} />
         <primitive object={root} position={[-center.x, -center.y, -center.z]} />
       </group>
     </>

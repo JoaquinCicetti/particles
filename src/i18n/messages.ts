@@ -272,12 +272,12 @@ export const M = defineMessages({
   // ── /hardware: the Growcast + device page (manual §2–§4 + labels printed on the device)
   hwNav: { id: 'hw.nav', defaultMessage: 'HARDWARE' },
   hwDocTitle: { id: 'hw.docTitle', defaultMessage: 'Hardware — Growcast' },
-  hwKicker: { id: 'hw.kicker', defaultMessage: '01 — HARDWARE' },
+  hwKicker: { id: 'hw.kicker', defaultMessage: '01 — DISPOSITIVOS' },
   hwTitle: { id: 'hw.title', defaultMessage: 'Growcast<accent>+</accent>' },
   hwLede: {
     id: 'hw.lede',
     defaultMessage:
-      'Sensores, equipos electrónicos de control y conectividad: la parte física de la plataforma Growcast. Mide en el lugar, envía la información a la nube y, cuando la instalación lo permite, acciona equipos.',
+      'El equipo de control de la plataforma. Recibe los sensores y dispositivos por sus puertos, acciona hasta tres salidas eléctricas y se conecta a la nube por Wi‑Fi o Ethernet. Aluminio, acrílico y acero; 277 × 144 × 147 mm; 2 kg.',
   },
   hwChipOutputs: { id: 'hw.chip.outputs', defaultMessage: '3 salidas' },
   hwChipSensors: { id: 'hw.chip.sensors', defaultMessage: 'Sensores' },
@@ -286,34 +286,41 @@ export const M = defineMessages({
   hwSeeEquipment: { id: 'hw.seeEquipment', defaultMessage: 'Ver los equipos' },
   hwLoading: { id: 'hw.loading', defaultMessage: 'CARGANDO MODELO 3D' },
 
-  // the pinned story: the manual's stages, seen from the device
-  hwStep1Title: { id: 'hw.step.1.title', defaultMessage: 'Medimos' },
+  // the pinned story: one beat per part of the device — the labels printed on
+  // it, the client's spec table, and the manual's stages for what each part does
+  hwStep1Title: { id: 'hw.step.1.title', defaultMessage: 'Puertos SENSORES y DISPOSITIVOS' },
   hwStep1Body: {
     id: 'hw.step.1.body',
     defaultMessage:
-      'Sensores en los puntos relevantes de la operación: temperatura, humedad, CO₂, humedad del suelo, conductividad, pH, presión, estado de equipos.',
+      'Dos puertos RJ45 en el frente reciben los sensores y los dispositivos Growcast: temperatura, humedad, CO₂, humedad del suelo, conductividad, pH, presión, estado de equipos.',
   },
-  hwStep2Title: { id: 'hw.step.2.title', defaultMessage: 'Conectamos' },
+  hwStep2Title: { id: 'hw.step.2.title', defaultMessage: 'Antena y puerto ETHERNET' },
   hwStep2Body: {
     id: 'hw.step.2.body',
     defaultMessage:
-      'Los sensores y equipos se conectan al sistema Growcast. La información se recopila y se envía continuamente a la plataforma.',
+      'Wi‑Fi por la antena o cable por el puerto ETHERNET. Por cualquiera de los dos, la información llega de forma continua a la plataforma.',
   },
-  hwStep3Title: { id: 'hw.step.3.title', defaultMessage: 'Controlamos' },
+  hwStep3Title: { id: 'hw.step.3.title', defaultMessage: 'Tres salidas' },
   hwStep3Body: {
     id: 'hw.step.3.body',
     defaultMessage:
-      'Tres salidas para equipos eléctricos. Cuando la instalación lo permite, Growcast los acciona automáticamente o de forma remota desde su dispositivo.',
+      'SALIDA 1, 2 y 3 en la parte trasera: tomas de 3 patas o Schuko, hasta 10 A en total. Cuando la instalación lo permite, Growcast acciona los equipos conectados automáticamente o de forma remota.',
   },
-  hwStep4Title: { id: 'hw.step.4.title', defaultMessage: 'Registramos' },
+  hwStep4Title: { id: 'hw.step.4.title', defaultMessage: 'Cuatro indicadores' },
   hwStep4Body: {
     id: 'hw.step.4.body',
     defaultMessage:
-      'Todo lo que ocurre queda registrado: mediciones, alertas, estados de equipos y eventos históricos, para comparar períodos y construir trazabilidad operativa.',
+      'ON, ESTADO, NUBE y ERROR: cuatro LED en el frente muestran a simple vista si el equipo está encendido, funcionando, conectado a la nube o con un error.',
+  },
+  hwStep5Title: { id: 'hw.step.5.title', defaultMessage: 'Ampliable' },
+  hwStep5Body: {
+    id: 'hw.step.5.body',
+    defaultMessage:
+      'Growcast + crece con la instalación: por sus puertos RJ45 se suman extensores y módulos, sensores y de control, en la cantidad que haga falta.',
   },
 
   // capabilities — the manual's §4 headings, one line each
-  hwCapKicker: { id: 'hw.cap.kicker', defaultMessage: '02 — CAPACIDADES' },
+  hwCapKicker: { id: 'hw.cap.kicker', defaultMessage: '05 — CAPACIDADES' },
   hwCapTitle: { id: 'hw.cap.title', defaultMessage: 'Lo que se repite en todas las aplicaciones.' },
   hwCap1Title: { id: 'hw.cap.1.title', defaultMessage: 'Monitoreo en tiempo real' },
   hwCap1Body: { id: 'hw.cap.1.body', defaultMessage: 'Conocer qué está ocurriendo sin depender de recorridas, controles presenciales o mediciones aisladas.' },
@@ -329,11 +336,58 @@ export const M = defineMessages({
   hwCap6Body: { id: 'hw.cap.6.body', defaultMessage: 'Registro de ciclos, lotes, eventos, tareas, condiciones ambientales y actividades realizadas.' },
 
   // the sensor, scrubbed by scroll
-  hwSensorKicker: { id: 'hw.sensor.kicker', defaultMessage: '03 — MEDIMOS' },
-  hwSensorTitle: { id: 'hw.sensor.title', defaultMessage: 'Sensor de temperatura, humedad y CO₂' },
-  hwSensor1: { id: 'hw.sensor.1', defaultMessage: 'Temperatura, humedad y CO₂ en un solo sensor, instalado en los puntos relevantes de la operación.' },
-  hwSensor2: { id: 'hw.sensor.2', defaultMessage: 'La información se recopila y se envía continuamente a la plataforma Growcast, desde un mismo lugar y en un dispositivo.' },
+  // the second family: one body for every variable, the client's turntable scrubbed by scroll
+  hwSensorKicker: { id: 'hw.sensor.kicker', defaultMessage: '02 — MÓDULOS SENSORES' },
+  hwSensorTitle: { id: 'hw.sensor.title', defaultMessage: 'Módulos sensores' },
+  hwSensor1: { id: 'hw.sensor.1', defaultMessage: 'Un mismo cuerpo para todas las variables: cambia lo que mide cada módulo. Se instalan en los puntos relevantes de la operación.' },
+  hwSensor2: { id: 'hw.sensor.2', defaultMessage: 'Se conectan a Growcast + por RJ45 y la información se envía de forma continua a la plataforma.' },
   hwSensor3: { id: 'hw.sensor.3', defaultMessage: 'El sistema alerta cuando una variable alcanza una condición definida o cuando se detecta un desvío relevante.' },
+  hwVarSoil: { id: 'hw.var.soil', defaultMessage: 'Humedad del suelo' },
+  hwVarPressure: { id: 'hw.var.pressure', defaultMessage: 'Presión' },
+  hwVarEc: { id: 'hw.var.ec', defaultMessage: 'Conductividad (EC)' },
+  // the third family: the control module, the SALIDAS turntable scrubbed by scroll
+  hwCtrlKicker: { id: 'hw.ctrl.kicker', defaultMessage: '03 — MÓDULOS DE CONTROL' },
+  hwCtrlTitle: { id: 'hw.ctrl.title', defaultMessage: 'Módulos de control' },
+  hwCtrl1: { id: 'hw.ctrl.1', defaultMessage: 'Cada módulo de control suma salidas al sistema: tres tomas para equipos eléctricos, un LED por salida y su puerto ENTRADA por RJ45.' },
+  hwCtrl2: { id: 'hw.ctrl.2', defaultMessage: 'Cuando la instalación lo permite, Growcast acciona los equipos conectados automáticamente o de forma remota desde su dispositivo.' },
+  hwCtrl3: { id: 'hw.ctrl.3', defaultMessage: 'El estado de cada equipo queda registrado junto con las mediciones, para revisar qué pasó y comparar períodos.' },
+  hwCtrlChipOutputs: { id: 'hw.ctrl.chip.outputs', defaultMessage: 'SALIDA 1 · 2 · 3' },
+  hwCtrlChipLeds: { id: 'hw.ctrl.chip.leds', defaultMessage: 'LED S1 · S2 · S3' },
+  hwCtrlChipInput: { id: 'hw.ctrl.chip.input', defaultMessage: 'ENTRADA RJ45' },
+  hwCtrlChipReadings: { id: 'hw.ctrl.chip.readings', defaultMessage: 'Por mediciones' },
+  hwCtrlChipSchedules: { id: 'hw.ctrl.chip.schedules', defaultMessage: 'Por horarios' },
+  hwCtrlChipIntervals: { id: 'hw.ctrl.chip.intervals', defaultMessage: 'Por intervalos' },
+  hwCtrlChipState: { id: 'hw.ctrl.chip.state', defaultMessage: 'Estado de equipos' },
+  hwCtrlChipHistory: { id: 'hw.ctrl.chip.history', defaultMessage: 'Histórico' },
+  hwCtrlChipPeriods: { id: 'hw.ctrl.chip.periods', defaultMessage: 'Comparar períodos' },
+
+  // the installation: how the families connect (RJ45 in, Wi‑Fi/Ethernet out), and
+  // the industrial case — the manual's "sensores, tableros y plataforma" (§6) and
+  // the equipment it names (aireadores §5.1, bombas y electroválvulas §5.3)
+  hwInstKicker: { id: 'hw.inst.kicker', defaultMessage: '04 — INSTALACIONES' },
+  hwInstTitle: { id: 'hw.inst.title', defaultMessage: 'Del módulo a la planta.' },
+  hwInstBody: {
+    id: 'hw.inst.body',
+    defaultMessage:
+      'Los módulos se conectan a Growcast + por RJ45 y Growcast + envía todo a la plataforma por Wi‑Fi o Ethernet. La misma base tecnológica sirve para una sala o para una instalación industrial.',
+  },
+  hwSysSensors: { id: 'hw.sys.sensors', defaultMessage: 'Miden en los puntos relevantes de la operación.' },
+  hwSysHub: { id: 'hw.sys.hub', defaultMessage: 'Recibe los módulos, acciona hasta tres salidas y envía todo a la nube.' },
+  hwSysControl: { id: 'hw.sys.control', defaultMessage: 'Accionan equipos eléctricos, de forma automática o remota.' },
+  hwSysCloud: { id: 'hw.sys.cloud', defaultMessage: 'Plataforma Growcast' },
+  hwSysCloudBody: { id: 'hw.sys.cloud.body', defaultMessage: 'Tiempo real, históricos, alertas y automatizaciones.' },
+  hwSysRj45: { id: 'hw.sys.rj45', defaultMessage: 'RJ45' },
+  hwSysNet: { id: 'hw.sys.net', defaultMessage: 'Wi‑Fi / Ethernet' },
+  hwIndTitle: { id: 'hw.ind.title', defaultMessage: 'Instalaciones industriales' },
+  hwIndBody: {
+    id: 'hw.ind.body',
+    defaultMessage:
+      'En plantas, acopios y tambos, Growcast se implementa con sensores, tableros y plataforma. Cuando la infraestructura lo permite, acciona aireadores, bombas, electroválvulas y otros equipos eléctricos de la instalación, de forma automática o remota.',
+  },
+  hwIndChip1: { id: 'hw.ind.chip.1', defaultMessage: 'Acopios y silos' },
+  hwIndChip2: { id: 'hw.ind.chip.2', defaultMessage: 'Tambos e industria láctea' },
+  hwIndChip3: { id: 'hw.ind.chip.3', defaultMessage: 'Quesos y chacinados' },
+  hwIndChip4: { id: 'hw.ind.chip.4', defaultMessage: 'Riego' },
   hwSensorChipNow: { id: 'hw.sensor.chip.now', defaultMessage: 'Condiciones actuales' },
   hwSensorChipHistory: { id: 'hw.sensor.chip.history', defaultMessage: 'Gráficos históricos' },
   hwSensorChipTrends: { id: 'hw.sensor.chip.trends', defaultMessage: 'Tendencias' },
@@ -342,40 +396,32 @@ export const M = defineMessages({
   hwSensorChipCompare: { id: 'hw.sensor.chip.compare', defaultMessage: 'Comparar sectores' },
 
   // the equipment
-  hwEcoKicker: { id: 'hw.eco.kicker', defaultMessage: '04 — EQUIPOS' },
-  hwEcoTitle: { id: 'hw.eco.title', defaultMessage: 'Un equipo, sus sensores y sus salidas.' },
-  hwEcoBody: { id: 'hw.eco.body', defaultMessage: 'Los sensores y equipos se conectan al sistema Growcast, y la información se centraliza en un mismo lugar.' },
-  hwEco1Tag: { id: 'hw.eco.1.tag', defaultMessage: 'EQUIPO' },
-  hwEco1Title: { id: 'hw.eco.1.title', defaultMessage: 'Growcast +' },
-  hwEco1Body: { id: 'hw.eco.1.body', defaultMessage: 'Recibe los sensores, se conecta a la plataforma y, cuando la instalación lo permite, acciona equipos eléctricos.' },
-  hwEco2Tag: { id: 'hw.eco.2.tag', defaultMessage: 'SALIDAS' },
-  hwEco2Title: { id: 'hw.eco.2.title', defaultMessage: 'Tres salidas' },
-  hwEco2Body: { id: 'hw.eco.2.body', defaultMessage: 'Accionamiento automático o remoto de equipos eléctricos, desde su dispositivo.' },
-  hwEco3Tag: { id: 'hw.eco.3.tag', defaultMessage: 'SENSOR' },
-  hwEco3Title: { id: 'hw.eco.3.title', defaultMessage: 'Temperatura, humedad y CO₂' },
-  hwEco3Body: { id: 'hw.eco.3.body', defaultMessage: 'Se instala en los puntos relevantes de la operación y envía la información de manera continua.' },
 
   // spec sheet + FAQ — from the Claude Design mock and the labels printed on the device; every value is a draft until engineering confirms it
-  hwSpecKicker: { id: 'hw.spec.kicker', defaultMessage: "05 — FICHA TÉCNICA" },
-  hwSpecTitle: { id: 'hw.spec.title', defaultMessage: "Growcast +" },
+  // the spec sheet closes the Growcast + story (the client's "características generales" table)
+  hwSpecTitle: { id: 'hw.spec.title', defaultMessage: "Ficha técnica" },
   hwSpecLede: { id: 'hw.spec.lede', defaultMessage: "Equipo de control con tres salidas integradas, puertos para sensores y dispositivos, y conexión a la plataforma." },
-  hwDraftNote: { id: 'hw.draftNote', defaultMessage: "VALORES DE MAQUETA — A CONFIRMAR CON INGENIERÍA" },
-  hwSpec1K: { id: 'hw.spec.1.k', defaultMessage: "Alimentación" },
-  hwSpec1V: { id: 'hw.spec.1.v', defaultMessage: "220 V AC · entrada IEC" },
-  hwSpec2K: { id: 'hw.spec.2.k', defaultMessage: "Salidas" },
-  hwSpec2V: { id: 'hw.spec.2.v', defaultMessage: "3 × tomacorriente 220 V AC · máx. 10 A" },
-  hwSpec3K: { id: 'hw.spec.3.k', defaultMessage: "Puertos" },
-  hwSpec3V: { id: 'hw.spec.3.v', defaultMessage: "Sensores · Dispositivos · Ethernet (RJ45)" },
-  hwSpec4K: { id: 'hw.spec.4.k', defaultMessage: "Conectividad" },
-  hwSpec4V: { id: 'hw.spec.4.v', defaultMessage: "Ethernet · antena inalámbrica" },
-  hwSpec5K: { id: 'hw.spec.5.k', defaultMessage: "Indicadores" },
-  hwSpec5V: { id: 'hw.spec.5.v', defaultMessage: "LED de encendido, estado, nube y error" },
-  hwSpec6K: { id: 'hw.spec.6.k', defaultMessage: "Automatizaciones" },
-  hwSpec6V: { id: 'hw.spec.6.v', defaultMessage: "Por mediciones de sensores, horarios o intervalos" },
-  hwSpec7K: { id: 'hw.spec.7.k', defaultMessage: "Montaje" },
-  hwSpec7V: { id: 'hw.spec.7.v', defaultMessage: "Soportes para fijación a pared" },
-  hwSpec8K: { id: 'hw.spec.8.k', defaultMessage: "Origen" },
-  hwSpec8V: { id: 'hw.spec.8.v', defaultMessage: "Industria Argentina" },
+  // the spec sheet: the client's "características generales" table, verbatim
+  hwSpec1K: { id: 'hw.spec.1.k', defaultMessage: "Dimensiones" },
+  hwSpec1V: { id: 'hw.spec.1.v', defaultMessage: "Largo 277 mm × Ancho 144 mm × Alto 147 mm" },
+  hwSpec2K: { id: 'hw.spec.2.k', defaultMessage: "Peso neto" },
+  hwSpec2V: { id: 'hw.spec.2.v', defaultMessage: "2 kg" },
+  hwSpec3K: { id: 'hw.spec.3.k', defaultMessage: "Materiales" },
+  hwSpec3V: { id: 'hw.spec.3.v', defaultMessage: "Aluminio, acrílico, acero" },
+  hwSpec4K: { id: 'hw.spec.4.k', defaultMessage: "Alimentación eléctrica" },
+  hwSpec4V: { id: 'hw.spec.4.v', defaultMessage: "100–240 VAC · 50/60 Hz" },
+  hwSpec5K: { id: 'hw.spec.5.k', defaultMessage: "Consumo sin dispositivos conectados" },
+  hwSpec5V: { id: 'hw.spec.5.v', defaultMessage: "0,2 A" },
+  hwSpec6K: { id: 'hw.spec.6.k', defaultMessage: "Consumo máximo total" },
+  hwSpec6V: { id: 'hw.spec.6.v', defaultMessage: "10 A" },
+  hwSpec7K: { id: 'hw.spec.7.k', defaultMessage: "Protección" },
+  hwSpec7V: { id: 'hw.spec.7.v', defaultMessage: "Fusibles cerámicos" },
+  hwSpec8K: { id: 'hw.spec.8.k', defaultMessage: "Conectividad" },
+  hwSpec8V: { id: 'hw.spec.8.v', defaultMessage: "Wi-Fi / Ethernet" },
+  hwSpec9K: { id: 'hw.spec.9.k', defaultMessage: "Puertos de expansión" },
+  hwSpec9V: { id: 'hw.spec.9.v', defaultMessage: "RJ45" },
+  hwSpec10K: { id: 'hw.spec.10.k', defaultMessage: "Puertos de potencia" },
+  hwSpec10V: { id: 'hw.spec.10.v', defaultMessage: "3 patas o Schuko" },
   hwFaqKicker: { id: 'hw.faq.kicker', defaultMessage: "06 — PREGUNTAS" },
   hwFaqTitle: { id: 'hw.faq.title', defaultMessage: "Hardware · FAQ" },
   hwFaqNote: { id: 'hw.faq.note', defaultMessage: "RESPUESTAS DE MAQUETA — A CONFIRMAR" },
