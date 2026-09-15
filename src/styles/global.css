@@ -1602,6 +1602,20 @@ body {
   }
 }
 
+/* a phone too short for a diamond of full cards above its caption: Overlay
+   adds this, and each card keeps its icon and reading on one line */
+.overlay.metric-compact .metric-float {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.7rem;
+}
+
+.overlay.metric-compact .metric-name,
+.overlay.metric-compact .metric-spark {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .grain,
   .hint-wheel,

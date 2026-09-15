@@ -22,8 +22,8 @@ type RingInput = {
   avoid: Box[]
   /** minimum space between two cards, or a card and an obstacle */
   gap: number
-  /** the vortex's core, as a fraction of the view, that no card may touch */
-  core: { w: number; h: number }
+  /** the vortex's core, as a fraction of the view, that no card may touch — if any */
+  core?: { w: number; h: number }
   /**
    * How far out the ring may sit, as fractions of the largest ring that fits,
    * tried on each axis separately. The tightest clean ring wins, so [1] alone
@@ -43,6 +43,17 @@ const EMPTY: Ring = { boxes: [], hard: 0, soft: 0 }
 const PULL_MIN = 0.72
 /** px between ring centres tried when the centred ring does not fit */
 const SHIFT_STEP = 8
+
+/**
+ * from, from + step, … and always `to` itself: the last position is often the
+ * only one that fits, and a plain stepped loop skips it
+ */
+const steps = (from: number, to: number, step: number) => {
+  const out: number[] = []
+  for (let v = from; v < to; v += step) out.push(v)
+  out.push(to)
+  return out
+}
 
 export const hits = (a: Box, b: Box, gap = 0) =>
   a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap
@@ -71,12 +82,9 @@ export function ringLayout(input: RingInput): Ring {
   const ch = Math.max(...sizes.map((s) => s.h))
   const cx = view.w / 2
   const mid = view.h / 2
-  const hole: Box = {
-    x: cx - (view.w * core.w) / 2,
-    y: mid - (view.h * core.h) / 2,
-    w: view.w * core.w,
-    h: view.h * core.h,
-  }
+  const hole: Box | null = core
+    ? { x: cx - (view.w * core.w) / 2, y: mid - (view.h * core.h) / 2, w: view.w * core.w, h: view.h * core.h }
+    : null
   const widths = new Set([safe.right, Math.min(reach, safe.right)].map((r) => Math.max(0, Math.min(cx - safe.left, r - cx) - cw / 2)))
   const rotations = n === 4 ? [0] : [0, Math.PI / n]
   const clash = (b: Box) => block.some((o) => hits(b, o, gap)) || avoid.some((o) => hits(b, o, gap))
@@ -129,7 +137,7 @@ export function ringLayout(input: RingInput): Ring {
             })
             boxes.forEach((b, i) => {
               if (block.some((o) => hits(b, o, gap))) hard++
-              if (hits(b, hole)) hard++
+              if (hole && hits(b, hole)) hard++
               if (avoid.some((o) => hits(b, o, gap))) soft += 2
               for (let j = i + 1; j < n; j++) if (hits(b, boxes[j], gap)) hard++
             })
@@ -145,15 +153,13 @@ export function ringLayout(input: RingInput): Ring {
   if (tall) {
     // lifted toward the nav until the ring stands as tall as it can
     const maxLift = Math.max(0, mid - (safe.top + safe.bottom) / 2)
-    for (let lift = 0; lift <= maxLift; lift += SHIFT_STEP / 2) tryAt(lift)
+    for (const lift of steps(0, maxLift, SHIFT_STEP / 2)) tryAt(lift)
   } else {
     tryAt(0)
-    if (best.hard > 0) {
-      // anywhere the ring's centre row still fits inside the safe box
-      const highest = mid - (safe.top + ch / 2)
-      const lowest = mid - (safe.bottom - ch / 2)
-      for (let shift = lowest; shift <= highest; shift += SHIFT_STEP) tryAt(shift)
-    }
+    // anywhere the ring's centre row still fits inside the safe box
+    const highest = mid - (safe.top + ch / 2)
+    const lowest = mid - (safe.bottom - ch / 2)
+    if (best.hard > 0 && lowest <= highest) for (const shift of steps(lowest, highest, SHIFT_STEP)) tryAt(shift)
   }
   return best
 }

@@ -105,10 +105,29 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
      * Where each shown chip rests, recomputed whenever the viewport or a card
      * changes size (a breakpoint, a font swap, a language with longer labels).
      */
-    let ring: Array<{ el: HTMLElement; x: number; y: number; delay: number }> = []
+    let ring: Array<{ el: HTMLElement; x: number; y: number; tx: number; ty: number; delay: number }> = []
+    let lastW = 0
+    let minH = 0
+    let lastSig = ''
     const layout = () => {
       const W = el.clientWidth
-      const H = el.clientHeight
+      const Hnow = el.clientHeight
+      /**
+       * A phone's toolbar grows and shrinks the viewport as the page scrolls,
+       * and laying the ring out again each time made the chips jump mid-scroll.
+       * So the ring keeps the shortest height seen at this width: everything
+       * anchored to the bottom (the captions, the phase label) can then only
+       * move further down than the layout assumed — away from the chips.
+       */
+      // a new width (a rotated phone) earns a fresh look at full-size cards
+      if (W !== lastW) el.classList.remove('metric-compact')
+      minH = W === lastW ? Math.min(minH, Hnow) : Hnow
+      lastW = W
+      const H = minH
+      const dh = Hnow - H
+      const sig = [W, H, ...cards.map((c) => `${c.offsetWidth}x${c.offsetHeight}`), ...captions.map((s) => s.offsetHeight)].join()
+      if (sig === lastSig) return
+      lastSig = sig
       const rect = (x: Element | null) => {
         const r = x?.getBoundingClientRect()
         return r && r.width > 0 ? r : null
@@ -116,14 +135,27 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
       const clear = 12 + RISE / 2 + BOB
       // offsets, not a rect: the nav slides in on start, and a transform
       // mid-slide would misplace the whole ring
-      const top = (nav ? nav.offsetTop + nav.offsetHeight : 0) + clear
-      const phaseTop = (rect(phaseEl)?.top ?? H) - clear
-      const captionBoxes = captions.flatMap((s) => {
-        const r = rect(s)
-        // a block drifts 28px either way through its window
-        return r ? [{ x: r.left, y: r.top - 28, w: r.width, h: r.height + 56 }] : []
-      })
-      const side = rect(sidenav)
+      const navBottom = (nav ? nav.offsetTop + nav.offsetHeight : 0) + clear
+      const phaseTop = (phaseEl ? phaseEl.offsetTop - dh : H) - clear
+      // Offsets, not rects: each caption where it rests, whatever its drift is
+      // doing right now. A rect only saw wherever the block happened to be —
+      // 28px low at the top of the page — and a phone's floor set from that
+      // let the bottom chip onto the copy as it rose.
+      const captionBoxes = captions.map((s) => ({
+        x: s.offsetLeft,
+        y: s.offsetTop - dh,
+        w: s.offsetWidth,
+        h: s.offsetHeight,
+      }))
+      const sideRect = rect(sidenav)
+      // the index and the rail beside it, out to the edge; centred vertically,
+      // so it sits half of dh lower than it would at H
+      const side: Box | null = sideRect && {
+        x: sideRect.left,
+        y: sideRect.top - dh / 2,
+        w: W - sideRect.left,
+        h: sideRect.height,
+      }
       const phone = window.matchMedia('(max-width: 720px)').matches
       const pad = Math.max(12, W * 0.03)
       // two cards side by side on a phone have ~20px between them in all
@@ -134,41 +166,60 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
        * always only avoided — as a floor, a portrait tablet's 62 % caption left
        * no row that cleared the side index.
        */
-      const fit = (set: HTMLElement[], floor: boolean) => {
+      const fit = (set: HTMLElement[], floor: boolean, hole: boolean, air: number) => {
         let bottom = phaseTop
         const avoid: Box[] = []
         for (const b of captionBoxes)
-          if (floor && b.w > W * 0.8) bottom = Math.min(bottom, b.y - clear)
-          else avoid.push(b)
+          // a floor sits under the caption's highest point: it drifts up 28px
+          // through its window, right over the bottom card of a phone's diamond
+          if (floor && b.w > W * 0.8) bottom = Math.min(bottom, b.y - 28 - clear)
+          // an avoided caption keeps its resting top — the card beside it has
+          // faded by the time the copy rises — which is what the desktop ring
+          // was tuned on
+          else avoid.push({ ...b, h: b.h + 28 })
         return {
           set,
+          floor,
           ...ringLayout({
             view: { w: W, h: H },
             sizes: set.map((c) => ({ w: c.offsetWidth, h: c.offsetHeight })),
-            safe: { top, bottom, left: pad, right: W - pad },
-            reach: side ? side.left - gap : W - pad,
-            // the index and the rail beside it, out to the edge
-            block: side ? [{ x: side.left, y: side.top, w: W - side.left, h: side.height }] : [],
+            safe: { top: navBottom + air, bottom, left: pad, right: W - pad },
+            reach: side ? side.x - gap : W - pad,
+            block: side ? [side] : [],
             avoid,
             gap,
             // A phone has no room to spare: its diamond stands as tall as it
             // can around the exact centre. Anywhere larger the cards gather in
             // close around the vortex, which keeps a wider hole: the dark core
             // it spins around is ~11 % × 18 % of a desktop screen.
-            core: phone ? { w: 0.04, h: 0.04 } : { w: 0.16, h: 0.24 },
+            core: !hole ? undefined : phone ? { w: 0.04, h: 0.04 } : { w: 0.16, h: 0.24 },
             scales: phone ? [1] : [0.5, 0.6, 0.7, 0.8, 0.9, 1],
             tall: phone,
           }),
         }
       }
-      // Above a phone's caption first. When not even a diamond fits there — a
-      // 360×640 phone — the caption is only avoided, and its scrim covers the
-      // card that ends up behind it.
+      /**
+       * In order of what to give up first: a clean ring above a phone's
+       * caption; the same ring over the exact centre of the vortex; the extra
+       * 12px under the nav (the top card rising toward the nav's rule reads as
+       * bumping into it, but a 360×580 phone needs them to fit a diamond at
+       * all); and only then a ring reaching past the caption, with a card
+       * behind the copy.
+       */
+      const tries: Array<[floor: boolean, hole: boolean, air: number]> = [
+        [true, true, 12],
+        [true, false, 12],
+        [true, false, 0],
+        [false, true, 12],
+      ]
       const fitBest = (set: HTMLElement[]) => {
-        const above = fit(set, true)
-        if (above.hard === 0) return above
-        const around = fit(set, false)
-        return around.hard < above.hard ? around : above
+        let best = fit(set, ...tries[0])
+        for (const t of tries.slice(1)) {
+          if (best.hard === 0) break
+          const next = fit(set, ...t)
+          if (next.hard < best.hard) best = next
+        }
+        return best
       }
       const shown = cards.filter((c) => c.offsetWidth > 0)
       // on a phone temperature takes co2's slot, the bottom of the diamond,
@@ -184,12 +235,27 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
       const full = fitBest(shown)
       const four = narrow.length < shown.length ? fitBest(narrow) : full
       const pick = full.hard === 0 || full.hard < four.hard ? full : four
+      // A phone too short for a diamond above its caption (a 360×640, an
+      // iPhone SE) gets smaller cards — icon and reading on one line — before
+      // any card goes behind the copy. The height only ever shrinks at one
+      // width, so the cards never grow back mid-scroll.
+      if (phone && !pick.floor && !el.classList.contains('metric-compact')) {
+        el.classList.add('metric-compact')
+        lastSig = ''
+        layout()
+        return
+      }
       for (const c of cards)
         if (!pick.set.includes(c)) {
           c.style.visibility = 'hidden'
           c.style.opacity = '0'
         }
-      ring = pick.set.map((c, k) => ({ el: c, x: pick.boxes[k].x, y: pick.boxes[k].y, delay: k * STAGGER }))
+      const prev = new Map(ring.map((r) => [r.el, r]))
+      ring = pick.set.map((c, k) => {
+        const { x, y } = pick.boxes[k]
+        const was = prev.get(c)
+        return { el: c, tx: x, ty: y, x: was?.x ?? x, y: was?.y ?? y, delay: k * STAGGER }
+      })
     }
     const ro = new ResizeObserver(layout)
     ro.observe(el)
@@ -232,16 +298,23 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
 
       const [a0, b] = METRIC_WINDOW
       const rise = still ? 0 : lerp(RISE / 2, -RISE / 2, Math.min(1, Math.max(0, (p - a0) / (b - a0))))
+      // a re-layout (a rotated phone, a font swap) glides the chips over
+      // instead of snapping them
+      const glide = 1 - Math.exp(-dt * 6)
       ring.forEach((r, i) => {
         const o = fadeWindow(p, a0 + r.delay, b, 0.22)
         const c = r.el
         if (o < 0.01) {
+          r.x = r.tx
+          r.y = r.ty
           if (c.style.visibility !== 'hidden') {
             c.style.visibility = 'hidden'
             c.style.opacity = '0'
           }
           return
         }
+        r.x += (r.tx - r.x) * glide
+        r.y += (r.ty - r.y) * glide
         const bob = still ? 0 : Math.sin(now * 0.0012 * (0.8 + 0.07 * i) + i * 1.9) * BOB
         c.style.visibility = 'visible'
         c.style.opacity = String(o)
