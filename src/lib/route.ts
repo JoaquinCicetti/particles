@@ -18,6 +18,9 @@ export const LEGAL_PATHS = {
   regret: '/arrepentimiento',
 } as const
 
+/** The hardware product page: the Growcast + device, its sensor and its salidas. */
+export const HARDWARE_PATH = '/hardware'
+
 export type LegalDoc = keyof typeof LEGAL_PATHS
 
 /** A pathname without its trailing slash (`/` stays `/`). */

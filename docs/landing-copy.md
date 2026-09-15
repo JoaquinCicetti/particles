@@ -129,3 +129,30 @@ una zona, como una sala en la app: una sala de cultivo, un silo (o celda) o una 
 | contact.body | ¿Existe algún proceso importante que hoy se resuelve "a ojo", sin datos? Cada implementación comienza entendiendo la operación. | §6 |
 | contact.location | ROSARIO, SANTA FE, ARGENTINA — seguido de WhatsApp (ícono + número, enlace wa.me) y ventas@growcast.io (mailto) | datos de contacto reales |
 | dialog.sub | Le respondemos por WhatsApp. Déjenos su nombre y un mensaje y abrimos la conversación. | canal de contacto real (wa.me) |
+
+## Hardware (`/hardware`)
+
+La página del equipo Growcast +. Los nombres de producto salen de lo impreso en el equipo
+(SALIDA 1–3, SENSORES, DISPOSITIVOS, ETHERNET) y de los archivos del cliente
+(`SENSOR THC` = temperatura, humedad, CO₂). Todo lo demás es el manual. **No hay ficha
+técnica ni FAQ**: el manual no da valores (relés, bus, IP, memoria, conectividad, OTA),
+así que hasta que ingeniería los confirme no se publican.
+
+| Clave | Texto | Fuente |
+|---|---|---|
+| hw.lede | Sensores, equipos electrónicos de control y conectividad: la parte física de la plataforma Growcast. Mide en el lugar, envía la información a la nube y, cuando la instalación lo permite, acciona equipos. | §2, §3.2, §3.4 |
+| hw.chip.* | 3 salidas · Sensores · Dispositivos · Ethernet | etiquetas del equipo |
+| hw.step.1 | Medimos — Sensores en los puntos relevantes de la operación: temperatura, humedad, CO₂, humedad del suelo, conductividad, pH, presión, estado de equipos. | §3.1 |
+| hw.step.2 | Conectamos — Los sensores y equipos se conectan al sistema Growcast. La información se recopila y se envía continuamente a la plataforma. | §3.2 |
+| hw.step.3 | Controlamos — Tres salidas para equipos eléctricos. Cuando la instalación lo permite, Growcast los acciona automáticamente o de forma remota desde su dispositivo. | §2 "controlar equipos eléctricos", §3.4, equipo (3 salidas) |
+| hw.step.4 | Registramos — Todo lo que ocurre queda registrado: mediciones, alertas, estados de equipos y eventos históricos, para comparar períodos y construir trazabilidad operativa. | §3.5 |
+| hw.cap.title | Lo que se repite en todas las aplicaciones. | §4 |
+| hw.cap.1–6 | Monitoreo en tiempo real · Alertas tempranas · Automatización · Información histórica · Indicadores · Trazabilidad y gestión, cada uno con una frase de su apartado | §4.1–§4.6 |
+| hw.sensor.title | Sensor de temperatura, humedad y CO₂ | §3.1 + archivo `SENSOR THC` |
+| hw.sensor.1 | Temperatura, humedad y CO₂ en un solo sensor, instalado en los puntos relevantes de la operación. | §3.1 |
+| hw.sensor.2 | La información se recopila y se envía continuamente a la plataforma Growcast, desde un mismo lugar y en un dispositivo. | §3.2 |
+| hw.sensor.3 | El sistema alerta cuando una variable alcanza una condición definida o cuando se detecta un desvío relevante. | §4.2 |
+| hw.sensor.chip.* | Condiciones actuales · Gráficos históricos · Tendencias · Alertas tempranas · Desvíos relevantes · Comparar sectores | §3.3, §4.2 |
+| hw.eco.title | Un equipo, sus sensores y sus salidas. | §3.2 |
+| hw.eco.1–3 | Growcast + · Tres salidas · Temperatura, humedad y CO₂ | §2, §3.4, §3.1 |
+| (soluciones) | reutiliza solutions.title/body y los kicker/title/lede de silos, cultivo y maduración | ya mapeados |

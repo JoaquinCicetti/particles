@@ -269,6 +269,93 @@ export const M = defineMessages({
   maduracionStep2: { id: 'sol.maduracion.step.2', defaultMessage: 'Visualice las condiciones en tiempo real, reciba alertas ante desvíos y compare ciclos de maduración o secado.' },
   maduracionStep3: { id: 'sol.maduracion.step.3', defaultMessage: 'Registramos la evolución de las condiciones de cada lote y, cuando la instalación lo permite, nos integramos con los equipos de control ambiental.' },
 
+  // ── /hardware: the Growcast + device page (manual §2–§4 + labels printed on the device)
+  hwNav: { id: 'hw.nav', defaultMessage: 'HARDWARE' },
+  hwDocTitle: { id: 'hw.docTitle', defaultMessage: 'Hardware — Growcast' },
+  hwKicker: { id: 'hw.kicker', defaultMessage: '01 — HARDWARE' },
+  hwTitle: { id: 'hw.title', defaultMessage: 'Growcast<accent>+</accent>' },
+  hwLede: {
+    id: 'hw.lede',
+    defaultMessage:
+      'Sensores, equipos electrónicos de control y conectividad: la parte física de la plataforma Growcast. Mide en el lugar, envía la información a la nube y, cuando la instalación lo permite, acciona equipos.',
+  },
+  hwChipOutputs: { id: 'hw.chip.outputs', defaultMessage: '3 salidas' },
+  hwChipSensors: { id: 'hw.chip.sensors', defaultMessage: 'Sensores' },
+  hwChipDevices: { id: 'hw.chip.devices', defaultMessage: 'Dispositivos' },
+  hwChipEthernet: { id: 'hw.chip.ethernet', defaultMessage: 'Ethernet' },
+  hwSeeEquipment: { id: 'hw.seeEquipment', defaultMessage: 'Ver los equipos' },
+  hwLoading: { id: 'hw.loading', defaultMessage: 'CARGANDO MODELO 3D' },
+
+  // the pinned story: the manual's stages, seen from the device
+  hwStep1Title: { id: 'hw.step.1.title', defaultMessage: 'Medimos' },
+  hwStep1Body: {
+    id: 'hw.step.1.body',
+    defaultMessage:
+      'Sensores en los puntos relevantes de la operación: temperatura, humedad, CO₂, humedad del suelo, conductividad, pH, presión, estado de equipos.',
+  },
+  hwStep2Title: { id: 'hw.step.2.title', defaultMessage: 'Conectamos' },
+  hwStep2Body: {
+    id: 'hw.step.2.body',
+    defaultMessage:
+      'Los sensores y equipos se conectan al sistema Growcast. La información se recopila y se envía continuamente a la plataforma.',
+  },
+  hwStep3Title: { id: 'hw.step.3.title', defaultMessage: 'Controlamos' },
+  hwStep3Body: {
+    id: 'hw.step.3.body',
+    defaultMessage:
+      'Tres salidas para equipos eléctricos. Cuando la instalación lo permite, Growcast los acciona automáticamente o de forma remota desde su dispositivo.',
+  },
+  hwStep4Title: { id: 'hw.step.4.title', defaultMessage: 'Registramos' },
+  hwStep4Body: {
+    id: 'hw.step.4.body',
+    defaultMessage:
+      'Todo lo que ocurre queda registrado: mediciones, alertas, estados de equipos y eventos históricos, para comparar períodos y construir trazabilidad operativa.',
+  },
+
+  // capabilities — the manual's §4 headings, one line each
+  hwCapKicker: { id: 'hw.cap.kicker', defaultMessage: '02 — CAPACIDADES' },
+  hwCapTitle: { id: 'hw.cap.title', defaultMessage: 'Lo que se repite en todas las aplicaciones.' },
+  hwCap1Title: { id: 'hw.cap.1.title', defaultMessage: 'Monitoreo en tiempo real' },
+  hwCap1Body: { id: 'hw.cap.1.body', defaultMessage: 'Conocer qué está ocurriendo sin depender de recorridas, controles presenciales o mediciones aisladas.' },
+  hwCap2Title: { id: 'hw.cap.2.title', defaultMessage: 'Alertas tempranas' },
+  hwCap2Body: { id: 'hw.cap.2.body', defaultMessage: 'Aviso cuando una variable alcanza una condición definida o se detecta un desvío relevante.' },
+  hwCap3Title: { id: 'hw.cap.3.title', defaultMessage: 'Automatización' },
+  hwCap3Body: { id: 'hw.cap.3.body', defaultMessage: 'Control de equipos por mediciones de sensores, horarios o intervalos, individuales o simultáneos.' },
+  hwCap4Title: { id: 'hw.cap.4.title', defaultMessage: 'Información histórica' },
+  hwCap4Body: { id: 'hw.cap.4.body', defaultMessage: 'La evolución de variables y equipos, para revisar qué ocurrió y comparar períodos.' },
+  hwCap5Title: { id: 'hw.cap.5.title', defaultMessage: 'Indicadores' },
+  hwCap5Body: { id: 'hw.cap.5.body', defaultMessage: 'Los datos individuales se transforman en indicadores específicos para cada actividad.' },
+  hwCap6Title: { id: 'hw.cap.6.title', defaultMessage: 'Trazabilidad y gestión' },
+  hwCap6Body: { id: 'hw.cap.6.body', defaultMessage: 'Registro de ciclos, lotes, eventos, tareas, condiciones ambientales y actividades realizadas.' },
+
+  // the sensor, scrubbed by scroll
+  hwSensorKicker: { id: 'hw.sensor.kicker', defaultMessage: '03 — MEDIMOS' },
+  hwSensorTitle: { id: 'hw.sensor.title', defaultMessage: 'Sensor de temperatura, humedad y CO₂' },
+  hwSensor1: { id: 'hw.sensor.1', defaultMessage: 'Temperatura, humedad y CO₂ en un solo sensor, instalado en los puntos relevantes de la operación.' },
+  hwSensor2: { id: 'hw.sensor.2', defaultMessage: 'La información se recopila y se envía continuamente a la plataforma Growcast, desde un mismo lugar y en un dispositivo.' },
+  hwSensor3: { id: 'hw.sensor.3', defaultMessage: 'El sistema alerta cuando una variable alcanza una condición definida o cuando se detecta un desvío relevante.' },
+  hwSensorChipNow: { id: 'hw.sensor.chip.now', defaultMessage: 'Condiciones actuales' },
+  hwSensorChipHistory: { id: 'hw.sensor.chip.history', defaultMessage: 'Gráficos históricos' },
+  hwSensorChipTrends: { id: 'hw.sensor.chip.trends', defaultMessage: 'Tendencias' },
+  hwSensorChipAlerts: { id: 'hw.sensor.chip.alerts', defaultMessage: 'Alertas tempranas' },
+  hwSensorChipDeviations: { id: 'hw.sensor.chip.deviations', defaultMessage: 'Desvíos relevantes' },
+  hwSensorChipCompare: { id: 'hw.sensor.chip.compare', defaultMessage: 'Comparar sectores' },
+
+  // the equipment
+  hwEcoKicker: { id: 'hw.eco.kicker', defaultMessage: '04 — EQUIPOS' },
+  hwEcoTitle: { id: 'hw.eco.title', defaultMessage: 'Un equipo, sus sensores y sus salidas.' },
+  hwEcoBody: { id: 'hw.eco.body', defaultMessage: 'Los sensores y equipos se conectan al sistema Growcast, y la información se centraliza en un mismo lugar.' },
+  hwEco1Tag: { id: 'hw.eco.1.tag', defaultMessage: 'EQUIPO' },
+  hwEco1Title: { id: 'hw.eco.1.title', defaultMessage: 'Growcast +' },
+  hwEco1Body: { id: 'hw.eco.1.body', defaultMessage: 'Recibe los sensores, se conecta a la plataforma y, cuando la instalación lo permite, acciona equipos eléctricos.' },
+  hwEco2Tag: { id: 'hw.eco.2.tag', defaultMessage: 'SALIDAS' },
+  hwEco2Title: { id: 'hw.eco.2.title', defaultMessage: 'Tres salidas' },
+  hwEco2Body: { id: 'hw.eco.2.body', defaultMessage: 'Accionamiento automático o remoto de equipos eléctricos, desde su dispositivo.' },
+  hwEco3Tag: { id: 'hw.eco.3.tag', defaultMessage: 'SENSOR' },
+  hwEco3Title: { id: 'hw.eco.3.title', defaultMessage: 'Temperatura, humedad y CO₂' },
+  hwEco3Body: { id: 'hw.eco.3.body', defaultMessage: 'Se instala en los puntos relevantes de la operación y envía la información de manera continua.' },
+  hwSolKicker: { id: 'hw.sol.kicker', defaultMessage: '05 — SOLUCIONES' },
+
   // shared hardware labels for the three schematics (short — rendered inside the SVG)
   figPhone: { id: 'sol.fig.phone', defaultMessage: 'SU TELÉFONO' },
   figApp: { id: 'sol.fig.app', defaultMessage: 'APP GROWCAST' },

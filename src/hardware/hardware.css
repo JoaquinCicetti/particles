@@ -1,0 +1,700 @@
+/* ── /hardware: the Growcast + device page ──
+   Landing tokens and components (kicker, panel, chips, metric chips, CTAs),
+   with the page's own layout under `.hw`. One fixed WebGL canvas sits behind
+   `.hw-body`; the model shows through the transparent `.hw-view` boxes. */
+
+.hw {
+  --hw-gutter: var(--gutter, clamp(1.5rem, 6vw, 6rem));
+  --hw-card: var(--card, #242429);
+  --hw-stage-bg: var(--dz-stage, #17171b);
+  position: relative;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+}
+
+.hw-gl {
+  z-index: 0;
+}
+
+.hw-body {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── type ── */
+.hw-h1 {
+  margin: 0;
+  font-family: var(--display, var(--body));
+  font-weight: 500;
+  font-size: clamp(2.6rem, 6vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: var(--scene-shadow, 0 1px 3px rgba(16, 16, 20, 0.95));
+}
+
+.hw-h2 {
+  margin: 0;
+  font-family: var(--display, var(--body));
+  font-weight: 500;
+  font-size: clamp(1.3rem, 2.5vw, 2rem);
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.hw-h2-lg {
+  font-size: clamp(1.7rem, 3.2vw, 2.7rem);
+  line-height: 1.18;
+  max-width: 34rem;
+}
+
+.hw-h3 {
+  margin: 0.6rem 0 0;
+  font-family: var(--display, var(--body));
+  font-weight: 500;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+
+.hw-lede {
+  margin: 1.2rem 0 0;
+  max-width: 34rem;
+  font-weight: 300;
+  font-size: clamp(1.02rem, 1.3vw, 1.18rem);
+  line-height: 1.7;
+  color: var(--fg-dim);
+}
+
+.hw-lede-sm {
+  max-width: 24rem;
+  font-size: 1rem;
+}
+
+.hw-cap p,
+.hw-card p,
+.hw-sol p {
+  margin: 0.7rem 0 0;
+  font-weight: 300;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--fg-dim);
+}
+
+.hw-textlink {
+  display: inline-block;
+  padding-bottom: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--fg-dim);
+  border-bottom: 1px solid var(--brand-faint);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.hw-textlink:hover {
+  color: var(--brand-bright);
+  border-color: var(--brand);
+}
+
+/* ── nav ── */
+.hw-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: calc(1.1rem + env(safe-area-inset-top)) clamp(1rem, 4vw, 3.2rem) 1rem;
+  background: linear-gradient(to bottom, rgba(28, 28, 32, 0.9), rgba(28, 28, 32, 0.55));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.hw-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.hw-nav-links a,
+.hw-nav-links span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--fg-dim);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.hw-nav-links a:hover {
+  color: var(--brand-bright);
+}
+
+.hw-nav-links .is-active {
+  color: var(--brand-bright);
+}
+
+.hw-nav-links .is-active i {
+  display: block;
+  width: 1.1rem;
+  height: 1px;
+  background: var(--brand);
+  box-shadow: 0 0 8px rgba(238, 247, 180, 0.6);
+}
+
+/* ── hero ── */
+.hw-hero {
+  position: relative;
+  padding: calc(12vh + 5rem) var(--hw-gutter) 8vh;
+  overflow: hidden;
+}
+
+.hw-hero-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  mask-image: radial-gradient(60% 55% at 70% 40%, #000 0%, transparent 100%);
+  -webkit-mask-image: radial-gradient(60% 55% at 70% 40%, #000 0%, transparent 100%);
+}
+
+.hw-hero-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: clamp(2.4rem, 5vw, 4.5rem);
+  align-items: center;
+  max-width: 96rem;
+  margin: 0 auto;
+}
+
+.hw-chips {
+  margin-top: 2rem;
+}
+
+.hw-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.4rem;
+  margin-top: 2.6rem;
+}
+
+.hw-hero-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: min(62vh, 560px);
+}
+
+.hw-glow {
+  position: absolute;
+  width: min(78%, 460px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(202, 216, 110, 0.16), transparent 68%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.hw-view {
+  position: relative;
+  display: block;
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+}
+
+.hw-poster {
+  position: absolute;
+  width: min(80%, 400px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.hw-hero-stage[data-ready='true'] .hw-poster {
+  opacity: 0;
+}
+
+.hw-loading {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  animation: hw-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes hw-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.hw-float {
+  position: absolute;
+  animation: hw-bob 4.2s ease-in-out infinite;
+}
+
+.hw-float .metric-value {
+  font-size: 2rem;
+}
+
+.hw-float-a {
+  top: 4%;
+  right: 0;
+}
+
+.hw-float-b {
+  bottom: 6%;
+  left: 0;
+  animation-delay: -2s;
+}
+
+@keyframes hw-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+/* ── pinned stages (story + sensor) ── */
+.hw-stage {
+  position: relative;
+  height: 420vh;
+  border-top: 1px solid var(--brand-faint);
+}
+
+/* no tint here: the scrubbed video's ground is the page ground, and any shade
+   under it would print the frame's rectangle */
+.hw-stage-sensor {
+  height: 320vh;
+}
+
+.hw-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding: 5.5rem var(--hw-gutter) 3.5rem;
+}
+
+.hw-steps {
+  position: relative;
+  min-height: 18rem;
+}
+
+.hw-step {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hw-step .hw-h2 {
+  margin-top: 1.2rem;
+}
+
+.hw-step .hw-lede {
+  margin-top: 1rem;
+  max-width: 26rem;
+}
+
+/* text windows: opacity and lift come from the stage's --s1…--s4 */
+.hw-fade {
+  opacity: var(--k, 0);
+  transform: translateY(calc((1 - var(--k, 0)) * 22px));
+}
+
+.hw-fade[data-step='1'] {
+  --k: var(--s1, 1);
+}
+.hw-fade[data-step='2'] {
+  --k: var(--s2, 0);
+}
+.hw-fade[data-step='3'] {
+  --k: var(--s3, 0);
+}
+.hw-fade[data-step='4'] {
+  --k: var(--s4, 0);
+}
+
+.hw-stage-model,
+.hw-sensor-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: min(70vh, 560px);
+}
+
+.hw-view-stage {
+  width: min(100%, 600px);
+}
+
+.hw-rail {
+  position: absolute;
+  bottom: -2.2rem;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--brand-faint);
+}
+
+.hw-rail span {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: var(--pct, 0%);
+  height: 5px;
+  background: var(--brand);
+  box-shadow: var(--glow-dot, 0 0 10px rgba(238, 247, 180, 0.8));
+}
+
+/* the sensor: media right, copy left; portrait frame with soft edges */
+.hw-sensor-media {
+  order: 2;
+}
+
+.hw-sensor-copy {
+  order: 1;
+  position: relative;
+}
+
+.hw-video-box {
+  position: relative;
+  width: min(100%, 380px);
+  max-height: 72vh;
+  aspect-ratio: 3 / 4;
+  mask-image: radial-gradient(ellipse 70% 66% at 50% 50%, #000 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 66% at 50% 50%, #000 40%, transparent 100%);
+}
+
+.hw-video,
+.hw-video-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.4s ease;
+}
+
+.hw-video {
+  opacity: 0;
+}
+
+.hw-video-box[data-ready='true'] .hw-video {
+  opacity: 1;
+}
+
+.hw-video-box[data-ready='true'] .hw-video-poster {
+  opacity: 0;
+}
+
+.hw-windows {
+  position: relative;
+  min-height: 12rem;
+  margin-top: 0.4rem;
+}
+
+.hw-window {
+  position: absolute;
+  inset: 0;
+}
+
+.hw-window .hw-lede {
+  margin-top: 0;
+  max-width: 26rem;
+}
+
+.hw-window .sol-chips {
+  margin-top: 1.4rem;
+}
+
+.hw-hint {
+  display: block;
+  margin-top: 1.8rem;
+}
+
+/* ── in-flow sections ── */
+.hw-section {
+  padding: 12vh var(--hw-gutter);
+  border-top: 1px solid var(--brand-faint);
+  scroll-margin-top: 4rem;
+}
+
+.hw-wrap {
+  max-width: 96rem;
+  margin: 0 auto;
+}
+
+.hw-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.6rem;
+}
+
+.hw-lede-top {
+  margin-top: 1.4rem;
+}
+
+.hw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 1.2rem;
+  margin-top: 3.4rem;
+}
+
+.hw-cap {
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.25s ease;
+}
+
+.hw-cap:hover,
+.hw-sol:hover {
+  border-color: var(--brand);
+}
+
+.hw-card {
+  padding: 1.4rem;
+  background: var(--hw-card);
+  border: 1px solid var(--brand-faint);
+  transition: border-color 0.25s ease;
+}
+
+.hw-card:hover {
+  border-color: var(--brand-dim);
+}
+
+/* the stills were graded to the page ground, so the box is the page ground too */
+.hw-card-img {
+  aspect-ratio: 1;
+  margin-bottom: 1.2rem;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid rgba(242, 242, 246, 0.1);
+}
+
+.hw-card-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 45%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 45%, transparent 100%);
+}
+
+.hw-sol {
+  display: flex;
+  flex-direction: column;
+}
+
+.hw-sol-fig {
+  margin-bottom: 1rem;
+}
+
+.hw-sol .hw-textlink {
+  align-self: flex-start;
+  margin-top: 1.4rem;
+}
+
+/* reveal once, staggered across the row */
+.hw [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.hw [data-reveal]:nth-child(2) {
+  transition-delay: 0.06s;
+}
+.hw [data-reveal]:nth-child(3) {
+  transition-delay: 0.12s;
+}
+.hw [data-reveal]:nth-child(4) {
+  transition-delay: 0.18s;
+}
+.hw [data-reveal]:nth-child(5) {
+  transition-delay: 0.24s;
+}
+.hw [data-reveal]:nth-child(6) {
+  transition-delay: 0.3s;
+}
+
+.hw [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── contact + footer ── */
+.hw-contact {
+  position: relative;
+  padding: 14vh var(--hw-gutter);
+  border-top: 1px solid var(--brand-dim);
+  overflow: hidden;
+  text-align: center;
+  scroll-margin-top: 4rem;
+}
+
+.hw-contact-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.45;
+  mask-image: radial-gradient(50% 60% at 50% 50%, #000, transparent);
+  -webkit-mask-image: radial-gradient(50% 60% at 50% 50%, #000, transparent);
+}
+
+.hw-contact-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+.hw-contact-inner .hw-h2-lg {
+  max-width: none;
+}
+
+.hw-contact-inner .hw-lede {
+  margin: 0.4rem auto 2rem;
+}
+
+.hw-contact-inner .metric-note {
+  margin-top: 2rem;
+}
+
+.hw-footer {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 2.4rem var(--hw-gutter) calc(2.4rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--brand-faint);
+}
+
+/* ── phones ── */
+@media (max-width: 860px) {
+  .hw-nav-links {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .hw-hero {
+    padding-top: calc(6vh + 5.5rem);
+  }
+
+  .hw-hero-stage {
+    min-height: 0;
+    order: -1;
+  }
+
+  .hw-view {
+    width: min(100%, 340px);
+  }
+
+  .hw-float .metric-value {
+    font-size: 1.5rem;
+  }
+
+  .hw-sticky {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 44vh) auto;
+    align-content: center;
+    gap: 1rem;
+    padding: 5rem 1.25rem 2.5rem;
+  }
+
+  .hw-stage-model,
+  .hw-sensor-media {
+    order: -1;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .hw-view-stage {
+    width: min(100%, 300px);
+    max-height: 100%;
+  }
+
+  .hw-video-box {
+    width: auto;
+    height: 100%;
+    max-height: none;
+  }
+
+  .hw-steps {
+    min-height: 14rem;
+  }
+
+  .hw-step .hw-lede,
+  .hw-window .hw-lede {
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+
+  .hw-sensor-copy {
+    order: 2;
+  }
+
+  .hw-rail {
+    bottom: -0.6rem;
+  }
+
+  .hw-section {
+    padding: 8vh 1.25rem;
+  }
+
+  .hw-contact {
+    padding: 10vh 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-float,
+  .hw-loading {
+    animation: none;
+  }
+
+  .hw [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
