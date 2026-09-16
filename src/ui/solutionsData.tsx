@@ -14,7 +14,7 @@ import CuringRoomFigure from './CuringRoomFigure'
  * client's diagrams and sensor icons.
  */
 
-type Bullet = { icon: string; msg: MessageDescriptor }
+export type Bullet = { icon: string; msg: MessageDescriptor }
 
 export type Solution = {
   id: SolutionId
@@ -45,7 +45,7 @@ export type Solution = {
 
 export const STEP_TITLES = [M.step1Title, M.step2Title, M.step3Title] as const
 
-const check = (msg: MessageDescriptor): Bullet => ({ icon: 'check', msg })
+export const check = (msg: MessageDescriptor): Bullet => ({ icon: 'check', msg })
 
 export const SOLUTIONS: Solution[] = [
   {

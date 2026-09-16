@@ -350,8 +350,11 @@
 }
 
 /* ── footer ── */
+/* full width on every page: the gutter is the only margin. On the home it
+   follows the story's column, hence its own layer above the canvas */
 .site-footer {
   position: relative;
+  z-index: 5;
   padding: 5rem var(--hw-gutter, clamp(1.5rem, 6vw, 6rem)) calc(2rem + env(safe-area-inset-bottom));
   border-top: 1px solid var(--brand-dim);
   background: var(--bg);
@@ -361,13 +364,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr));
   gap: 2.5rem 2rem;
-  max-width: 96rem;
-  margin: 0 auto;
-}
-
-/* without the contact column (the contact page) */
-.site-footer-grid.is-4 {
-  grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
 }
 
 .site-footer-brand {
@@ -398,6 +394,13 @@
 
 .site-footer-col .metric-label {
   margin-bottom: 0.6rem;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.site-footer-col a.metric-label:hover,
+.site-footer-col a.metric-label:focus-visible {
+  color: var(--brand-bright);
 }
 
 .site-footer-col a {
@@ -438,8 +441,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.8rem 2rem;
-  max-width: 96rem;
-  margin: 3.5rem auto 0;
+  margin-top: 3.5rem;
   padding-top: 1.4rem;
   border-top: 1px solid var(--brand-faint);
 }
@@ -1069,42 +1071,60 @@
   color: var(--brand);
 }
 
+/* the five stages as a timeline: numbered nodes on one rail, one column */
 .contact-how {
-  margin: 0.8rem 0 0;
+  margin: 1.2rem 0 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem 1.4rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .contact-how li {
+  position: relative;
   display: flex;
-  align-items: baseline;
-  gap: 0.7rem;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
   font-weight: 300;
-  font-size: 0.96rem;
-  line-height: 1.5;
+  font-size: 0.98rem;
+  line-height: 1.55;
   color: var(--fg-dim);
+}
+
+/* the rail, from under one node to the top of the next */
+.contact-how li::before {
+  content: '';
+  position: absolute;
+  left: calc(1.2rem - 0.5px);
+  top: 2.4rem;
+  bottom: 0;
+  width: 1px;
+  background: var(--brand-faint);
+}
+
+.contact-how li:last-child {
+  padding-bottom: 0;
+}
+
+.contact-how li:last-child::before {
+  display: none;
 }
 
 .contact-how li p {
   margin: 0;
+  padding-top: 0.55rem;
 }
 
 .contact-how .sol-step-n {
   flex: none;
+  margin-top: 0;
   font-size: 0.58rem;
+  background: var(--bg);
 }
 
 @media (max-width: 960px) {
   .contact-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 560px) {
-  .contact-how {
     grid-template-columns: 1fr;
   }
 }
@@ -1238,13 +1258,83 @@
   margin-top: 0;
 }
 
+/* ── /solutions/:id: the report — what stops being done by hand, and the record the app keeps ── */
+.solp-report {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 3rem clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.solp-report-saves {
+  margin-top: 2rem;
+}
+
+.solp-report-note {
+  display: block;
+  margin-top: 1.4rem;
+}
+
+/* the bars grow and the rows fall in one after another once the report is in */
+.solp-report-mock .rep-compare-bar i {
+  width: 0;
+}
+.solp-report-mock.is-in .rep-compare-bar i {
+  width: calc(var(--w, 0) * (100% - 3.6rem));
+}
+.solp-report-mock .rep-timeline li {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.solp-report-mock.is-in .rep-timeline li {
+  opacity: 1;
+  transform: none;
+}
+.solp-report-mock.is-in .rep-timeline li:nth-child(1) {
+  transition-delay: 0.35s;
+}
+.solp-report-mock.is-in .rep-timeline li:nth-child(2) {
+  transition-delay: 0.45s;
+}
+.solp-report-mock.is-in .rep-timeline li:nth-child(3) {
+  transition-delay: 0.55s;
+}
+.solp-report-mock.is-in .rep-timeline li:nth-child(4) {
+  transition-delay: 0.65s;
+}
+.solp-report-mock.is-in .rep-timeline li:nth-child(5) {
+  transition-delay: 0.75s;
+}
+.solp-report-mock.is-in .rep-timeline li:nth-child(6) {
+  transition-delay: 0.85s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solp-report-mock .rep-compare-bar i {
+    width: calc(var(--w, 0) * (100% - 3.6rem));
+    transition: none;
+  }
+  .solp-report-mock .rep-timeline li {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 @media (max-width: 960px) {
   .solp-body {
     grid-template-columns: 1fr;
   }
 
+  /* on a phone the schema comes first, then the content */
   .solp-figure {
     position: static;
+    order: -1;
+  }
+
+  .solp-report {
+    grid-template-columns: 1fr;
   }
 }
 

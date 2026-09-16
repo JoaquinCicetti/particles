@@ -5,13 +5,13 @@ import PageShell from '../site/PageShell'
 import { MailIcon, WhatsAppIcon } from '../site/SiteFooter'
 import ContactForm from '../ui/ContactForm'
 
-const HOW = [M.contactHow1, M.contactHow2, M.contactHow3, M.contactHow4, M.contactHow5, M.contactHow6, M.contactHow7, M.contactHow8]
+const HOW = [M.contactHow1, M.contactHow2, M.contactHow3, M.contactHow4, M.contactHow5]
 
 /** /contact — the form on the page, the two lines out (no app link: a prospect has no account), and how an implementation starts (manual §6). */
 export default function ContactPage() {
   const t = useIntl().formatMessage
   return (
-    <PageShell title={t(M.contactDocTitle)} description={t(M.contactBody)} footerContact={false}>
+    <PageShell title={t(M.contactDocTitle)} description={t(M.contactBody)}>
       <header className="page-hero">
         <div className="page-hero-inner">
           <span className="kicker">{t(M.contactKicker)}</span>
@@ -55,7 +55,7 @@ export default function ContactPage() {
               <p className="hw-lede" style={{ marginTop: '0.5rem' }}>
                 {t(M.contactHowLede)}
               </p>
-              <ol className="contact-how">
+              <ol className="contact-how" aria-label={t(M.contactHowTitle)}>
                 {HOW.map((h, i) => (
                   <li key={h.id}>
                     <span className="sol-step-n">0{i + 1}</span>

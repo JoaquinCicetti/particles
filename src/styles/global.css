@@ -1410,10 +1410,6 @@ body {
   flex: none;
 }
 
-.sol-contact .finale-fine {
-  margin-top: 3rem;
-}
-
 /* film grain — normal blend (overlay blend forced a full-screen recomposite
    over the live canvas every frame), small overscan, static */
 .grain {
@@ -2526,14 +2522,6 @@ body {
   text-underline-offset: 0.3em;
 }
 
-.sol-contact .legal-links {
-  margin-top: 2.2rem;
-}
-
-.sol-contact .legal-links + .finale-fine {
-  margin-top: 1.2rem;
-}
-
 /* menu sheet: a column under the section links */
 .sheet-legal {
   flex-direction: column;
@@ -2542,4 +2530,13 @@ body {
   margin-top: 1.2rem;
   padding-top: 0.8rem;
   border-top: 1px solid var(--brand-faint);
+}
+
+/* the home's footer is in view: the fixed side index and the progress rail
+   step aside instead of sitting over its last column */
+.at-footer .sidenav,
+.at-footer .rail {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
 }

@@ -5,19 +5,24 @@ import { SITE_PATHS, isSolutionId, loadDesigner, solutionPath, type SolutionId }
 import PageShell from '../site/PageShell'
 import ContactBand from '../site/ContactBand'
 import { SOLUTIONS, STEP_TITLES, solutionById } from '../ui/solutionsData'
+import { KIND_LABELS, REPORTS, VAR_LABELS } from '../ui/solutionReports'
 import SolutionFigure from '../ui/SolutionFigure'
+import { ReportBar, ReportButton, ReportFrame, ReportTitle, SideLabel, StatTiles, Timeline, VariableStats } from '../ui/report/Report'
 
 /**
  * /solutions/:id — one rubro in full, in the manual's own order (§5): the
  * context, what we can solve, what it measures and controls, how Growcast
  * acts, the applications (and, for silos, the indicators). The content runs
  * down the left; the connection schema stays pinned beside it the whole way
- * down, like the old solutions section did. Then the other two rubros and
- * the way to talk.
+ * down, like the old solutions section did (on a phone it comes first). Then
+ * the rubro's report — what stops being done by hand, and the record the app
+ * keeps: the big numbers, the actions, the variables — the other two rubros
+ * and the way to talk.
  */
 function SolutionPage({ id }: { id: SolutionId }) {
   const t = useIntl().formatMessage
   const s = solutionById(id)
+  const r = REPORTS[id]
   const others = SOLUTIONS.filter((o) => o.id !== id)
   const prefetch = () => void loadDesigner()
 
@@ -132,6 +137,48 @@ function SolutionPage({ id }: { id: SolutionId }) {
             <SolutionFigure id={id} />
             <figcaption className="metric-note">{t(s.figure)}</figcaption>
           </figure>
+        </div>
+      </section>
+
+      {/* the report: what the platform takes off your hands, and the record it leaves */}
+      <section className="hw-section" id="report">
+        <div className="hw-wrap solp-report">
+          <div>
+            <span className="kicker">{t(M.solReportKicker)}</span>
+            <h2 className="hw-h2 hw-h2-lg">{t(r.title)}</h2>
+            <p className="hw-lede">{t(r.lede)}</p>
+            <div className="panel sol-panel solp-report-saves" data-reveal>
+              <h3 className="metric-label">{t(M.solReportSavesTitle)}</h3>
+              <ul className="sol-list">
+                {r.saves.map((b) => (
+                  <li key={b.msg.id}>
+                    <i className="sol-icon" data-icon={b.icon} aria-hidden />
+                    <span>{t(b.msg)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div className="solp-report-mock" data-reveal>
+            <ReportFrame>
+              <ReportBar head>
+                <ReportTitle title={r.frameTitle} sub={r.frameSub} />
+                <StatTiles stats={r.stats} />
+              </ReportBar>
+              <div className="rep-body">
+                <SideLabel msg={M.solReportRecord} />
+                <Timeline rows={r.rows} kinds={KIND_LABELS} />
+                <SideLabel msg={M.solReportVarsTitle} />
+                <VariableStats rows={r.vars} labels={VAR_LABELS} />
+              </div>
+              <ReportBar foot>
+                <ReportButton>{t(M.solReportPdf)}</ReportButton>
+                <ReportButton>{t(M.solReportCsv)}</ReportButton>
+                <span className="metric-note rep-bar-note">{t(M.solReportNote)}</span>
+              </ReportBar>
+            </ReportFrame>
+            <span className="metric-note solp-report-note">{t(M.solReportMockNote)}</span>
+          </div>
         </div>
       </section>
 

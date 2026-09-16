@@ -345,6 +345,117 @@ export const M = defineMessages({
   maduracionApp4: { id: 'sol.maduracion.app.4', defaultMessage: 'Cámaras de conservación' },
   maduracionApp5: { id: 'sol.maduracion.app.5', defaultMessage: 'Depósitos con condiciones ambientales críticas' },
 
+  // ── each solution's report: what the platform takes off your hands (§4.3,
+  // §5) and the record it leaves (§3.5, §4.6), shown as the app's own report
+  // of one illustrative operation. The figures are mock values and the page
+  // says so (sol.report.mockNote); the comparison is the manual's «comparar
+  // períodos / silos / ciclos», the numbers are not a claim.
+  solReportKicker: { id: 'sol.reportKicker', defaultMessage: 'TRAZABILIDAD Y GESTIÓN' },
+  solReportSavesTitle: { id: 'sol.report.savesTitle', defaultMessage: 'QUÉ DEJA DE HACERSE A MANO' },
+  // the history is the operation's actions — tasks, alerts, automations set, states set by hand — then the
+  // variables. The big numbers: what was consumed, what was saved, the tasks and the alerts (Joaquín 2026-09-16:
+  // automations are not a stat)
+  solReportRecord: { id: 'sol.report.record', defaultMessage: 'Historial' },
+  solReportVarsTitle: { id: 'sol.report.varsTitle', defaultMessage: 'Variables' },
+  solReportStatTasks: { id: 'sol.report.statTasks', defaultMessage: 'TAREAS' },
+  solReportStatAlerts: { id: 'sol.report.statAlerts', defaultMessage: 'ALERTAS' },
+  solReportKindTask: { id: 'sol.report.kind.task', defaultMessage: 'TAREA' },
+  solReportKindAlert: { id: 'sol.report.kind.alert', defaultMessage: 'ALERTA' },
+  solReportKindAuto: { id: 'sol.report.kind.automation', defaultMessage: 'AUTOMATIZACIÓN' },
+  solReportKindManual: { id: 'sol.report.kind.manual', defaultMessage: 'MANUAL' },
+  solReportMin: { id: 'sol.report.min', defaultMessage: 'MÍN' },
+  solReportAvg: { id: 'sol.report.avg', defaultMessage: 'PROM' },
+  solReportMax: { id: 'sol.report.max', defaultMessage: 'MÁX' },
+  solReportPdf: { id: 'sol.report.pdf', defaultMessage: 'Informe PDF' },
+  solReportCsv: { id: 'sol.report.csv', defaultMessage: 'CSV' },
+  solReportNote: { id: 'sol.report.note', defaultMessage: 'A NOMBRE DE QUIEN LO HIZO' },
+  solReportMockNote: { id: 'sol.report.mockNote', defaultMessage: 'MAQUETA · VALORES ILUSTRATIVOS' },
+  solReportVsPrev: { id: 'sol.report.vsPrev', defaultMessage: '−{n} % vs. ciclo anterior' },
+  solReportVsPrevCampaign: { id: 'sol.report.vsPrevCampaign', defaultMessage: '−{n} % vs. campaña anterior' },
+
+  silosRepTitle: { id: 'sol.silos.report.title', defaultMessage: 'Cada campaña, con su historial.' },
+  silosRepLede: {
+    id: 'sol.silos.report.lede',
+    defaultMessage:
+      'Growcast registra cuándo, cuánto y bajo qué condiciones se usó la aireación, las alertas y las tareas de cada silo, y arma el historial por silo, lote o campaña.',
+  },
+  silosRepSave1: { id: 'sol.silos.report.save.1', defaultMessage: 'Encender los aireadores a ojo: se encienden cuando las condiciones interiores y exteriores son adecuadas.' },
+  silosRepSave2: { id: 'sol.silos.report.save.2', defaultMessage: 'Recorridas y controles manuales para saber qué pasa dentro de cada silo.' },
+  silosRepSave3: { id: 'sol.silos.report.save.3', defaultMessage: 'Anotar a mano cuándo se aireó y bajo qué condiciones.' },
+  silosRepSave4: { id: 'sol.silos.report.save.4', defaultMessage: 'Encendidos en exceso o en momentos poco convenientes, con su consumo energético.' },
+  silosRepFrameTitle: { id: 'sol.silos.report.frame.title', defaultMessage: 'Silo 3 · Campaña 2026' },
+  silosRepFrameSub: { id: 'sol.silos.report.frame.sub', defaultMessage: 'DÍA 12 · AIREACIÓN' },
+  silosRepStat1: { id: 'sol.silos.report.stat1', defaultMessage: 'CONSUMO · AIREACIÓN' },
+  silosRepStat2: { id: 'sol.silos.report.stat2', defaultMessage: 'HORAS DE AIREACIÓN' },
+  // the history is actions, never an automation "running": it lives on the unit. Tasks (loading, unloading, checks),
+  // alerts, the automation the agent built and applied, and states set by hand
+  silosRepT1: { id: 'sol.silos.report.t.1', defaultMessage: 'HOY 05:20' },
+  silosRepE1: { id: 'sol.silos.report.e.1', defaultMessage: 'Temperatura interior fuera de rango · reconocida por el turno de noche' },
+  silosRepT2: { id: 'sol.silos.report.t.2', defaultMessage: 'AYER 14:00' },
+  silosRepE2: { id: 'sol.silos.report.e.2', defaultMessage: 'Descarga parcial · 40 t · completada por el operario' },
+  silosRepT3: { id: 'sol.silos.report.t.3', defaultMessage: '08 SEP 11:30' },
+  silosRepE3: { id: 'sol.silos.report.e.3', defaultMessage: 'Extractores apagados de forma remota · administrador' },
+  silosRepT4: { id: 'sol.silos.report.t.4', defaultMessage: '05 SEP 16:00' },
+  silosRepE4: { id: 'sol.silos.report.e.4', defaultMessage: 'Revisión de aireadores · completada por el operario' },
+  silosRepT5: { id: 'sol.silos.report.t.5', defaultMessage: '03 SEP 09:15' },
+  silosRepE5: { id: 'sol.silos.report.e.5', defaultMessage: 'Aireación según condiciones interiores y exteriores · armada con el agente y aplicada al equipo · administrador' },
+  silosRepT6: { id: 'sol.silos.report.t.6', defaultMessage: '01 SEP 08:00' },
+  silosRepE6: { id: 'sol.silos.report.e.6', defaultMessage: 'Carga del silo 3 · 420 t · lote S-2026#03 · inicio de campaña' },
+
+  cultivoRepTitle: { id: 'sol.cultivo.report.title', defaultMessage: 'Cada sala, con su historial.' },
+  cultivoRepLede: {
+    id: 'sol.cultivo.report.lede',
+    defaultMessage:
+      'Growcast confecciona registros históricos por ciclo, sala o lote: mediciones, alertas, equipos accionados y tareas, a nombre de quien las hizo.',
+  },
+  cultivoRepSave1: { id: 'sol.cultivo.report.save.1', defaultMessage: 'Encendido y apagado repetitivo de ventilación, extracción, riego y otros equipos.' },
+  cultivoRepSave2: { id: 'sol.cultivo.report.save.2', defaultMessage: 'Activar la ventilación o la extracción cuando sube la temperatura de la sala.' },
+  cultivoRepSave3: { id: 'sol.cultivo.report.save.3', defaultMessage: 'Iniciar el riego cuando las condiciones del suelo indican necesidad de agua.' },
+  cultivoRepSave4: { id: 'sol.cultivo.report.save.4', defaultMessage: 'Recorridas innecesarias para saber qué ocurre en cada espacio.' },
+  cultivoRepFrameTitle: { id: 'sol.cultivo.report.frame.title', defaultMessage: 'Sala 2 · Ciclo 07' },
+  cultivoRepFrameSub: { id: 'sol.cultivo.report.frame.sub', defaultMessage: 'DÍA 46 · SALA 2' },
+  cultivoRepStat1: { id: 'sol.cultivo.report.stat1', defaultMessage: 'CONSUMO · NUTRICIÓN A' },
+  cultivoRepStat2: { id: 'sol.cultivo.report.stat2', defaultMessage: 'AGUA' },
+  cultivoRepT1: { id: 'sol.cultivo.report.t.1', defaultMessage: 'HOY 06:00' },
+  cultivoRepE1: { id: 'sol.cultivo.report.e.1', defaultMessage: 'Riego por humedad de sustrato · armada con el agente y aplicada al equipo · agrónomo' },
+  cultivoRepT2: { id: 'sol.cultivo.report.t.2', defaultMessage: 'HOY 02:10' },
+  cultivoRepE2: { id: 'sol.cultivo.report.e.2', defaultMessage: 'Extracción encendida de forma remota · sala 2 · turno de noche' },
+  cultivoRepT3: { id: 'sol.cultivo.report.t.3', defaultMessage: 'AYER 17:40' },
+  cultivoRepE3: { id: 'sol.cultivo.report.e.3', defaultMessage: 'Aplicación fitosanitaria · completada por el operario' },
+  cultivoRepT4: { id: 'sol.cultivo.report.t.4', defaultMessage: '12 SEP 02:05' },
+  cultivoRepE4: { id: 'sol.cultivo.report.e.4', defaultMessage: 'Humedad fuera de rango durante 38 min · reconocida por el turno de noche' },
+  cultivoRepT5: { id: 'sol.cultivo.report.t.5', defaultMessage: '06 SEP 10:00' },
+  cultivoRepE5: { id: 'sol.cultivo.report.e.5', defaultMessage: 'Carga de insumos · nutrición 12 kg · completada por el operario' },
+  cultivoRepT6: { id: 'sol.cultivo.report.t.6', defaultMessage: '01 AGO 08:00' },
+  cultivoRepE6: { id: 'sol.cultivo.report.e.6', defaultMessage: 'Trasplante · sala 2 · lote C-2026#07 · inicio de ciclo' },
+
+  maduracionRepTitle: { id: 'sol.maduracion.report.title', defaultMessage: 'Cada lote, con su evidencia.' },
+  maduracionRepLede: {
+    id: 'sol.maduracion.report.lede',
+    defaultMessage:
+      'Growcast registra la evolución de las condiciones de cada lote, las alertas y los equipos que actuaron, para documentar el proceso y comparar ciclos de maduración o secado.',
+  },
+  maduracionRepSave1: { id: 'sol.maduracion.report.save.1', defaultMessage: 'El control manual de la sala, turno a turno.' },
+  maduracionRepSave2: { id: 'sol.maduracion.report.save.2', defaultMessage: 'Avisar y anotar el evento cuando la cámara se aleja del rango esperado.' },
+  maduracionRepSave3: { id: 'sol.maduracion.report.save.3', defaultMessage: 'Accionar refrigeración, humidificación y deshumidificación, cuando la instalación lo permite.' },
+  maduracionRepSave4: { id: 'sol.maduracion.report.save.4', defaultMessage: 'Depender de la experiencia de una sola persona para saber qué pasó.' },
+  maduracionRepFrameTitle: { id: 'sol.maduracion.report.frame.title', defaultMessage: 'Cámara 1 · Lote L-2026#03' },
+  maduracionRepFrameSub: { id: 'sol.maduracion.report.frame.sub', defaultMessage: 'DÍA 46 · MADURACIÓN' },
+  maduracionRepStat1: { id: 'sol.maduracion.report.stat1', defaultMessage: 'CONSUMO · CÁMARA' },
+  maduracionRepStat2: { id: 'sol.maduracion.report.stat2', defaultMessage: 'HORAS DE EQUIPOS' },
+  maduracionRepT1: { id: 'sol.maduracion.report.t.1', defaultMessage: 'HOY 09:12' },
+  maduracionRepE1: { id: 'sol.maduracion.report.e.1', defaultMessage: 'Deshumidificación por humedad de la cámara · armada con el agente y aplicada al equipo · administrador' },
+  maduracionRepT2: { id: 'sol.maduracion.report.t.2', defaultMessage: 'HOY 08:30' },
+  maduracionRepE2: { id: 'sol.maduracion.report.e.2', defaultMessage: 'Desinfección · completada por el operario' },
+  maduracionRepT3: { id: 'sol.maduracion.report.t.3', defaultMessage: 'AYER 02:05' },
+  maduracionRepE3: { id: 'sol.maduracion.report.e.3', defaultMessage: 'Humedad fuera de rango durante 38 min · reconocida por el turno de noche' },
+  maduracionRepT4: { id: 'sol.maduracion.report.t.4', defaultMessage: '10 SEP 15:20' },
+  maduracionRepE4: { id: 'sol.maduracion.report.e.4', defaultMessage: 'Refrigeración encendida de forma remota · administrador' },
+  maduracionRepT5: { id: 'sol.maduracion.report.t.5', defaultMessage: '05 SEP 09:00' },
+  maduracionRepE5: { id: 'sol.maduracion.report.e.5', defaultMessage: 'Volteo de piezas · completado por el operario' },
+  maduracionRepT6: { id: 'sol.maduracion.report.t.6', defaultMessage: '01 AGO 08:00' },
+  maduracionRepE6: { id: 'sol.maduracion.report.e.6', defaultMessage: 'Ingreso a cámara · cámara 1 · lote L-2026#03 · inicio de ciclo' },
+
   // ── /hardware: the Growcast + device page (manual §2–§4 + labels printed on the device)
   hwNav: { id: 'hw.nav', defaultMessage: 'HARDWARE' },
   // the software page's own strings live in src/software/i18n; only the nav label is shared
@@ -577,7 +688,7 @@ export const M = defineMessages({
   siteToTop: { id: 'site.toTop', defaultMessage: 'Arriba' },
   // the footer's one line about the company (manual §2) and where it is
   siteFooterTagline: { id: 'site.footer.tagline', defaultMessage: 'Monitoreo, control y trazabilidad para operaciones agroindustriales.' },
-  siteFooterCompany: { id: 'site.footer.company', defaultMessage: 'Empresa tecnológica argentina · Rosario, Santa Fe' },
+  siteFooterCompany: { id: 'site.footer.company', defaultMessage: 'Empresa tecnológica argentina' },
 
   // home: the hooks after the story — one card per solution, the two product pages, the resources
   homeSolMore: { id: 'home.sol.more', defaultMessage: 'Ver la solución' },
@@ -678,14 +789,12 @@ export const M = defineMessages({
   contactWhere: { id: 'contact.where', defaultMessage: 'DÓNDE ESTAMOS' },
   contactHowTitle: { id: 'contact.howTitle', defaultMessage: 'CÓMO EMPIEZA UNA IMPLEMENTACIÓN' },
   contactHowLede: { id: 'contact.howLede', defaultMessage: 'Cada implementación comienza entendiendo la operación. A partir de ahí, Growcast puede:' },
-  contactHow1: { id: 'contact.how.1', defaultMessage: 'Relevar el proceso.' },
-  contactHow2: { id: 'contact.how.2', defaultMessage: 'Identificar variables críticas.' },
-  contactHow3: { id: 'contact.how.3', defaultMessage: 'Definir puntos de medición.' },
-  contactHow4: { id: 'contact.how.4', defaultMessage: 'Evaluar equipos que pueden controlarse.' },
-  contactHow5: { id: 'contact.how.5', defaultMessage: 'Diseñar una solución modular.' },
-  contactHow6: { id: 'contact.how.6', defaultMessage: 'Implementar sensores, tableros y plataforma.' },
-  contactHow7: { id: 'contact.how.7', defaultMessage: 'Configurar alertas e históricos.' },
-  contactHow8: { id: 'contact.how.8', defaultMessage: 'Acompañar la lectura de datos y la mejora continua.' },
+  // the manual's eight actions (§6) folded into five stages, nothing dropped
+  contactHow1: { id: 'contact.how.1', defaultMessage: 'Relevar el proceso e identificar las variables críticas.' },
+  contactHow2: { id: 'contact.how.2', defaultMessage: 'Definir los puntos de medición y evaluar qué equipos pueden controlarse.' },
+  contactHow3: { id: 'contact.how.3', defaultMessage: 'Diseñar una solución modular.' },
+  contactHow4: { id: 'contact.how.4', defaultMessage: 'Implementar sensores, tableros y plataforma, y configurar alertas e históricos.' },
+  contactHow5: { id: 'contact.how.5', defaultMessage: 'Acompañar la lectura de datos y la mejora continua.' },
 
   // the blog
   blogDocTitle: { id: 'blog.docTitle', defaultMessage: 'Blog — Growcast' },

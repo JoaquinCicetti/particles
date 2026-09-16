@@ -30,14 +30,15 @@ export function MailIcon() {
 /**
  * The site footer: the brand and its one line, the three groups as columns,
  * the lines out, and underneath the way into the app, the legal pages and
- * the fine print. `contact={false}` drops the lines-out column: the contact
- * page already is that column.
+ * the fine print. The same footer on every page, the home included. The
+ * brand column says what the company is; where it is belongs with the lines
+ * out, so the city is written once.
  */
-export default function SiteFooter({ contact = true }: { contact?: boolean }) {
+export default function SiteFooter() {
   const t = useIntl().formatMessage
   return (
     <footer className="site-footer">
-      <div className={`site-footer-grid${contact ? '' : ' is-4'}`}>
+      <div className="site-footer-grid">
         <div className="site-footer-brand">
           <Link className="brand" to="/" aria-label={t(M.brandAria)}>
             <span className="brand-mark" aria-hidden />
@@ -49,7 +50,9 @@ export default function SiteFooter({ contact = true }: { contact?: boolean }) {
 
         {SITE_GROUPS.map((g) => (
           <div key={g.id} className="site-footer-col">
-            <span className="metric-label">{t(g.msg)}</span>
+            <Link className="metric-label" to={g.to}>
+              {t(g.msg)}
+            </Link>
             {g.items.map((it) => (
               <Link key={it.to} to={it.to}>
                 {t(it.msg)}
@@ -58,20 +61,20 @@ export default function SiteFooter({ contact = true }: { contact?: boolean }) {
           </div>
         ))}
 
-        {contact && (
-          <div className="site-footer-col">
-            <span className="metric-label">{t(CONTACT_LINK.msg)}</span>
-            <a href={whatsappUrl(undefined, WHATSAPP_FOOTER)} target="_blank" rel="noopener noreferrer">
-              <WhatsAppIcon />
-              {WHATSAPP_FOOTER_DISPLAY}
-            </a>
-            <a href={`mailto:${EMAIL}`}>
-              <MailIcon />
-              {EMAIL}
-            </a>
-            <span>{t(M.contactLocation)}</span>
-          </div>
-        )}
+        <div className="site-footer-col">
+          <Link className="metric-label" to={CONTACT_LINK.to}>
+            {t(CONTACT_LINK.msg)}
+          </Link>
+          <a href={whatsappUrl(undefined, WHATSAPP_FOOTER)} target="_blank" rel="noopener noreferrer">
+            <WhatsAppIcon />
+            {WHATSAPP_FOOTER_DISPLAY}
+          </a>
+          <a href={`mailto:${EMAIL}`}>
+            <MailIcon />
+            {EMAIL}
+          </a>
+          <span>{t(M.contactLocation)}</span>
+        </div>
       </div>
 
       <div className="site-footer-bottom">

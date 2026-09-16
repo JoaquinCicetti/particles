@@ -43,7 +43,7 @@ RECURSOS · CONTACTO); el botón MENÚ aparece sólo en teléfono, donde el índ
 | Clave | Texto | Fuente |
 |---|---|---|
 | site.footer.tagline | Monitoreo, control y trazabilidad para operaciones agroindustriales. | §2 (tagline del sitio: trazabilidad, no automatización — pedido de Joaquín 2026-09-15) |
-| site.footer.company | Empresa tecnológica argentina · Rosario, Santa Fe | §2, datos de contacto |
+| site.footer.company | Empresa tecnológica argentina | §2; la ciudad va una sola vez en el pie, en la columna de contacto (contact.location) — pedido de Joaquín 2026-09-16 |
 | home.product.title / body | Una plataforma propia. — Sensores, equipos electrónicos de control, conectividad, datos en la nube, automatizaciones, análisis de información e inteligencia artificial. | §2 «Desarrollamos una plataforma propia que combina…» |
 | home.hw.title / body | Controladores, sensores y expansores. — Controladores que procesan la información y accionan equipos, sensores para distintas variables y expansores para escalar la instalación. Todo se conecta por RJ45 y sube a la nube por Wi‑Fi. | familias genéricas, sin nombres de producto ni cantidades (Joaquín 2026-09-16: «Controladores, sensores y expansores… procesamiento, diversos sensores y expansores para escalar… dont talk about specific products»); §2 «equipos electrónicos de control», §3.4 acciona equipos; RJ45 y Wi‑Fi = hw.step.2 / hw.step.5 |
 | home.hw.chip.* | Controladores · Sensores · Expansores · Wi‑Fi | ídem |
@@ -52,7 +52,7 @@ RECURSOS · CONTACTO); el botón MENÚ aparece sólo en teléfono, donde el índ
 | res.designers.body, res.tools.body | Arme su sala, silo o cámara en 3D… · Cada diseño es una zona, como una sala en la app… | herramienta propia (ver «Diseñadores 3D») |
 | res.demos.body | Estamos preparando videos del equipo y de la plataforma. Mientras tanto, se la mostramos en una reunión. | estado real: no hay videos todavía |
 | faq.* | Lo que nos preguntan. — Sobre el equipo Growcast +, sus módulos y la plataforma… | chrome; las respuestas son hw.faq.* (maqueta, avisada) y sw.faq.* (verificadas) |
-| contact.how.1–8 | Relevar el proceso · Identificar variables críticas · Definir puntos de medición · Evaluar equipos que pueden controlarse · Diseñar una solución modular · Implementar sensores, tableros y plataforma · Configurar alertas e históricos · Acompañar la lectura de datos y la mejora continua | §6 «Qué hace Growcast cuando aparece una oportunidad», literal |
+| contact.how.1–5 | Relevar el proceso e identificar las variables críticas · Definir los puntos de medición y evaluar qué equipos pueden controlarse · Diseñar una solución modular · Implementar sensores, tableros y plataforma, y configurar alertas e históricos · Acompañar la lectura de datos y la mejora continua | §6 «Qué hace Growcast cuando aparece una oportunidad»: las ocho acciones, literales, plegadas en cinco etapas (Joaquín 2026-09-16: «collapse into 5 without losing content», en línea de tiempo) |
 | blog (src/blog/posts.ts) | «Cinco etapas…» (§3 completo) · «Cinco frases que indican una oportunidad» (§1, §6) · «Aireación de silos con información» (§5.1) | cada párrafo es un recorte del manual; en/pt literales |
 
 ## Rubros en la landing
@@ -112,6 +112,31 @@ Chips flotantes: TEMPERATURA · HUMEDAD · CO₂ · CONDUCTIVIDAD · pH · PRESI
 | sol.silos.ind.1–9 | «Indicadores posibles», la lista completa | §5.1 |
 | var.liquidTemp · var.irrigation · var.perRoom | Temperatura de solución líquida · Variables asociadas al riego · Condiciones por sala o cámara | «Qué mide» de §5.2 y §5.5 |
 
+### El informe de cada rubro (`sol.report.*`, `sol.*.report.*`)
+
+Al final de cada página de rubro, antes de «Otras soluciones»: a la izquierda qué deja de
+hacerse a mano (cualitativo, del manual); a la derecha el informe como lo muestra la app,
+con las mismas piezas que el informe de lote de `/software` (`src/ui/report`): las cifras
+grandes, la comparación contra el ciclo o campaña anterior y el historial. **Todos los
+números del informe son valores ilustrativos** y la maqueta lo dice (`sol.report.mockNote`),
+igual que en `/software` (`sw.mockNote`); nunca son una afirmación de ahorro de Growcast.
+La comparación en sí es del manual: «comparar períodos» (§3.5, §4.4), «comparar silos»
+(§5.1), «compara ambientes» (§5.2), «comparar ciclos de maduración o secado» (§5.5), y el
+widget «Comparación de ciclos» del manual del producto (`/wiki/monitor/widgets`).
+Pedido de Joaquín (2026-09-16): «mimic a 10% less this month in consumptions… explicitly».
+
+| Clave | Texto | Fuente |
+|---|---|---|
+| sol.reportKicker | TRAZABILIDAD Y GESTIÓN | título de §4.6 |
+| sol.report.savesTitle | QUÉ DEJA DE HACERSE A MANO | §4.3 "reducir la dependencia de intervenciones manuales" |
+| sol.report.record · sol.report.compareTitle | Historial · Comparación | §4.4, §4.6; §3.5 "comparar períodos" |
+| sol.report.statTasks · statAutos · statAlerts | TAREAS · AUTOMATIZACIONES · ALERTAS | §4.6 "tareas", §4.3, §4.2 (el manual dice *alertas*, no alarmas) |
+| sol.report.now · prev · nowCampaign · prevCampaign | ESTE CICLO · CICLO ANTERIOR · ESTA CAMPAÑA · CAMPAÑA ANTERIOR | §5.5 "ciclos", §5.1 "campaña" |
+| sol.report.vsPrev · vsPrevCampaign | −{n} % vs. ciclo / campaña anterior | comparación (ver arriba); el número es ilustrativo |
+| sol.report.pdf · csv · note | Informe PDF · CSV · A NOMBRE DE QUIEN LO HIZO | `/wiki/traceability/informs`, `/wiki/monitor/activity` (como `sw.trace.*`) |
+| sol.report.mockNote | MAQUETA · VALORES ILUSTRATIVOS | — |
+| sol.*.report.frame.* · t.* · e.* · cmp.* | títulos, fechas, eventos y filas de comparación de la maqueta; sin nombres de personas (operario, turno de noche, administrador); tareas genéricas (revisión de aireadores, aplicación fitosanitaria, desinfección) | valores ilustrativos; vocabulario de §3.4, §4.2, §4.6 y de cada rubro |
+
 ## 02 — Producción bajo cubierta o salas (§5.2)
 
 - **Kicker:** 02 / BAJO CUBIERTA Y SALAS
@@ -126,6 +151,12 @@ Chips flotantes: TEMPERATURA · HUMEDAD · CO₂ · CONDUCTIVIDAD · pH · PRESI
   2. Visualice cada espacio desde una misma plataforma: detecte desvíos en tiempo real, reciba alertas y compare ambientes.
   3. Growcast confecciona registros históricos por ciclo, sala o lote y, cuando la instalación lo permite, automatiza tareas repetitivas.
 - **Esquema:** Sensores por sala → tablero Growcast → riego y ventilación
+- **Informe (sol.cultivo.report.\*):**
+  - Título: Cada sala, con su historial. — "Falta de registros históricos por ciclo, sala o lote"
+  - Lede: Growcast confecciona registros históricos por ciclo, sala o lote: mediciones, alertas, equipos accionados y tareas, a nombre de quien las hizo. — "Cómo actúa", §4.6
+  - Qué deja de hacerse a mano: Encendido y apagado repetitivo de ventilación, extracción, riego y otros equipos (§5.2 "Tareas repetitivas de encendido y apagado", «Qué controla») · Activar la ventilación o la extracción cuando sube la temperatura de la sala (§3.4) · Iniciar el riego cuando las condiciones del suelo indican necesidad de agua (§3.4) · Recorridas innecesarias para saber qué ocurre en cada espacio (§5.2 "reducir recorridas innecesarias", "Poca visibilidad remota")
+  - Cifras: TAREAS · AUTOMATIZACIONES · ALERTAS · RIEGOS (§5.2 «Qué controla»: Riego; no §5.3) — valores ilustrativos
+  - Comparación: Horas de ventilación y extracción · Encendidos manuales · Alertas fuera de rango — §5.2 «Qué controla», "Tareas repetitivas de encendido y apagado", "Falta de alertas cuando una variable sale de rango"; `/wiki/traceability/analytics` (salidas como % de tiempo activas)
 
 ## 01 — Acopios de granos y plantas (§5.1)
 
@@ -141,6 +172,12 @@ Chips flotantes: TEMPERATURA · HUMEDAD · CO₂ · CONDUCTIVIDAD · pH · PRESI
   2. Growcast centraliza la información de cada silo: condiciones actuales, históricos, alertas y comparación entre silos.
   3. Cuando el sistema se integra a la aireación, los aireadores pueden accionarse de forma remota o automática según la estrategia operativa definida, y queda registrado cuándo, cuánto y bajo qué condiciones se usaron.
 - **Esquema:** Sensores en el silo → tablero Growcast → aireadores
+- **Informe (sol.silos.report.\*):**
+  - Título: Cada campaña, con su historial. — "Falta de historial por silo, lote o campaña"
+  - Lede: Growcast registra cuándo, cuánto y bajo qué condiciones se usó la aireación, las alertas y las tareas de cada silo, y arma el historial por silo, lote o campaña. — "Cómo actúa", §4.6
+  - Qué deja de hacerse a mano: Encender los aireadores a ojo: se encienden cuando las condiciones interiores y exteriores son adecuadas (§3.4) · Recorridas y controles manuales para saber qué pasa dentro de cada silo ("Dependencia de recorridas permanentes o controles manuales") · Anotar a mano cuándo se aireó y bajo qué condiciones ("Aireación operada manualmente o sin registros", "registrar cuándo, cuánto y bajo qué condiciones") · Encendidos en exceso o en momentos poco convenientes, con su consumo energético ("Encendido de aireadores en exceso…", "Consumo energético innecesario…")
+  - Cifras: TAREAS · AUTOMATIZACIONES · ALERTAS · HORAS DE AIREACIÓN ("Horas efectivas de aireación") — valores ilustrativos
+  - Comparación (vs. campaña anterior): Horas de aireación · Encendidos manuales · Alertas de temperatura — "Uso y eficiencia de aireación", "Aireación operada manualmente", "comparar silos", §4.2
 
 ## 03 — Quesos y chacinados (§5.5)
 
@@ -156,6 +193,12 @@ Chips flotantes: TEMPERATURA · HUMEDAD · CO₂ · CONDUCTIVIDAD · pH · PRESI
   2. Visualice las condiciones en tiempo real, reciba alertas ante desvíos y compare ciclos de maduración o secado.
   3. Registramos la evolución de las condiciones de cada lote y, cuando la instalación lo permite, nos integramos con los equipos de control ambiental.
 - **Esquema:** Sensores por cámara → tablero Growcast → refrigeración y humidificación
+- **Informe (sol.maduracion.report.\*):**
+  - Título: Cada lote, con su evidencia. — "Falta de evidencia para analizar qué ocurrió durante un proceso", "documentar el proceso"
+  - Lede: Growcast registra la evolución de las condiciones de cada lote, las alertas y los equipos que actuaron, para documentar el proceso y comparar ciclos de maduración o secado. — "Cómo actúa"
+  - Qué deja de hacerse a mano: El control manual de la sala, turno a turno ("Control manual de salas") · Avisar y anotar el evento cuando la cámara se aleja del rango esperado (§3.4) · Accionar refrigeración, humidificación y deshumidificación, cuando la instalación lo permite («Qué controla», "cuando la instalación lo permite") · Depender de la experiencia de una sola persona para saber qué pasó ("Dependencia de la experiencia de una persona", "Falta de evidencia…")
+  - Cifras: TAREAS · AUTOMATIZACIONES · ALERTAS · HORAS DE EQUIPOS ("Horas de funcionamiento") — valores ilustrativos
+  - Comparación (vs. ciclo anterior): Horas de refrigeración · Horas de deshumidificación · Alertas de humedad — «Qué controla», "Horas de funcionamiento", "comparar ciclos de maduración o secado", "Problemas asociados a humedad…"
 
 ## Diseñadores 3D
 
