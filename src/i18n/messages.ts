@@ -103,6 +103,9 @@ export const M = defineMessages({
   legalBack: { id: 'legal.back', defaultMessage: 'Volver al inicio' },
   legalSpanishOnly: { id: 'legal.spanishOnly', defaultMessage: 'Documento disponible solo en español.' },
   notFoundTitle: { id: 'notFound.title', defaultMessage: 'Página no encontrada' },
+  // the root error page: a route chunk that would not load, or a render error
+  routeErrorTitle: { id: 'routeError.title', defaultMessage: 'No pudimos cargar esta página.' },
+  routeErrorRetry: { id: 'routeError.retry', defaultMessage: 'Reintentar' },
   regretFormTitle: { id: 'regret.formTitle', defaultMessage: 'Solicitar la revocación' },
   regretFormSub: {
     id: 'regret.formSub',
@@ -742,7 +745,7 @@ export const M = defineMessages({
   resFaqTitle: { id: 'res.faq.title', defaultMessage: 'Preguntas frecuentes' },
   resFaqBody: { id: 'res.faq.body', defaultMessage: 'Sobre el equipo, los módulos y la plataforma, en una sola página.' },
   resBlogTitle: { id: 'res.blog.title', defaultMessage: 'Blog' },
-  resBlogBody: { id: 'res.blog.body', defaultMessage: 'Cómo funciona Growcast y qué resuelve en cada rubro, con más detalle.' },
+  resBlogBody: { id: 'res.blog.body', defaultMessage: 'Cómo está construida la plataforma y cómo se usa: hardware, automatizaciones y paneles, con más detalle.' },
   resDemosTitle: { id: 'res.demos.title', defaultMessage: 'Demos y tutoriales' },
   resDemosBody: {
     id: 'res.demos.body',
@@ -802,11 +805,20 @@ export const M = defineMessages({
   blogLede: {
     id: 'blog.lede',
     defaultMessage:
-      'Notas sobre cómo funciona Growcast y qué resuelve en cada rubro, a partir de nuestro manual para operaciones agroindustriales conectadas.',
+      'Notas sobre cómo está construida la plataforma y cómo se usa: el hardware que mide, el constructor de automatizaciones y los paneles de un equipo.',
   },
   blogRead: { id: 'blog.read', defaultMessage: 'Leer la nota' },
   blogBack: { id: 'blog.back', defaultMessage: 'Todas las notas' },
   blogMinutes: { id: 'blog.minutes', defaultMessage: '{n} MIN DE LECTURA' },
   blogNext: { id: 'blog.next', defaultMessage: 'SEGUIR LEYENDO' },
-  blogSource: { id: 'blog.source', defaultMessage: 'A partir del manual de Growcast para operaciones agroindustriales conectadas.' },
+  blogPrevious: { id: 'blog.previous', defaultMessage: 'Nota anterior' },
+  blogFollowing: { id: 'blog.following', defaultMessage: 'Nota siguiente' },
+  blogLevel: { id: 'blog.level', defaultMessage: '{level, select, basic {Básico} intermediate {Intermedio} other {Avanzado}}' },
+  blogLevelAll: { id: 'blog.levelAll', defaultMessage: 'Todas' },
+  blogLevelFilter: { id: 'blog.levelFilter', defaultMessage: 'Filtrar por nivel' },
+  blogBefore: {
+    id: 'blog.before',
+    defaultMessage: 'Nota avanzada. Da por conocidas las piezas de una automatización; para una primera lectura, conviene empezar por:',
+  },
+  blogSource: { id: 'blog.source', defaultMessage: 'A partir del manual de usuario de la plataforma Growcast. Los valores de las figuras son ilustrativos.' },
 })

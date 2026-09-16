@@ -697,11 +697,12 @@
   background: rgba(242, 242, 246, 0.3);
 }
 
-/* the beats column: the hero first, then the four numbered beats */
+/* the beats column: the hero first, then the four numbered beats; the hero
+   sits right under the nav instead of centring in a full screen */
 .sw-beats .hw-beat.sw-hero {
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 5rem 0 3rem;
+  min-height: 0;
+  justify-content: flex-start;
+  padding: calc(var(--hw-nav) + 3.5rem) 0 4rem;
 }
 
 /* no motion: the cards settle in a plain stack and the stage is a normal section */
@@ -744,7 +745,7 @@
   .sw-caret,
   .sw-agent-think i,
   .sw-agent-reply,
-  .sw-flow-rules .react-flow__node > .sw-node,
+  .sw-flow-rules .react-flow__node > .af-node,
   .sw-flow-rules .react-flow__edges,
   .sw-ana-select,
   .sw-day-dots .is-fresh,
@@ -1213,6 +1214,53 @@
 }
 .sw .sw-minical > div button.bg-primary span {
   color: var(--brand);
+}
+
+/* ── the widgets the blog's boards add to the panel: hardware, the digital gauge, the supplies table ── */
+.sw-hw .sw-row {
+  padding: 0.3rem 0;
+}
+.sw-hw .sw-hw-mod {
+  padding-left: 1rem;
+}
+.sw-hw .sw-hw-mod .sw-row-text em {
+  font-size: 0.8rem;
+}
+.sw-digital {
+  padding: 0.2rem 0 0.1rem;
+}
+.sw-digital .sw-row-text em {
+  font-size: 1.05rem;
+}
+.sw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.sw-table th,
+.sw-table td {
+  padding: 0.42rem 0;
+  text-align: left;
+  border-bottom: 1px solid var(--dz-line);
+}
+.sw-table th {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dz-text-2);
+}
+.sw-table th:last-child,
+.sw-table td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sw-table td:last-child {
+  color: var(--brand-bright);
+}
+.sw-table tr:last-child td {
+  border-bottom: 0;
 }
 
 /* the panel grid: four columns, widgets spanning by class */
@@ -1957,7 +2005,7 @@
   color: var(--dz-text-2);
   font-size: 9px;
 }
-.sw-flow .react-flow__handle {
+.sw-flow-lots .react-flow__handle {
   width: 1px;
   height: 1px;
   min-width: 0;
@@ -2072,15 +2120,15 @@
 }
 /* the tree the agent built appears node by node — animated on the node's
    own surface, never on .react-flow__node, whose transform is its position */
-.sw-flow-rules .react-flow__node > .sw-node {
+.sw-flow-rules .react-flow__node > .af-node {
   animation: sw-rise 0.5s ease both;
 }
-.sw-flow-rules .react-flow__node:nth-child(2) > .sw-node { animation-delay: 0.12s; }
-.sw-flow-rules .react-flow__node:nth-child(3) > .sw-node { animation-delay: 0.24s; }
-.sw-flow-rules .react-flow__node:nth-child(4) > .sw-node { animation-delay: 0.36s; }
-.sw-flow-rules .react-flow__node:nth-child(5) > .sw-node { animation-delay: 0.48s; }
-.sw-flow-rules .react-flow__node:nth-child(6) > .sw-node { animation-delay: 0.6s; }
-.sw-flow-rules .react-flow__node:nth-child(7) > .sw-node { animation-delay: 0.72s; }
+.sw-flow-rules .react-flow__node:nth-child(2) > .af-node { animation-delay: 0.12s; }
+.sw-flow-rules .react-flow__node:nth-child(3) > .af-node { animation-delay: 0.24s; }
+.sw-flow-rules .react-flow__node:nth-child(4) > .af-node { animation-delay: 0.36s; }
+.sw-flow-rules .react-flow__node:nth-child(5) > .af-node { animation-delay: 0.48s; }
+.sw-flow-rules .react-flow__node:nth-child(6) > .af-node { animation-delay: 0.6s; }
+.sw-flow-rules .react-flow__node:nth-child(7) > .af-node { animation-delay: 0.72s; }
 .sw-flow-rules .react-flow__edges {
   animation: sw-fade 0.6s ease 0.7s both;
 }
@@ -2088,101 +2136,6 @@
   from {
     opacity: 0;
   }
-}
-
-/* the nodes */
-.sw-node {
-  display: flex;
-  flex-direction: column;
-  width: 104px;
-  padding: 0.4rem 0.5rem;
-  border: 1px solid var(--dz-line-strong);
-  border-radius: 0.35rem;
-  background: var(--dz-panel);
-  font-size: 14px;
-}
-.sw-node em {
-  font-style: normal;
-}
-.sw-node-title {
-  font-size: 0.6rem;
-}
-.sw-node-op {
-  font-family: var(--mono);
-  font-size: 0.55rem;
-  color: var(--brand-bright);
-}
-.sw-node-sub {
-  font-size: 0.5rem;
-  color: var(--dz-text-2);
-}
-.sw-node-kicker {
-  font-family: var(--mono);
-  font-size: 0.48rem;
-  letter-spacing: 0.14em;
-  color: var(--dz-danger);
-}
-.sw-node-range {
-  font-family: var(--mono);
-  font-size: 0.52rem;
-  color: var(--fg);
-}
-.sw-node-delay {
-  width: 82px;
-  border-color: var(--dz-danger);
-  background: rgba(240, 165, 126, 0.08);
-}
-.sw-node-and,
-.sw-node-or {
-  width: 96px;
-  padding: 0.45rem 0.5rem;
-  text-align: center;
-}
-.sw-node-and {
-  border-color: hsl(var(--info));
-  background: rgba(76, 178, 230, 0.1);
-}
-.sw-node-or {
-  width: 60px;
-  border-color: hsl(var(--warning));
-  background: rgba(247, 178, 59, 0.1);
-}
-.sw-node-gate {
-  font-size: 0.68rem;
-}
-.sw-node-and .sw-node-gate {
-  color: hsl(var(--info));
-}
-.sw-node-or .sw-node-gate {
-  color: hsl(var(--warning));
-}
-.sw-node-or .sw-node-sub {
-  font-size: 0.44rem;
-}
-.sw-node-mem {
-  width: 92px;
-  border-color: rgba(202, 216, 110, 0.5);
-  background: rgba(202, 216, 110, 0.08);
-}
-.sw-node-mem .sw-node-kicker {
-  color: var(--brand);
-}
-.sw-node-out {
-  width: 50px;
-  align-items: center;
-  padding: 0.5rem 0.3rem;
-  border-color: var(--brand);
-  background: rgba(202, 216, 110, 0.14);
-  box-shadow: var(--glow-cta);
-}
-.sw-node-out svg {
-  fill: none;
-  stroke: var(--brand-bright);
-  stroke-width: 1.4;
-}
-.sw-node-out .sw-node-sub {
-  font-size: 0.52rem;
-  color: var(--brand-bright);
 }
 
 .sw-lot {
@@ -2236,47 +2189,8 @@
   font-style: normal;
 }
 
-/* ── traceability: the lot's report ── */
-.sw-trace-head {
-  gap: 1rem 2rem;
-}
-.sw-trace-title {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-.sw-trace-title .metric-note {
-  font-size: 0.55rem;
-}
-.sw-trace-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-left: auto;
-}
-.sw-trace-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 5rem;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid var(--dz-line);
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.02);
-}
-.sw-trace-stat small {
-  font-family: var(--mono);
-  font-size: 0.5rem;
-  letter-spacing: 0.18em;
-  color: var(--dz-text-2);
-}
-.sw-trace-stat em {
-  font-style: normal;
-  font-weight: 300;
-  font-size: 1.15rem;
-  line-height: 1;
-  color: var(--brand-bright);
-}
+/* ── traceability: the lot's report. The frame, bars, tiles and timeline are
+   the shared report parts (src/ui/report); this is only the two-column body ── */
 .sw-trace-body {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -2286,8 +2200,8 @@
   flex-direction: column;
   border-right: 1px solid var(--dz-line);
 }
-.sw-trace-gen > .sw-side-label,
-.sw-trace-rec > .sw-side-label {
+.sw-trace-gen > .rep-side-label,
+.sw-trace-rec > .rep-side-label {
   padding: 0.9rem 1.1rem 0;
 }
 .sw-trace-gen .sw-flow-frame {
@@ -2336,81 +2250,6 @@
 }
 .sw-trace-rec .sw-chart-box {
   margin-top: 0.6rem;
-}
-.sw-timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0.8rem 1.1rem 0.6rem;
-}
-.sw-timeline li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.2rem minmax(0, 1fr);
-  padding-bottom: 0.9rem;
-}
-.sw-timeline li:last-child {
-  padding-bottom: 0;
-}
-.sw-timeline li::before {
-  content: '';
-  position: absolute;
-  top: 0.5rem;
-  bottom: -0.2rem;
-  left: 3px;
-  width: 1px;
-  background: var(--brand-faint);
-}
-.sw-timeline li:last-child::before {
-  display: none;
-}
-.sw-timeline-dot {
-  grid-row: 1 / span 2;
-  position: relative;
-  z-index: 1;
-  width: 7px;
-  height: 7px;
-  margin-top: 0.15rem;
-  border-radius: 50%;
-  background: var(--brand);
-}
-.sw-timeline .is-bright .sw-timeline-dot {
-  background: var(--brand-bright);
-  box-shadow: var(--glow-dot);
-}
-.sw-timeline .is-warning .sw-timeline-dot {
-  background: hsl(var(--warning));
-}
-.sw-timeline .is-info .sw-timeline-dot {
-  background: hsl(var(--info));
-}
-.sw-timeline .is-dim .sw-timeline-dot {
-  background: var(--dz-text-2);
-}
-.sw-timeline-when {
-  font-family: var(--mono);
-  font-size: 0.55rem;
-  letter-spacing: 0.2em;
-  color: var(--brand);
-}
-.sw-timeline .is-warning .sw-timeline-when {
-  color: hsl(var(--warning));
-}
-.sw-timeline .is-info .sw-timeline-when {
-  color: hsl(var(--info));
-}
-.sw-timeline .is-dim .sw-timeline-when {
-  color: var(--dz-text-2);
-}
-.sw-timeline p {
-  grid-column: 2;
-  margin: 0.25rem 0 0;
-  font-size: 0.8rem;
-  font-weight: 300;
-  line-height: 1.45;
-  color: var(--fg-dim);
-}
-.sw-dim {
-  color: var(--dz-text-2);
 }
 
 /* ── MCP chat ── */
@@ -2609,9 +2448,6 @@
   .sw-trace-gen {
     border-right: 0;
     border-bottom: 1px solid var(--dz-line);
-  }
-  .sw-trace-stats {
-    margin-left: 0;
   }
 }
 

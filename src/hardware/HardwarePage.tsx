@@ -11,19 +11,39 @@ import DeviceModel from './DeviceModel'
 import IndustrialFigure from './IndustrialFigure'
 import SystemFigure from './SystemFigure'
 import { HwIcon, type HwIconKey } from './icons'
-import { useNear } from '../software/useNear'
-import { alphaVideo, beatIndexAt, lightBeats, prefersReducedMotion, shotAt, useScrubVideo, useStageProgress, type Pose, type Shot } from './scroll'
+import { useMedia, useNear } from '../software/useNear'
+import {
+  alphaVideo,
+  beatIndexAt,
+  lightBeats,
+  ONE_COLUMN,
+  prefersReducedMotion,
+  shotAt,
+  useOnScreen,
+  useScrubSheet,
+  useScrubVideo,
+  useStageProgress,
+  type Pose,
+  type Sheet,
+  type Shot,
+} from './scroll'
 import sensorWebm from './media/sensor.webm'
 import sensorHevc from './media/sensor.mp4'
 import sensorPoster from './media/sensor.webp'
+import sensorSheet from './media/sensor-sheet.webp'
 import controlWebm from './media/control.webm'
 import controlHevc from './media/control.mp4'
 import controlPoster from './media/control.webp'
+import controlSheet from './media/control-sheet.webp'
 import './hardware.css'
 
-// the turntables, keyed off their ground so the module floats on the glass
+// the turntables, keyed off their ground so the module floats on the glass:
+// a video scrubbed by scroll on the wide layout, a sheet of 36 stills on the
+// one-column one (see scripts/hardware-assets.sh)
 const sensorVideo = alphaVideo(sensorWebm, sensorHevc)
 const controlVideo = alphaVideo(controlWebm, controlHevc)
+const SENSOR_SHEET: Sheet = { src: sensorSheet, cols: 6 }
+const CONTROL_SHEET: Sheet = { src: controlSheet, cols: 6 }
 
 /**
  * /hardware — the three families of Growcast hardware, each on a pinned stage
@@ -97,14 +117,16 @@ function Chips({ chips, className = 'sol-chips' }: { chips: Chip[]; className?: 
 
 /**
  * A module family on a pinned stage: the client's turntable render, scrubbed
- * by the scroll, beside a heading and three beats. The frame is square unless
- * told otherwise; `flip` puts the media on the left.
+ * by the scroll (the video, or its sheet of stills on a phone), beside a
+ * heading and three beats. The frame is square unless told otherwise; `flip`
+ * puts the media on the left.
  */
 function ModuleStage({
   id,
   kicker,
   title,
   video,
+  sheet,
   poster,
   beats,
   portrait,
@@ -115,6 +137,7 @@ function ModuleStage({
   kicker: MessageDescriptor
   title: MessageDescriptor
   video: string
+  sheet: Sheet
   poster: string
   beats: Beat[]
   portrait?: boolean
@@ -125,15 +148,21 @@ function ModuleStage({
   const stage = useRef<HTMLElement>(null)
   // the turntable is fetched when the stage comes within a screen of the reader
   const near = useNear(stage, '100%')
-  const { ref: videoRef, ready, seek } = useScrubVideo(near && !reduced)
+  // one column (the corner tile): stills, not video seeks
+  const stills = useMedia(ONE_COLUMN)
+  const { ref: videoRef, ready: videoReady, seek: seekVideo } = useScrubVideo(near && !reduced && !stills)
+  const { ref: sheetRef, ready: sheetReady, seek: seekSheet } = useScrubSheet(near && !reduced && stills, sheet)
+  const ready = stills ? sheetReady : videoReady
   const onTick = useCallback(
     (p: number) => {
       const el = stage.current
       if (!el) return
       lightBeats(el)
-      if (!reduced) seek(p)
+      if (reduced) return
+      if (stills) seekSheet(p)
+      else seekVideo(p)
     },
-    [seek, reduced],
+    [seekSheet, seekVideo, reduced, stills],
   )
   useStageProgress(stage, onTick)
   return (
@@ -143,7 +172,10 @@ function ModuleStage({
           <div className="hw-glow" aria-hidden />
           <div className={portrait ? 'hw-video-box is-portrait' : 'hw-video-box'} data-ready={ready && !reduced}>
             <img className="hw-video-poster" src={poster} alt="" />
-            {!reduced && <video ref={videoRef} className="hw-video" src={video} muted playsInline preload={near ? 'auto' : 'none'} />}
+            {!reduced && stills && (
+              <div ref={sheetRef} className="hw-sheet" style={{ backgroundImage: `url(${sheet.src})`, backgroundSize: `${sheet.cols * 100}%` }} />
+            )}
+            {!reduced && !stills && <video ref={videoRef} className="hw-video" src={video} muted playsInline preload={near ? 'auto' : 'none'} />}
           </div>
         </div>
       </div>
@@ -175,6 +207,9 @@ function HardwarePage() {
   // reached exactly as beat i comes level, whatever the beats' heights
   const stage = useRef<HTMLElement>(null)
   const pose = useRef<Pose>(shotAt(SHOTS, 0))
+  // the canvas only renders while its stage is on screen: below it, the
+  // turntables and the figures get the phone's GPU to themselves
+  const onScreen = useOnScreen(stage)
   const onStage = useCallback(() => {
     const el = stage.current
     if (!el) return
@@ -193,6 +228,7 @@ function HardwarePage() {
             <div className="hw-gl">
               <Canvas
                 dpr={[1, 1.5]}
+                frameloop={onScreen ? 'always' : 'never'}
                 gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMappingExposure: 1.35 }}
                 style={{ pointerEvents: 'none' }}
               >
@@ -248,6 +284,7 @@ function HardwarePage() {
         kicker={M.hwSensorKicker}
         title={M.hwSensorTitle}
         video={sensorVideo}
+        sheet={SENSOR_SHEET}
         poster={sensorPoster}
         beats={SENSOR}
         portrait
@@ -260,6 +297,7 @@ function HardwarePage() {
         kicker={M.hwCtrlKicker}
         title={M.hwCtrlTitle}
         video={controlVideo}
+        sheet={CONTROL_SHEET}
         poster={controlPoster}
         beats={CONTROL}
         reduced={reduced}

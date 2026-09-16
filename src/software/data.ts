@@ -33,7 +33,8 @@ export const DYNAMICS = (() => {
     temp: temp[h],
     hum: hum[h],
     co2: co2[h],
-    dehum: hum[h] > 68 ? 1 : 0,
+    // the dehumidifier's day as the automation drove it: two long runs and a short one
+    dehum: (h >= 2 && h <= 6) || (h >= 11 && h <= 12) || (h >= 16 && h <= 21) ? 1 : 0,
   }))
 })()
 
@@ -118,3 +119,31 @@ export const CYCLE_ENV = (() => {
   const hum = walk(73, n, 66, 6, -0.03)
   return Array.from({ length: n }, (_, i) => ({ d: i + 1, temp: temp[i], hum: hum[i] }))
 })()
+
+/** Indicadores analógicos: one day per variable, the newest sample at the right, in the Humedad 5 style. */
+export const ANALOG = {
+  temp: (() => {
+    const v = walk(83, 24, 24.2, 1.6, 0.02)
+    return H24.map((h) => ({ h, v: v[h] }))
+  })(),
+  co2: (() => {
+    const v = walk(89, 24, 840, 160, -0.02)
+    return H24.map((h) => ({ h, v: Math.round(v[h]) }))
+  })(),
+  soil: (() => {
+    const v = walk(97, 24, 47, 4, 0.01)
+    return H24.map((h) => ({ h, v: v[h] }))
+  })(),
+}
+
+/** Indicadores digitales: one day of an output's state, 0/1 per hour, as the automation drove it. */
+export const DIGITAL: Record<'vent' | 'pump' | 'clim' | 'dehum', { h: number; on: number }[]> = {
+  // ventilation in long blocks through the day
+  vent: H24.map((h) => ({ h, on: (h >= 7 && h <= 11) || (h >= 14 && h <= 22) ? 1 : 0 })),
+  // the pump in short shots
+  pump: H24.map((h) => ({ h, on: [6, 9, 12, 15, 18].includes(h) ? 1 : 0 })),
+  // climate control cycling in the afternoon
+  clim: H24.map((h) => ({ h, on: h >= 11 && h <= 20 && h % 2 === 1 ? 1 : 0 })),
+  // the dehumidifier on most of the day
+  dehum: H24.map((h) => ({ h, on: h >= 2 && h <= 4 ? 0 : 1 })),
+}

@@ -48,6 +48,11 @@ export default {
           DEFAULT: 'hsl(var(--info))',
           foreground: 'hsl(var(--info-foreground))',
         },
+        ...Object.fromEntries([2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => [`chart-${n}`, `hsl(var(--chart-${n}))`])),
+        // the tool register's grounds and inks (global.css, .tool)
+        tool: Object.fromEntries(
+          ['ground', 'card', 'well', 'hover', 'line', 'muted', 'sep', 'off', 'thumb', 'ink'].map((k) => [k, `var(--tool-${k})`]),
+        ),
         success: {
           DEFAULT: 'hsl(var(--success))',
           foreground: 'hsl(var(--success-foreground))',
@@ -72,6 +77,8 @@ export default {
           to: { height: '0' },
         },
       },
+      transitionDuration: { fast: 'var(--dur-fast)' },
+      transitionTimingFunction: { pop: 'var(--ease-pop)' },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',

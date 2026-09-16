@@ -34,7 +34,7 @@ const DYN_CONFIG = {
   dehum: { color: 'var(--dz-danger)' },
 } satisfies ChartConfig
 
-/** Dinámicas: temperature, humidity and CO₂ on one axis, the dehumidifier as a step below. */
+/** Dinámicas: temperature, humidity and CO₂, each on its own scale; the dehumidifier as a step over the full height (off at the floor, on at the top), as in Analítica. */
 export function Dynamics() {
   return (
     <ChartContainer config={DYN_CONFIG} className="sw-chart aspect-auto h-[150px] w-full">
@@ -44,11 +44,11 @@ export function Dynamics() {
         <YAxis yAxisId="t" domain={[20, 30]} hide />
         <YAxis yAxisId="h" domain={[50, 80]} hide />
         <YAxis yAxisId="c" domain={[500, 1200]} hide />
-        <YAxis yAxisId="d" domain={[0, 6]} hide />
+        <YAxis yAxisId="d" domain={[-0.04, 1.04]} hide />
         <Line yAxisId="t" dataKey="temp" stroke="var(--color-temp)" strokeWidth={1.6} dot={false} isAnimationActive={false} />
         <Line yAxisId="h" dataKey="hum" stroke="var(--color-hum)" strokeWidth={1.4} dot={false} isAnimationActive={false} />
         <Line yAxisId="c" dataKey="co2" stroke="var(--color-co2)" strokeWidth={1.4} dot={false} isAnimationActive={false} />
-        <Line yAxisId="d" dataKey="dehum" type="stepAfter" stroke="var(--color-dehum)" strokeWidth={1.2} dot={false} isAnimationActive={false} />
+        <Line yAxisId="d" dataKey="dehum" type="stepAfter" stroke="var(--color-dehum)" strokeWidth={1.4} dot={false} isAnimationActive={false} />
       </LineChart>
     </ChartContainer>
   )
@@ -56,15 +56,35 @@ export function Dynamics() {
 
 const HUM_CONFIG = { hum: { color: 'var(--brand-bright)' } } satisfies ChartConfig
 
-/** Humedad 5: one trace with its alarm threshold drawn where it fires; `data` is the live window when the widget plays. */
-export function HumidityArea({ data = HUM5 }: { data?: { h: number; hum: number }[] }) {
+/** An analog gauge's trace: one variable over its window with the alarm threshold drawn where it fires. */
+export function AnalogArea({ data, dataKey = 'v', domain, alarm }: { data: Record<string, number>[]; dataKey?: string; domain: [number, number]; alarm?: number }) {
   return (
     <ChartContainer config={HUM_CONFIG} className="sw-chart aspect-auto h-[60px] w-full">
       <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
         <XAxis dataKey="h" hide />
-        <YAxis domain={[52, 64]} hide />
-        <ReferenceLine y={HUM5_ALARM} stroke="hsl(var(--warning))" strokeDasharray="4 5" strokeOpacity={0.7} />
-        <Area dataKey="hum" stroke="var(--color-hum)" strokeWidth={1.6} fill="var(--brand)" fillOpacity={0.14} isAnimationActive={false} />
+        <YAxis domain={domain} hide />
+        {alarm !== undefined && <ReferenceLine y={alarm} stroke="hsl(var(--warning))" strokeDasharray="4 5" strokeOpacity={0.7} />}
+        <Area dataKey={dataKey} stroke="var(--color-hum)" strokeWidth={1.6} fill="var(--brand)" fillOpacity={0.14} isAnimationActive={false} />
+      </AreaChart>
+    </ChartContainer>
+  )
+}
+
+/** Humedad 5: the analog trace with its alarm at 60 %; `data` is the live window when the widget plays. */
+export function HumidityArea({ data = HUM5 }: { data?: { h: number; hum: number }[] }) {
+  return <AnalogArea data={data} dataKey="hum" domain={[52, 64]} alarm={HUM5_ALARM} />
+}
+
+const STEP_CONFIG = { on: { color: 'var(--brand-bright)' } } satisfies ChartConfig
+
+/** A digital gauge's trace: the output's day as steps, on and off. */
+export function StepArea({ data }: { data: { h: number; on: number }[] }) {
+  return (
+    <ChartContainer config={STEP_CONFIG} className="sw-chart aspect-auto h-[60px] w-full">
+      <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+        <XAxis dataKey="h" hide />
+        <YAxis domain={[0, 1.15]} hide />
+        <Area dataKey="on" type="stepAfter" stroke="var(--color-on)" strokeWidth={1.4} fill="var(--brand)" fillOpacity={0.18} isAnimationActive={false} />
       </AreaChart>
     </ChartContainer>
   )
@@ -169,3 +189,4 @@ export function CycleEnvironment() {
     </ChartContainer>
   )
 }
+

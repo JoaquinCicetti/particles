@@ -34,6 +34,15 @@
     --input: 60 6% 60%;
     --ring: 74 60% 44%;
     --radius: 0.5rem;
+    --chart-2: 25 95% 53%;
+    --chart-3: 270 60% 60%;
+    --chart-4: 200 80% 50%;
+    --chart-5: 0 70% 55%;
+    --chart-6: 45 95% 55%;
+    --chart-7: 160 60% 45%;
+    --chart-8: 320 60% 55%;
+    --chart-9: 220 55% 55%;
+    --chart-10: 15 70% 50%;
   }
 
   .dark {
@@ -62,6 +71,15 @@
     --border: 240 6% 20%;
     --input: 240 6% 20%;
     --ring: 68 58% 64%;
+    --chart-2: 25 95% 60%;
+    --chart-3: 270 60% 65%;
+    --chart-4: 200 80% 60%;
+    --chart-5: 0 70% 65%;
+    --chart-6: 45 95% 62%;
+    --chart-7: 160 60% 55%;
+    --chart-8: 320 60% 65%;
+    --chart-9: 220 55% 65%;
+    --chart-10: 15 70% 60%;
   }
 }
 
@@ -129,6 +147,33 @@
      Aeonik now. The token stays so the label styles keep one hook. */
   --mono: 'Aeonik', system-ui, sans-serif;
   --body: 'Aeonik', system-ui, sans-serif;
+}
+
+/* The tool register (src/components/tool): the app's dense form screens.
+   Three grounds (screen, card, input well), one hairline, lime only on a
+   selected chip, an ON switch and a focused input. */
+.tool {
+  --tool-ground: #131316;
+  --tool-card: #1f1f23;
+  --tool-well: #17171b;
+  --tool-hover: #232329;
+  --tool-line: rgba(255, 255, 255, 0.08);
+  --tool-muted: rgba(242, 242, 246, 0.62);
+  --tool-sep: rgba(255, 255, 255, 0.35);
+  --tool-off: #3a3a41;
+  --tool-thumb: #3a4018;
+  --tool-ink: #373c10;
+  --dur-fast: 0.15s;
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-family: var(--body);
+  color: var(--fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool,
+  .tool * {
+    transition: none !important;
+  }
 }
 
 html {
@@ -1784,6 +1829,33 @@ body {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+}
+
+/* the root error page (see Root.tsx): the loader's ground, a line and a retry */
+.route-error {
+  flex-direction: column;
+  gap: 1.2rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.route-error .splash-logo {
+  animation: none;
+}
+
+.route-error-title {
+  margin: 0.4rem 0 0;
+  font-weight: 300;
+  font-size: 1.1rem;
+  color: var(--fg-dim);
+}
+
+.route-error .metric-note {
+  margin: 0;
+}
+
+.route-error-retry {
+  margin-top: 0.6rem;
 }
 
 /* Animated icon — the flipping logo. CSS-only so it stays smooth while

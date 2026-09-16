@@ -1,5 +1,7 @@
 import { useLayoutEffect } from 'react'
-import { Outlet, useLocation, useNavigationType } from 'react-router'
+import { useIntl } from 'react-intl'
+import { isRouteErrorResponse, Outlet, useLocation, useNavigationType, useRouteError } from 'react-router'
+import { M } from './i18n/messages'
 
 /** Where each history entry was scrolled to, for back/forward. In memory only: a reload starts at the top (or its hash). */
 const positions = new Map<string, number>()
@@ -55,6 +57,34 @@ export function RouteFallback() {
   return (
     <div className="loader" role="status">
       <span className="splash-logo" aria-hidden />
+    </div>
+  )
+}
+
+/**
+ * The page when a route cannot be shown: a chunk that failed twice (see
+ * `chunk` in router.tsx) or a render error. Plain elements only — nothing
+ * lazy, since a missing chunk is the usual reason we are here.
+ */
+export function RouteError() {
+  const t = useIntl().formatMessage
+  const err = useRouteError()
+  const status = isRouteErrorResponse(err) ? err.status : undefined
+  return (
+    <div className="loader route-error" role="alert">
+      <span className="splash-logo" aria-hidden />
+      <p className="route-error-title">{t(M.routeErrorTitle)}</p>
+      {status && <span className="metric-note">{status}</span>}
+      <button
+        type="button"
+        className="cta route-error-retry"
+        onClick={() => {
+          sessionStorage.removeItem('gc_chunk_reload')
+          window.location.reload()
+        }}
+      >
+        {t(M.routeErrorRetry)}
+      </button>
     </div>
   )
 }

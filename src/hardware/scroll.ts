@@ -78,10 +78,13 @@ export function useStageProgress(ref: RefObject<HTMLElement | null>, onTick: (p:
 
 let phone: MediaQueryList | null = null
 
-/** The reader's line, in viewport px: mid-screen, or the middle of the lower half where the stage is one column (phones, tablets) and the copy scrolls under the pinned media. */
+/** The one-column layout (phones, portrait tablets): the media is a glass tile in the bottom corner and the copy is read above it. Keep in step with hardware.css. */
+export const ONE_COLUMN = '(max-width: 960px)'
+
+/** The reader's line, in viewport px: mid-screen, or above the corner tile where the stage is one column. */
 const focusLine = () => {
-  phone ??= window.matchMedia('(max-width: 960px)')
-  return window.innerHeight * (phone.matches ? 0.75 : 0.5)
+  phone ??= window.matchMedia(ONE_COLUMN)
+  return window.innerHeight * (phone.matches ? 0.42 : 0.5)
 }
 
 /**
@@ -160,12 +163,71 @@ export function useScrubVideo(active = true) {
   return { ref, ready, seek }
 }
 
-/** Adds `is-in` to every `[data-reveal]` under `root` the first time it scrolls into view. */
+/** A turntable as a grid of stills in one image: `cols` × `cols` frames, one revolution, read left to right, top to bottom. */
+export type Sheet = { src: string; cols: number }
+
+/**
+ * A turntable scrubbed by scroll from a sheet of stills instead of a video:
+ * `seek(p)` shows the frame at that fraction of the turn by moving the
+ * sheet behind the box (background-position, no decode per step). This is
+ * the phone's turntable: a video seek per scroll frame stutters there, and
+ * iOS only honours a seek once it has buffered that far. The sheet is one
+ * fetch and one decode, made once `active`; `ready` flips when it is in.
+ */
+export function useScrubSheet(active: boolean, sheet: Sheet) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    if (!active) return
+    let live = true
+    const img = new Image()
+    img.src = sheet.src
+    img
+      .decode()
+      .catch(() => {})
+      .then(() => live && setReady(true))
+    return () => {
+      live = false
+    }
+  }, [active, sheet.src])
+  const seek = useCallback(
+    (p: number) => {
+      const el = ref.current
+      if (!el) return
+      const n = sheet.cols * sheet.cols
+      const i = Math.min(n - 1, Math.floor(clamp(p, 0, 1) * n))
+      // with the sheet sized cols×100%, column c sits at c / (cols − 1) of the way across
+      const x = ((i % sheet.cols) / (sheet.cols - 1)) * 100
+      const y = (Math.floor(i / sheet.cols) / (sheet.cols - 1)) * 100
+      el.style.backgroundPosition = `${x}% ${y}%`
+    },
+    [sheet.cols],
+  )
+  return { ref, ready, seek }
+}
+
+/** True while any part of `ref` is within `margin` of the viewport (an IntersectionObserver, so it toggles both ways). */
+export function useOnScreen(ref: RefObject<HTMLElement | null>, margin = '0px'): boolean {
+  const [on, setOn] = useState(true)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: `${margin} 0px` })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [ref, margin])
+  return on
+}
+
+/**
+ * Adds `is-in` to every `[data-reveal]` under `root` the first time it scrolls
+ * into view, including the ones rendered later (a route change inside the same
+ * shell, a lazy section).
+ */
 export function useReveal(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current
     if (!el) return
-    const items = el.querySelectorAll<HTMLElement>('[data-reveal]')
     const io = new IntersectionObserver(
       (es) => {
         for (const e of es) {
@@ -177,8 +239,21 @@ export function useReveal(root: RefObject<HTMLElement | null>) {
       },
       { rootMargin: '0px 0px -10% 0px' },
     )
-    items.forEach((i) => io.observe(i))
-    return () => io.disconnect()
+    const watch = (scope: ParentNode) => scope.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-in)').forEach((i) => io.observe(i))
+    watch(el)
+    const mo = new MutationObserver((records) => {
+      for (const r of records)
+        r.addedNodes.forEach((n) => {
+          if (!(n instanceof HTMLElement)) return
+          if (n.matches('[data-reveal]:not(.is-in)')) io.observe(n)
+          watch(n)
+        })
+    })
+    mo.observe(el, { childList: true, subtree: true })
+    return () => {
+      mo.disconnect()
+      io.disconnect()
+    }
   }, [root])
 }
 

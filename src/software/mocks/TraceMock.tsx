@@ -1,27 +1,27 @@
 import { lazy, Suspense, useRef } from 'react'
-import { FormattedMessage, useIntl } from 'react-intl'
-import { Button } from '@/components/ui/button'
+import { useIntl } from 'react-intl'
 import { S } from '../i18n/messages'
 import { useNear } from '../useNear'
+import { ReportBar, ReportButton, ReportFrame, ReportTitle, SideLabel, StatTiles, Timeline, type ReportRow, type ReportStat } from '../../ui/report/Report'
 
 const LotGraph = lazy(() => import('../flow').then((m) => ({ default: m.LotGraph })))
 const CycleEnvironment = lazy(() => import('../charts').then((m) => ({ default: m.CycleEnvironment })))
 
-const ROWS = [
-  { when: S.traceT1, what: S.traceE1, tone: 'is-bright' },
-  { when: S.traceT5, what: S.traceE5, tone: 'is-brand' },
-  { when: S.traceT2, what: S.traceE2, tone: 'is-brand' },
-  { when: S.traceT3, what: S.traceE3, tone: 'is-warning' },
-  { when: S.traceT6, what: S.traceE6, tone: 'is-info' },
-  { when: S.traceT4, what: S.traceE4, tone: 'is-dim' },
-] as const
+const ROWS: ReportRow[] = [
+  { when: S.traceT1, what: S.traceE1, tone: 'bright' },
+  { when: S.traceT5, what: S.traceE5, tone: 'brand' },
+  { when: S.traceT2, what: S.traceE2, tone: 'brand' },
+  { when: S.traceT3, what: S.traceE3, tone: 'warning' },
+  { when: S.traceT6, what: S.traceE6, tone: 'info' },
+  { when: S.traceT4, what: S.traceE4, tone: 'dim' },
+]
 
-const STATS = [
+const STATS: ReportStat[] = [
   { label: S.traceStatTasks, value: '18 / 21' },
   { label: S.traceStatSupplies, value: '3' },
   { label: S.traceStatAlarms, value: '2' },
-  { label: S.traceStatDays, value: S.traceDaysVal },
-] as const
+  { label: S.traceStatDays, value: S.traceDaysVal, values: { n: 46 } },
+]
 
 /**
  * 11 — the lot's report, as the manual describes it: the header with the
@@ -29,6 +29,7 @@ const STATS = [
  * the genealogy it came from, the history with its variables, tasks and
  * their delays, consumption and acknowledged alarms — every line in the name
  * of whoever did it — and the room's environment across the cycle.
+ * The frame, tiles and timeline are the shared report parts (ui/report).
  */
 export default function TraceMock() {
   const t = useIntl().formatMessage
@@ -36,25 +37,15 @@ export default function TraceMock() {
   const near = useNear(ref)
 
   return (
-    <div className="dz sw-app sw-app-col sw-trace" ref={ref}>
-      <header className="sw-bar sw-trace-head">
-        <div className="sw-trace-title">
-          <span className="sw-bar-title">{t(S.traceLot)}</span>
-          <span className="metric-note">{t(S.traceDay)}</span>
-        </div>
-        <div className="sw-trace-stats">
-          {STATS.map((st) => (
-            <span key={st.label.id} className="sw-trace-stat">
-              <small>{t(st.label)}</small>
-              <em>{typeof st.value === 'string' ? st.value : t(st.value, { n: 46 })}</em>
-            </span>
-          ))}
-        </div>
-      </header>
+    <ReportFrame className="sw-trace" ref={ref}>
+      <ReportBar head>
+        <ReportTitle title={S.traceLot} sub={S.traceDay} />
+        <StatTiles stats={STATS} />
+      </ReportBar>
 
       <div className="sw-trace-body">
         <div className="sw-trace-gen">
-          <small className="sw-side-label">{t(S.traceGen)}</small>
+          <SideLabel msg={S.traceGen} />
           <div className="sw-flow-frame">
             {near ? (
               <Suspense fallback={<div className="sw-flow sw-flow-lots" />}>
@@ -66,19 +57,9 @@ export default function TraceMock() {
           </div>
         </div>
         <div className="sw-trace-rec">
-          <small className="sw-side-label">{t(S.traceRecord)}</small>
-          <ol className="sw-timeline">
-            {ROWS.map((r) => (
-              <li key={r.when.id} className={r.tone}>
-                <i className="sw-timeline-dot" aria-hidden />
-                <span className="sw-timeline-when">{t(r.when)}</span>
-                <p>
-                  <FormattedMessage {...r.what} values={{ dim: (c) => <span className="sw-dim">{c}</span> }} />
-                </p>
-              </li>
-            ))}
-          </ol>
-          <small className="sw-side-label">{t(S.traceEnv)}</small>
+          <SideLabel msg={S.traceRecord} />
+          <Timeline rows={ROWS} />
+          <SideLabel msg={S.traceEnv} />
           <div className="sw-trace-envstats">
             {[
               { label: S.anaTemp, min: '22,4', avg: '24,3', max: '26,1', color: 'hsl(var(--warning))' },
@@ -114,15 +95,11 @@ export default function TraceMock() {
         </div>
       </div>
 
-      <footer className="sw-bar sw-bar-foot">
-        <Button variant="outline" size="sm" className="sw-btn" tabIndex={-1}>
-          {t(S.tracePdf)}
-        </Button>
-        <Button variant="outline" size="sm" className="sw-btn" tabIndex={-1}>
-          {t(S.traceCsv)}
-        </Button>
-        <span className="metric-note sw-bar-note">{t(S.traceNote)}</span>
-      </footer>
-    </div>
+      <ReportBar foot>
+        <ReportButton>{t(S.tracePdf)}</ReportButton>
+        <ReportButton>{t(S.traceCsv)}</ReportButton>
+        <span className="metric-note rep-bar-note">{t(S.traceNote)}</span>
+      </ReportBar>
+    </ReportFrame>
   )
 }

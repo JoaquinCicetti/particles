@@ -44,6 +44,11 @@ for m in sensor:"SENSOR THC" control:SALIDAS; do
   # the poster: the first frame, transparent too, so the box is never empty
   ffmpeg -v error -y -i "$RAW/$src.mp4" -frames:v 1 -vf "$vf,format=rgba" "$TMP/$name.png"
   cwebp -quiet -q 82 -exact "$TMP/$name.png" -o "$OUT/$name.webp"
+  # the sheet: every 10th frame of the keyed WebM (36 stills, one turn) on a
+  # 6×6 grid, for the phone, which scrubs stills instead of seeking a video
+  if [ "$name" = sensor ]; then w=360; else w=400; fi
+  ffmpeg -v error -y -c:v libvpx-vp9 -i "$OUT/$name.webm" -vf "select='not(mod(n,10))',scale=$w:-2,tile=6x6,format=rgba" -frames:v 1 "$TMP/$name-sheet.png"
+  cwebp -quiet -q 78 -exact "$TMP/$name-sheet.png" -o "$OUT/$name-sheet.webp"
 done
 rm -rf "$TMP"
 ls -la "$OUT"

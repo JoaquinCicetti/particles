@@ -908,6 +908,90 @@
   color: var(--brand);
 }
 
+.blog-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.blog-level-steps {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.blog-level-steps i {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--brand-faint);
+}
+
+.blog-level-steps i:nth-child(1) { height: 5px; }
+.blog-level-steps i:nth-child(2) { height: 8px; }
+.blog-level-steps i:nth-child(3) { height: 11px; }
+
+.blog-level-steps i.is-on {
+  background: var(--brand);
+}
+
+/* the index's level filter */
+.blog-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.6rem;
+}
+
+.blog-levels button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.2rem;
+  padding: 0 0.95rem;
+  border: 1px solid var(--brand-faint);
+  border-radius: 999px;
+  background: none;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.blog-levels button:hover {
+  color: var(--fg);
+  border-color: var(--brand-dim);
+}
+
+.blog-levels button[aria-pressed='true'] {
+  color: var(--brand-bright);
+  border-color: var(--brand);
+  background: var(--brand-faint);
+}
+
+.blog-levels button:focus-visible {
+  outline: 1px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* an advanced note points to the one to read first */
+.blog-before {
+  margin-top: 1.6rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 2px solid var(--brand);
+  background: var(--brand-faint);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.blog-before p {
+  margin: 0 0 0.5rem;
+  font-weight: 300;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--fg-dim);
+}
+
 .blog-card h3 {
   margin: 0;
   font-family: var(--display);
@@ -930,9 +1014,24 @@
 }
 
 .blog-post {
-  max-width: 46rem;
+  max-width: 66rem;
   margin: 0 auto;
   padding: calc(var(--hw-nav) + 8vh) var(--hw-gutter) 8vh;
+}
+
+/* the reading measure: prose, header and notes at 50rem, figures break out to the column's full width */
+.blog-post > header,
+.blog-post > .more,
+.blog-post > .blog-source,
+.blog-body > :not(.blog-fig):not(.blog-table) {
+  max-width: 50rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.blog-body > .blog-fig,
+.blog-body > .blog-table {
+  width: 100%;
 }
 
 .blog-post .hw-h1 {
@@ -949,7 +1048,7 @@
   margin-top: 3rem;
 }
 
-.blog-body h2 {
+.blog-body > h2 {
   margin: 2.6rem 0 0.8rem;
   font-family: var(--display);
   font-weight: 500;
@@ -1011,15 +1110,255 @@
   margin-top: 4rem;
 }
 
-.blog-next .blog-list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* previous and next: side by side, and a lone one takes the whole row */
+.blog-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
   margin-top: 1.4rem;
 }
 
+.blog-pair > .blog-card {
+  flex: 1 1 20rem;
+}
+
+.blog-card-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
 @media (max-width: 960px) {
-  .blog-list,
-  .blog-next .blog-list {
+  .blog-list {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ── blog figures: rule trees, panel mock-ups, charts, tables, steps ── */
+.blog-fig {
+  --fig-bg: #141418;
+  margin: 1.8rem 0;
+  padding: 1.1rem 1.1rem 1rem;
+  border: 1px solid var(--brand-faint);
+  background: var(--fig-bg);
+  overflow: hidden;
+}
+
+.blog-body .blog-fig + p,
+.blog-body .blog-table + p,
+.blog-body .blog-steps + p,
+.blog-body .blog-steps + h2,
+.blog-body .blog-fig + h2 {
+  margin-top: 1.4rem;
+}
+
+.blog-fig figcaption {
+  margin-top: 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  color: var(--fg-dim);
+  opacity: 0.85;
+}
+
+.blog-fig figcaption span {
+  color: var(--brand);
+}
+
+/* the tree: the automation editor's canvas (ui/automation); this holds its place while the chunk loads */
+.blog-tree-wait {
+  height: 300px;
+  border: 1px solid var(--brand-faint);
+  border-radius: var(--radius);
+}
+
+/* a template form: the app screen itself is the figure (components/tool) */
+.blog-template {
+  padding: 0;
+  background: var(--tool-ground, #131316);
+}
+
+.blog-template figcaption {
+  margin: 0;
+  padding: 0.9rem 1.1rem 1rem;
+  border-top: 1px solid var(--brand-faint);
+}
+
+/* the panel boards: the software page's widgets inside the app frame (Board.tsx) */
+.blog-board {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.blog-app .sw-app {
+  border-radius: var(--radius);
+}
+
+.blog-app .sw-widgets {
+  padding: 0.9rem;
+}
+
+/* the charts: one fixed series each, drawn in figures.tsx */
+.blog-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.blog-chart .ch-line {
+  fill: none;
+  stroke: var(--brand-bright);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.blog-chart .ch-band {
+  fill: var(--brand-faint);
+}
+
+.blog-chart .ch-day {
+  fill: rgba(255, 255, 255, 0.04);
+}
+
+.blog-chart .ch-thr {
+  stroke: var(--brand-dim);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.blog-chart .ch-axis {
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1;
+}
+
+.blog-chart .ch-track {
+  fill: rgba(255, 255, 255, 0.06);
+}
+
+.blog-chart .ch-out {
+  fill: var(--brand);
+  opacity: 0.85;
+}
+
+.blog-chart .ch-mark {
+  stroke: hsl(var(--destructive));
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+
+.blog-chart .ch-text {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  fill: var(--fg-dim);
+  opacity: 0.85;
+}
+
+.blog-chart .ch-text-brand {
+  fill: var(--brand);
+  opacity: 1;
+}
+
+.blog-chart .ch-text-mark {
+  fill: hsl(var(--destructive));
+  opacity: 1;
+}
+
+/* the table */
+.blog-table {
+  margin: 1.4rem 0;
+  overflow-x: auto;
+}
+
+.blog-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.blog-table th,
+.blog-table td {
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+  border-bottom: 1px solid var(--brand-faint);
+}
+
+.blog-table th {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 0.62rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.blog-table td {
+  font-weight: 300;
+  color: var(--fg-dim);
+}
+
+.blog-table td:last-child {
+  font-family: var(--mono);
+  color: var(--fg);
+}
+
+/* the steps: a numbered stack of short cards */
+.blog-steps {
+  list-style: none;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.blog-steps li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--brand-faint);
+  background: rgba(19, 19, 23, 0.6);
+}
+
+.blog-steps li + li {
+  margin-top: 0;
+}
+
+.steps-k {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  color: var(--brand);
+  padding-top: 0.2rem;
+}
+
+.blog-steps em {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.98rem;
+  color: var(--fg);
+}
+
+.blog-body .blog-steps p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .blog-fig {
+    padding: 0.9rem 0.8rem 0.8rem;
+  }
+
+  .blog-steps li {
+    grid-template-columns: 2.4rem minmax(0, 1fr);
   }
 }
 
