@@ -154,9 +154,6 @@ export const M = defineMessages({
   cultivoSolve2: { id: 'sol.cultivo.solve.2', defaultMessage: 'Falta de alertas cuando una variable sale de rango.' },
   cultivoSolve3: { id: 'sol.cultivo.solve.3', defaultMessage: 'Falta de registros históricos por ciclo, sala o lote.' },
   cultivoSolve4: { id: 'sol.cultivo.solve.4', defaultMessage: 'Dificultad para sostener criterios de manejo cuando cambia el equipo de trabajo.' },
-  cultivoStat1: { id: 'sol.cultivo.stat.1', defaultMessage: 'TEMPERATURA' },
-  cultivoStat2: { id: 'sol.cultivo.stat.2', defaultMessage: 'HUMEDAD' },
-  cultivoStat3: { id: 'sol.cultivo.stat.3', defaultMessage: 'EC' },
   cultivoFigure: { id: 'sol.cultivo.figure', defaultMessage: 'Sensores por sala → tablero Growcast → riego y ventilación' },
 
   // 01 — acopios de granos y plantas (manual §5.1)
@@ -175,9 +172,6 @@ export const M = defineMessages({
   silosSolve2: { id: 'sol.silos.solve.2', defaultMessage: 'Aireación operada manualmente o sin registros.' },
   silosSolve3: { id: 'sol.silos.solve.3', defaultMessage: 'Consumo energético innecesario por falta de información.' },
   silosSolve4: { id: 'sol.silos.solve.4', defaultMessage: 'Detección tardía de condiciones críticas o extremas.' },
-  silosStat1: { id: 'sol.silos.stat.1', defaultMessage: 'TEMP. INTERIOR' },
-  silosStat2: { id: 'sol.silos.stat.2', defaultMessage: 'CO₂' },
-  silosStat3: { id: 'sol.silos.stat.3', defaultMessage: 'HR INTERIOR' },
   silosFigure: { id: 'sol.silos.figure', defaultMessage: 'Sensores en el silo → tablero Growcast → aireadores' },
 
   // 03 — quesos y chacinados (manual §5.5)
@@ -196,9 +190,6 @@ export const M = defineMessages({
   maduracionSolve2: { id: 'sol.maduracion.solve.2', defaultMessage: 'Falta de alertas ante desvíos.' },
   maduracionSolve3: { id: 'sol.maduracion.solve.3', defaultMessage: 'Variabilidad entre lotes.' },
   maduracionSolve4: { id: 'sol.maduracion.solve.4', defaultMessage: 'Falta de evidencia para analizar qué ocurrió durante un proceso.' },
-  maduracionStat1: { id: 'sol.maduracion.stat.1', defaultMessage: 'TEMPERATURA' },
-  maduracionStat2: { id: 'sol.maduracion.stat.2', defaultMessage: 'HUMEDAD' },
-  maduracionStat3: { id: 'sol.maduracion.stat.3', defaultMessage: 'CO₂' },
   maduracionFigure: { id: 'sol.maduracion.figure', defaultMessage: 'Sensores por cámara → tablero Growcast → refrigeración y humidificación' },
 
   // contact section
@@ -268,6 +259,91 @@ export const M = defineMessages({
   maduracionStep1: { id: 'sol.maduracion.step.1', defaultMessage: 'Instalamos sensores en cada sala, cámara o secadero.' },
   maduracionStep2: { id: 'sol.maduracion.step.2', defaultMessage: 'Visualice las condiciones en tiempo real, reciba alertas ante desvíos y compare ciclos de maduración o secado.' },
   maduracionStep3: { id: 'sol.maduracion.step.3', defaultMessage: 'Registramos la evolución de las condiciones de cada lote y, cuando la instalación lo permite, nos integramos con los equipos de control ambiental.' },
+
+  // ── each solution's own page: the manual's §5 blocks in full — its
+  // context, every situation, every application, and (silos) the indicators
+  solContextTitle: { id: 'sol.contextTitle', defaultMessage: 'CONTEXTO' },
+  solIndicatorsTitle: { id: 'sol.indicatorsTitle', defaultMessage: 'INDICADORES POSIBLES' },
+  solOthersTitle: { id: 'sol.othersTitle', defaultMessage: 'OTRAS SOLUCIONES' },
+  solPageDocTitle: { id: 'sol.pageDocTitle', defaultMessage: '{name} — Soluciones — Growcast' },
+  varLiquidTemp: { id: 'var.liquidTemp', defaultMessage: 'Temperatura de solución líquida' },
+  varIrrigation: { id: 'var.irrigation', defaultMessage: 'Variables asociadas al riego' },
+  varPerRoom: { id: 'var.perRoom', defaultMessage: 'Condiciones por sala o cámara' },
+
+  silosName: { id: 'sol.silos.name', defaultMessage: 'Acopios de granos y plantas' },
+  silosContext1: {
+    id: 'sol.silos.context.1',
+    defaultMessage:
+      'En las distintas plantas, la conservación del grano depende de múltiples variables que cambian a lo largo del tiempo. La temperatura, la humedad, el CO₂, las condiciones exteriores y el uso de la aireación influyen directamente en la calidad del producto almacenado, el consumo energético y la capacidad de anticipar problemas.',
+  },
+  silosContext2: {
+    id: 'sol.silos.context.2',
+    defaultMessage: 'Growcast permite pasar de un control periódico generalizado a un seguimiento continuo de cada espacio de almacenamiento desde su propia mano.',
+  },
+  silosSolve5: { id: 'sol.silos.solve.5', defaultMessage: 'Dependencia de recorridas permanentes o controles manuales.' },
+  silosSolve6: { id: 'sol.silos.solve.6', defaultMessage: 'Dificultad para comparar lecturas de silos o plantas.' },
+  silosSolve7: { id: 'sol.silos.solve.7', defaultMessage: 'Encendido de aireadores en exceso o en momentos poco convenientes.' },
+  silosSolve8: { id: 'sol.silos.solve.8', defaultMessage: 'Falta de historial por silo, lote o campaña.' },
+  silosSolve9: { id: 'sol.silos.solve.9', defaultMessage: 'Dificultad para priorizar tareas que requieran atención.' },
+  silosApp1: { id: 'sol.silos.app.1', defaultMessage: 'Acopios de granos' },
+  silosApp2: { id: 'sol.silos.app.2', defaultMessage: 'Fábricas de alimentos balanceados' },
+  silosApp3: { id: 'sol.silos.app.3', defaultMessage: 'Semilleros' },
+  silosApp4: { id: 'sol.silos.app.4', defaultMessage: 'Molinos harineros' },
+  silosApp5: { id: 'sol.silos.app.5', defaultMessage: 'Acondicionadoras' },
+  silosApp6: { id: 'sol.silos.app.6', defaultMessage: 'Malterías' },
+  silosInd1: { id: 'sol.silos.ind.1', defaultMessage: 'Ventana de aireación' },
+  silosInd2: { id: 'sol.silos.ind.2', defaultMessage: 'Riesgo de pérdida de calidad' },
+  silosInd3: { id: 'sol.silos.ind.3', defaultMessage: 'Evolución térmica' },
+  silosInd4: { id: 'sol.silos.ind.4', defaultMessage: 'Detección de condiciones críticas' },
+  silosInd5: { id: 'sol.silos.ind.5', defaultMessage: 'Riesgo asociado a actividad biológica' },
+  silosInd6: { id: 'sol.silos.ind.6', defaultMessage: 'Uso y eficiencia de aireación' },
+  silosInd7: { id: 'sol.silos.ind.7', defaultMessage: 'Horas efectivas de aireación' },
+  silosInd8: { id: 'sol.silos.ind.8', defaultMessage: 'Nivel de criticidad por silo' },
+  silosInd9: { id: 'sol.silos.ind.9', defaultMessage: 'Historial operativo' },
+
+  cultivoName: { id: 'sol.cultivo.name', defaultMessage: 'Cultivo bajo cubierta y salas' },
+  cultivoContext1: {
+    id: 'sol.cultivo.context.1',
+    defaultMessage:
+      'Las producciones bajo cubierta y en salas controladas dependen de condiciones ambientales que cambian permanentemente. Temperatura, humedad, CO₂, ventilación, riego, sustrato, agua y nutrición pueden afectar el desarrollo del cultivo o del proceso biológico.',
+  },
+  cultivoContext2: {
+    id: 'sol.cultivo.context.2',
+    defaultMessage: 'Growcast permite monitorear desde su dispositivo esas condiciones en tiempo real, generar alertas y automatizar equipos asociados al manejo del ambiente.',
+  },
+  cultivoSolve5: { id: 'sol.cultivo.solve.5', defaultMessage: 'Decisiones basadas en percepción y no en datos.' },
+  cultivoSolve6: { id: 'sol.cultivo.solve.6', defaultMessage: 'Dificultad para comparar salas, sectores o invernaderos.' },
+  cultivoSolve7: { id: 'sol.cultivo.solve.7', defaultMessage: 'Problemas de humedad, temperatura o CO₂.' },
+  cultivoSolve8: { id: 'sol.cultivo.solve.8', defaultMessage: 'Tareas repetitivas de encendido y apagado de equipos.' },
+  cultivoSolve9: { id: 'sol.cultivo.solve.9', defaultMessage: 'Poca visibilidad remota de lo que ocurre en cada espacio.' },
+  cultivoApp1: { id: 'sol.cultivo.app.1', defaultMessage: 'Frutas y verduras' },
+  cultivoApp2: { id: 'sol.cultivo.app.2', defaultMessage: 'Hongos' },
+  cultivoApp3: { id: 'sol.cultivo.app.3', defaultMessage: 'Hidroponía en general' },
+  cultivoApp4: { id: 'sol.cultivo.app.4', defaultMessage: 'Flores ornamentales' },
+  cultivoApp5: { id: 'sol.cultivo.app.5', defaultMessage: 'Viveros' },
+  cultivoApp6: { id: 'sol.cultivo.app.6', defaultMessage: 'Fitomejoramiento' },
+  cultivoApp7: { id: 'sol.cultivo.app.7', defaultMessage: 'Procesos biotecnológicos' },
+  cultivoApp8: { id: 'sol.cultivo.app.8', defaultMessage: 'Salas productivas con ambiente controlado' },
+
+  maduracionName: { id: 'sol.maduracion.name', defaultMessage: 'Quesos y chacinados' },
+  maduracionContext1: {
+    id: 'sol.maduracion.context.1',
+    defaultMessage:
+      'Los procesos de maduración, secado o estacionamiento dependen fuertemente de las condiciones ambientales. La temperatura, la humedad, la ventilación y la estabilidad del ambiente influyen directamente en la calidad final del producto.',
+  },
+  maduracionContext2: {
+    id: 'sol.maduracion.context.2',
+    defaultMessage: 'Growcast permite monitorear salas, cámaras o secaderos, generar alertas y registrar la evolución de las condiciones durante cada ciclo.',
+  },
+  maduracionSolve5: { id: 'sol.maduracion.solve.5', defaultMessage: 'Dependencia de la experiencia de una persona.' },
+  maduracionSolve6: { id: 'sol.maduracion.solve.6', defaultMessage: 'Dificultad para registrar condiciones históricas.' },
+  maduracionSolve7: { id: 'sol.maduracion.solve.7', defaultMessage: 'Problemas asociados a humedad, temperatura o circulación de aire.' },
+  maduracionSolve8: { id: 'sol.maduracion.solve.8', defaultMessage: 'Dificultad para comparar salas, ciclos o partidas.' },
+  maduracionApp1: { id: 'sol.maduracion.app.1', defaultMessage: 'Salas de maduración de quesos' },
+  maduracionApp2: { id: 'sol.maduracion.app.2', defaultMessage: 'Secaderos de chacinados' },
+  maduracionApp3: { id: 'sol.maduracion.app.3', defaultMessage: 'Cámaras de maduración' },
+  maduracionApp4: { id: 'sol.maduracion.app.4', defaultMessage: 'Cámaras de conservación' },
+  maduracionApp5: { id: 'sol.maduracion.app.5', defaultMessage: 'Depósitos con condiciones ambientales críticas' },
 
   // ── /hardware: the Growcast + device page (manual §2–§4 + labels printed on the device)
   hwNav: { id: 'hw.nav', defaultMessage: 'HARDWARE' },
@@ -439,8 +515,6 @@ export const M = defineMessages({
   hwSpec9V: { id: 'hw.spec.9.v', defaultMessage: "RJ45" },
   hwSpec10K: { id: 'hw.spec.10.k', defaultMessage: "Puertos de potencia" },
   hwSpec10V: { id: 'hw.spec.10.v', defaultMessage: "3 patas o Schuko" },
-  hwFaqKicker: { id: 'hw.faq.kicker', defaultMessage: "05 — PREGUNTAS" },
-  hwFaqTitle: { id: 'hw.faq.title', defaultMessage: "Hardware · FAQ" },
   hwFaqNote: { id: 'hw.faq.note', defaultMessage: "RESPUESTAS DE MAQUETA — A CONFIRMAR" },
   hwFaq1Q: { id: 'hw.faq.1.q', defaultMessage: "¿Growcast + funciona sin internet?" },
   hwFaq1A: { id: 'hw.faq.1.a', defaultMessage: "Sí. Mide, evalúa reglas y acciona salidas de forma local; guarda el registro y sincroniza al reconectar." },
@@ -490,4 +564,139 @@ export const M = defineMessages({
   crLblHum: { id: 'cure.lbl.hum', defaultMessage: 'HUMIDIFICADOR' },
   crLblRack: { id: 'cure.lbl.rack', defaultMessage: 'ESTANTERÍA DE MADURACIÓN' },
   crAria: { id: 'cure.aria', defaultMessage: 'Esquema: los sensores de la sala de maduración envían temperatura, humedad y CO₂ al tablero Growcast, que acciona la refrigeración y el humidificador; todo se ve en tiempo real en su teléfono.' },
+
+  // ── the site: the nav groups, the footer, and the pages that tie the
+  //    designs together (solutions, FAQ, resources, blog, contact) ──────
+  siteSolutions: { id: 'site.solutions', defaultMessage: 'SOLUCIONES' },
+  siteProduct: { id: 'site.product', defaultMessage: 'PRODUCTO' },
+  siteResources: { id: 'site.resources', defaultMessage: 'RECURSOS' },
+  siteDesigner: { id: 'site.designer', defaultMessage: 'DISEÑADOR 3D' },
+  siteFaq: { id: 'site.faq', defaultMessage: 'PREGUNTAS FRECUENTES' },
+  siteBlog: { id: 'site.blog', defaultMessage: 'BLOG' },
+  siteSkip: { id: 'site.skip', defaultMessage: 'Ir al contenido' },
+  // the footer's one line about the company (manual §2) and where it is
+  siteFooterTagline: { id: 'site.footer.tagline', defaultMessage: 'Monitoreo, control y trazabilidad para operaciones agroindustriales.' },
+  siteFooterCompany: { id: 'site.footer.company', defaultMessage: 'Empresa tecnológica argentina · Rosario, Santa Fe' },
+
+  // home: the hooks after the story — one card per solution, the two product pages, the resources
+  homeSolMore: { id: 'home.sol.more', defaultMessage: 'Ver la solución' },
+  homeProductTitle: { id: 'home.product.title', defaultMessage: 'Una plataforma propia.' },
+  homeProductBody: {
+    id: 'home.product.body',
+    defaultMessage:
+      'Sensores, equipos electrónicos de control, conectividad, datos en la nube, automatizaciones, análisis de información e inteligencia artificial.',
+  },
+  homeHwKicker: { id: 'home.hw.kicker', defaultMessage: '01 — HARDWARE' },
+  // the catalogue as the client counts it (2026-09-16): two control units, two extenders, a family of sensor modules
+  homeHwTitle: { id: 'home.hw.title', defaultMessage: 'Equipos, extensores y sensores.' },
+  homeHwBody: {
+    id: 'home.hw.body',
+    defaultMessage:
+      'Dos equipos de control, dos extensores y una familia de módulos sensores: temperatura, humedad, CO₂, humedad del suelo, presión y conductividad. Todo se conecta por RJ45 y sube a la nube por Wi‑Fi.',
+  },
+  homeHwChip1: { id: 'home.hw.chip.1', defaultMessage: '2 equipos' },
+  homeHwChip2: { id: 'home.hw.chip.2', defaultMessage: '2 extensores' },
+  homeHwChip3: { id: 'home.hw.chip.3', defaultMessage: 'Módulos sensores' },
+  homeHwChip4: { id: 'home.hw.chip.4', defaultMessage: 'Wi‑Fi' },
+  homeHwCta: { id: 'home.hw.cta', defaultMessage: 'Ver el hardware' },
+  homeSwKicker: { id: 'home.sw.kicker', defaultMessage: '02 — SOFTWARE' },
+  homeSwTitle: { id: 'home.sw.title', defaultMessage: 'La sala, en una pantalla.' },
+  homeSwBody: {
+    id: 'home.sw.body',
+    defaultMessage:
+      'Condiciones actuales, gráficos históricos, alertas, automatizaciones y la trazabilidad de cada lote, desde un mismo lugar y en un dispositivo.',
+  },
+  homeSwCta: { id: 'home.sw.cta', defaultMessage: 'Ver el software' },
+  homeSwChip1: { id: 'home.sw.chip.1', defaultMessage: 'Monitoreo' },
+  homeSwChip2: { id: 'home.sw.chip.2', defaultMessage: 'Automatizaciones' },
+  homeSwChip3: { id: 'home.sw.chip.3', defaultMessage: 'Alarmas' },
+  homeSwChip4: { id: 'home.sw.chip.4', defaultMessage: 'Trazabilidad' },
+  homeSwChip5: { id: 'home.sw.chip.5', defaultMessage: 'Asistentes de IA' },
+  homeResTitle: { id: 'home.res.title', defaultMessage: 'Para ir más a fondo.' },
+  homeResBody: {
+    id: 'home.res.body',
+    defaultMessage: 'Herramientas para diseñar su instalación, respuestas a lo que nos preguntan y notas sobre cómo funciona Growcast.',
+  },
+
+  // resources: the cards (home and /resources) and the hub page
+  resDocTitle: { id: 'res.docTitle', defaultMessage: 'Recursos — Growcast' },
+  resTitle: { id: 'res.title', defaultMessage: 'Herramientas, respuestas y lecturas.' },
+  resLede: {
+    id: 'res.lede',
+    defaultMessage: 'Todo lo que acompaña a la plataforma: los diseñadores 3D, las preguntas frecuentes, el blog y, pronto, los videos.',
+  },
+  resDesignersTitle: { id: 'res.designers.title', defaultMessage: 'Diseñadores 3D' },
+  resDesignersBody: { id: 'res.designers.body', defaultMessage: 'Arme su sala, silo o cámara en 3D y pida su cotización. Gratis, sin registro.' },
+  resFaqTitle: { id: 'res.faq.title', defaultMessage: 'Preguntas frecuentes' },
+  resFaqBody: { id: 'res.faq.body', defaultMessage: 'Sobre el equipo, los módulos y la plataforma, en una sola página.' },
+  resBlogTitle: { id: 'res.blog.title', defaultMessage: 'Blog' },
+  resBlogBody: { id: 'res.blog.body', defaultMessage: 'Cómo funciona Growcast y qué resuelve en cada rubro, con más detalle.' },
+  resDemosTitle: { id: 'res.demos.title', defaultMessage: 'Demos y tutoriales' },
+  resDemosBody: {
+    id: 'res.demos.body',
+    defaultMessage: 'Estamos preparando videos del equipo y de la plataforma. Mientras tanto, se la mostramos en una reunión.',
+  },
+  resSoon: { id: 'res.soon', defaultMessage: 'PRÓXIMAMENTE' },
+  resToolsKicker: { id: 'res.tools.kicker', defaultMessage: 'HERRAMIENTAS' },
+  resToolsTitle: { id: 'res.tools.title', defaultMessage: 'Diseñe su instalación en 3D.' },
+  resToolsBody: {
+    id: 'res.tools.body',
+    defaultMessage: 'Cada diseño es una zona, como una sala en la app: una sala de cultivo, un silo o una cámara. Al terminar, pida su cotización.',
+  },
+  resToolGrow: { id: 'res.tool.grow', defaultMessage: 'Sala de cultivo' },
+  resToolSilo: { id: 'res.tool.silo', defaultMessage: 'Silo' },
+  resToolCuring: { id: 'res.tool.curing', defaultMessage: 'Cámara de maduración' },
+  resToolOpen: { id: 'res.tool.open', defaultMessage: 'Abrir el diseñador' },
+  resAnswersKicker: { id: 'res.answers.kicker', defaultMessage: 'RESPUESTAS' },
+  resReadKicker: { id: 'res.read.kicker', defaultMessage: 'LECTURAS' },
+  resReadTitle: { id: 'res.read.title', defaultMessage: 'Últimas notas del blog' },
+  resReadAll: { id: 'res.read.all', defaultMessage: 'Ver todo el blog' },
+  resVideosKicker: { id: 'res.videos.kicker', defaultMessage: 'VIDEOS' },
+
+  // the solutions page
+  solDocTitle: { id: 'sol.docTitle', defaultMessage: 'Soluciones — Growcast' },
+  solJump: { id: 'sol.jump', defaultMessage: 'IR A' },
+
+  // the FAQ page and the hook that points to it from the product pages
+  faqDocTitle: { id: 'faq.docTitle', defaultMessage: 'Preguntas frecuentes — Growcast' },
+  faqTitle: { id: 'faq.title', defaultMessage: 'Lo que nos preguntan.' },
+  faqLede: {
+    id: 'faq.lede',
+    defaultMessage: 'Sobre el equipo Growcast +, sus módulos y la plataforma. Si su pregunta no está, coordinemos una reunión.',
+  },
+  faqHardware: { id: 'faq.hardware', defaultMessage: 'Hardware' },
+  faqSoftware: { id: 'faq.software', defaultMessage: 'Software' },
+  faqOn: { id: 'faq.on', defaultMessage: 'SOBRE' },
+  faqHookTitle: { id: 'faq.hook.title', defaultMessage: '¿Preguntas?' },
+  faqHookBody: { id: 'faq.hook.body', defaultMessage: 'Las respuestas sobre hardware y software están juntas en una página.' },
+  faqHookCta: { id: 'faq.hook.cta', defaultMessage: 'Ver preguntas frecuentes' },
+
+  // the contact page: the form, the lines out, and how an implementation starts (manual §6)
+  contactDocTitle: { id: 'contact.docTitle', defaultMessage: 'Contacto — Growcast' },
+  contactLinesTitle: { id: 'contact.linesTitle', defaultMessage: 'LÍNEAS DIRECTAS' },
+  contactWhere: { id: 'contact.where', defaultMessage: 'DÓNDE ESTAMOS' },
+  contactHowTitle: { id: 'contact.howTitle', defaultMessage: 'CÓMO EMPIEZA UNA IMPLEMENTACIÓN' },
+  contactHowLede: { id: 'contact.howLede', defaultMessage: 'Cada implementación comienza entendiendo la operación. A partir de ahí, Growcast puede:' },
+  contactHow1: { id: 'contact.how.1', defaultMessage: 'Relevar el proceso.' },
+  contactHow2: { id: 'contact.how.2', defaultMessage: 'Identificar variables críticas.' },
+  contactHow3: { id: 'contact.how.3', defaultMessage: 'Definir puntos de medición.' },
+  contactHow4: { id: 'contact.how.4', defaultMessage: 'Evaluar equipos que pueden controlarse.' },
+  contactHow5: { id: 'contact.how.5', defaultMessage: 'Diseñar una solución modular.' },
+  contactHow6: { id: 'contact.how.6', defaultMessage: 'Implementar sensores, tableros y plataforma.' },
+  contactHow7: { id: 'contact.how.7', defaultMessage: 'Configurar alertas e históricos.' },
+  contactHow8: { id: 'contact.how.8', defaultMessage: 'Acompañar la lectura de datos y la mejora continua.' },
+
+  // the blog
+  blogDocTitle: { id: 'blog.docTitle', defaultMessage: 'Blog — Growcast' },
+  blogTitle: { id: 'blog.title', defaultMessage: 'Para ir más a fondo.' },
+  blogLede: {
+    id: 'blog.lede',
+    defaultMessage:
+      'Notas sobre cómo funciona Growcast y qué resuelve en cada rubro, a partir de nuestro manual para operaciones agroindustriales conectadas.',
+  },
+  blogRead: { id: 'blog.read', defaultMessage: 'Leer la nota' },
+  blogBack: { id: 'blog.back', defaultMessage: 'Todas las notas' },
+  blogMinutes: { id: 'blog.minutes', defaultMessage: '{n} MIN DE LECTURA' },
+  blogNext: { id: 'blog.next', defaultMessage: 'SEGUIR LEYENDO' },
+  blogSource: { id: 'blog.source', defaultMessage: 'A partir del manual de Growcast para operaciones agroindustriales conectadas.' },
 })

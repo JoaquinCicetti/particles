@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useIntl } from 'react-intl'
+import { Drawer } from 'vaul'
 import { D } from './i18n/messages'
 import { useFileDrop, useMediaQuery, useShortcuts } from './hooks'
 import FinishDialog from './panels/FinishDialog'
@@ -18,8 +19,26 @@ import Segmented from './ui/Segmented'
 import Toast from './ui/Toast'
 
 type MobileTab = 'design' | 'item'
+type Snap = number | string | null
 
 const NARROW = '(max-width: 720px)'
+
+/**
+ * On a phone the panels live in a bottom drawer (vaul) over the viewport
+ * instead of under it, so the 3D view gets the screen: the drawer rests at a
+ * peek that shows only its handle and the two tabs, opens halfway on a tap
+ * or a pick, and drags to the top to scroll the whole panel.
+ */
+const PEEK = '84px'
+const HALF = 0.52
+/** the top snap leaves the site header clear; the drawer is 100dvh tall, so the
+ *  10dvh that stay below the fold are padded off inside its body (see .dz-drawer-body) */
+const SNAPS: (number | string)[] = [PEEK, HALF, 0.9]
+
+const TABS = [
+  ['design', 'list', D.mDesign],
+  ['item', 'sliders', D.mItem],
+] as const
 
 export default function Workspace() {
   const intl = useIntl()
@@ -28,6 +47,7 @@ export default function Workspace() {
   const kind = useKind()
   const narrow = useMediaQuery(NARROW)
   const [mtab, setMtab] = useState<MobileTab>('design')
+  const [snap, setSnap] = useState<Snap>(PEEK)
   const dropping = useFileDrop(intl)
   useShortcuts()
 
@@ -43,7 +63,10 @@ export default function Workspace() {
   useEffect(
     () =>
       useDesigner.subscribe((s, p) => {
-        if (s.selectedId && s.selectedId !== p.selectedId && window.matchMedia(NARROW).matches) setMtab('item')
+        if (s.selectedId && s.selectedId !== p.selectedId && window.matchMedia(NARROW).matches) {
+          setMtab('item')
+          setSnap((cur) => (cur === PEEK ? HALF : cur))
+        }
       }),
     [],
   )
@@ -54,9 +77,11 @@ export default function Workspace() {
     <div className="dz" data-mtab={mtab}>
       <TopBar />
 
-      <aside className="dz-left" aria-label={t(D.addTitle)}>
-        <LibraryPanel />
-      </aside>
+      {!narrow && (
+        <aside className="dz-left" aria-label={t(D.addTitle)}>
+          <LibraryPanel />
+        </aside>
+      )}
 
       <main className="dz-stage">
         <ViewBar mode={mode} narrow={narrow} />
@@ -76,31 +101,14 @@ export default function Workspace() {
         </div>
       </main>
 
-      <aside className="dz-right" aria-label={t(D.inspectorEmpty)}>
-        <Inspector />
-        <QuoteBar />
-      </aside>
+      {!narrow && (
+        <aside className="dz-right" aria-label={t(D.inspectorEmpty)}>
+          <Inspector />
+          <QuoteBar />
+        </aside>
+      )}
 
-      <nav className="dz-mtabs" role="tablist">
-        {(
-          [
-            ['design', 'list', D.mDesign],
-            ['item', 'sliders', D.mItem],
-          ] as const
-        ).map(([key, glyph, msg]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={mtab === key}
-            className={mtab === key ? 'is-on' : undefined}
-            onClick={() => setMtab(key)}
-          >
-            <Glyph name={glyph} />
-            {t(msg)}
-          </button>
-        ))}
-      </nav>
+      {narrow && <MobilePanels mtab={mtab} setMtab={setMtab} snap={snap} setSnap={setSnap} />}
 
       <FinishDialog />
       <ImportErrorDialog />
@@ -114,6 +122,81 @@ export default function Workspace() {
         </div>
       )}
     </div>
+  )
+}
+
+/** The phone's panels: a bottom drawer that never closes, with the two tabs as its handle row. */
+function MobilePanels({
+  mtab,
+  setMtab,
+  snap,
+  setSnap,
+}: {
+  mtab: MobileTab
+  setMtab: (t: MobileTab) => void
+  snap: Snap
+  setSnap: (s: Snap) => void
+}) {
+  const t = useIntl().formatMessage
+  const open = snap !== PEEK
+  // portal into the page shell (not <body>), so the site register's rules reach
+  // the drawer; the shell is in the DOM only after the first commit
+  const [container, setContainer] = useState<HTMLElement | null>(null)
+  useEffect(() => setContainer(document.querySelector<HTMLElement>('.dz-page')), [])
+  const pick = (key: MobileTab) => {
+    if (key !== mtab) {
+      setMtab(key)
+      if (!open) setSnap(HALF)
+    } else {
+      // the active tab toggles the drawer between its peek and half open
+      setSnap(open ? PEEK : HALF)
+    }
+  }
+  return (
+    <Drawer.Root
+      open
+      modal={false}
+      dismissible={false}
+      snapPoints={SNAPS}
+      activeSnapPoint={snap}
+      setActiveSnapPoint={setSnap}
+      shouldScaleBackground={false}
+    >
+      <Drawer.Portal container={container}>
+        <Drawer.Content className="dz-drawer" aria-describedby={undefined}>
+          <Drawer.Title className="sr-only">{mtab === 'design' ? t(D.mDesign) : t(D.mItem)}</Drawer.Title>
+          <Drawer.Handle className="dz-drawer-handle" />
+          <nav className="dz-mtabs" role="tablist">
+            {TABS.map(([key, glyph, msg]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={mtab === key}
+                aria-expanded={mtab === key ? open : undefined}
+                className={mtab === key ? 'is-on' : undefined}
+                onClick={() => pick(key)}
+              >
+                <Glyph name={glyph} />
+                {t(msg)}
+              </button>
+            ))}
+          </nav>
+          <div className="dz-drawer-body" data-vaul-no-drag={snap === SNAPS[SNAPS.length - 1] ? '' : undefined}>
+            {mtab === 'design' ? (
+              <div className="dz-left" aria-label={t(D.addTitle)}>
+                <LibraryPanel />
+              </div>
+            ) : (
+              <div className="dz-right" aria-label={t(D.inspectorEmpty)}>
+                <Inspector />
+                <QuoteBar />
+              </div>
+            )}
+          </div>
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
   )
 }
 

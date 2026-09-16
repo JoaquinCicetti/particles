@@ -3,9 +3,9 @@ import { Canvas } from '@react-three/fiber'
 import Scene from './scene/Scene'
 import Overlay from './ui/Overlay'
 import Loader from './ui/Loader'
-import Solutions from './ui/Solutions'
+import HomeHooks from './home/HomeHooks'
 import ContactDialog from './ui/ContactDialog'
-import MenuSheet from './ui/MenuSheet'
+import SiteMenu from './site/SiteMenu'
 import { bindScroll } from './lib/scroll'
 
 function App() {
@@ -44,9 +44,9 @@ function App() {
       </div>
       <Overlay onContact={openContact} onMenu={openMenu} menuOpen={menuOpen} />
       <div className="scroll-track" ref={track} aria-hidden />
-      <Solutions onContact={openContact} />
+      <HomeHooks onContact={openContact} />
       <ContactDialog open={contactOpen} onClose={closeContact} />
-      <MenuSheet open={menuOpen} onClose={closeMenu} />
+      <SiteMenu open={menuOpen} onClose={closeMenu} />
       <Loader ready={glReady} onDone={() => setStarted(true)} />
     </div>
   )

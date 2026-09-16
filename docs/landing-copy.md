@@ -21,12 +21,57 @@ Registro: **usted** ("su teléfono", "su mano"), como el manual.
 | "Registros para **auditorías**", "menos mermas por hongos e insectos", "focos detectados antes de que se propaguen" | Promesas de resultado que el manual no hace. |
 | "Inteligencia agrícola", "tu campo" | El manual habla de operaciones agroindustriales, no de campo. |
 
+## El sitio: navegación y páginas
+
+Desde 2026-09-15 la landing es la home de un sitio: `/` (historia 3D + ganchos), `/solutions`
+(índice: una tarjeta por rubro) y `/solutions/silos` `/solutions/growing` `/solutions/ripening`
+(desde 2026-09-16 cada rubro tiene su página, con los bloques de §5 completos),
+`/hardware`, `/software`, `/designer…`, `/faq` (las preguntas de hardware y software juntas),
+`/resources` (diseñadores, respuestas, blog, videos «próximamente»), `/blog` y `/blog/:slug`,
+`/contact`, legales. Navegación: SOLUCIONES · PRODUCTO (Hardware · Software · Diseñador 3D) ·
+RECURSOS · CONTACTO (`src/site/sitemap.ts`); el diseñador es un producto, no un grupo propio
+(Joaquín 2026-09-16: «diseñador 3d must not be in the nav! is a product»), pero tiene su propia
+sección en la home. El diseñador (`/designer…`) va bajo la cabecera del sitio, sobre la misma
+grilla de puntos y con el mismo registro (kickers, botones lima), sin pie; cabecera, barra y
+paneles comparten una misma superficie. En teléfono, los paneles del diseñador viven en un cajón
+inferior (vaul) que asoma con sus dos pestañas y se abre al tocar o al elegir un elemento, para
+que la vista 3D ocupe la pantalla. En la home,
+en escritorio, el único menú es el índice lateral (INICIO · SOLUCIONES · PRODUCTO · DISEÑADOR 3D ·
+RECURSOS · CONTACTO); el botón MENÚ aparece sólo en teléfono, donde el índice se oculta
+(Joaquín, 2026-09-16: «on desktop we dont need modal menu! everything is visible»).
+
+| Clave | Texto | Fuente |
+|---|---|---|
+| site.footer.tagline | Monitoreo, control y trazabilidad para operaciones agroindustriales. | §2 (tagline del sitio: trazabilidad, no automatización — pedido de Joaquín 2026-09-15) |
+| site.footer.company | Empresa tecnológica argentina · Rosario, Santa Fe | §2, datos de contacto |
+| home.product.title / body | Una plataforma propia. — Sensores, equipos electrónicos de control, conectividad, datos en la nube, automatizaciones, análisis de información e inteligencia artificial. | §2 «Desarrollamos una plataforma propia que combina…» |
+| home.hw.title / body | Equipos, extensores y sensores. — Dos equipos de control, dos extensores y una familia de módulos sensores: temperatura, humedad, CO₂, humedad del suelo, presión y conductividad. Todo se conecta por RJ45 y sube a la nube por Wi‑Fi. | catálogo según Joaquín 2026-09-16 (2 equipos, 2 extensores, ~6 sensores; no se afirma la cantidad de sensores); variables §3.1; RJ45 y Wi‑Fi = hw.step.2 / hw.step.5 |
+| home.hw.chip.* | 2 equipos · 2 extensores · Módulos sensores · Wi‑Fi | ídem |
+| home.sw.title / body | La sala, en una pantalla. — Condiciones actuales, gráficos históricos, alertas, automatizaciones y la trazabilidad de cada lote, desde un mismo lugar y en un dispositivo. | = sw.hero.title / sw.hero.lede |
+| home.sw.chip.* | Monitoreo · Automatizaciones · Alarmas · Trazabilidad · Asistentes de IA | §4, wiki (beats de /software) |
+| res.designers.body, res.tools.body | Arme su sala, silo o cámara en 3D… · Cada diseño es una zona, como una sala en la app… | herramienta propia (ver «Diseñadores 3D») |
+| res.demos.body | Estamos preparando videos del equipo y de la plataforma. Mientras tanto, se la mostramos en una reunión. | estado real: no hay videos todavía |
+| faq.* | Lo que nos preguntan. — Sobre el equipo Growcast +, sus módulos y la plataforma… | chrome; las respuestas son hw.faq.* (maqueta, avisada) y sw.faq.* (verificadas) |
+| contact.how.1–8 | Relevar el proceso · Identificar variables críticas · Definir puntos de medición · Evaluar equipos que pueden controlarse · Diseñar una solución modular · Implementar sensores, tableros y plataforma · Configurar alertas e históricos · Acompañar la lectura de datos y la mejora continua | §6 «Qué hace Growcast cuando aparece una oportunidad», literal |
+| blog (src/blog/posts.ts) | «Cinco etapas…» (§3 completo) · «Cinco frases que indican una oportunidad» (§1, §6) · «Aireación de silos con información» (§5.1) | cada párrafo es un recorte del manual; en/pt literales |
+
 ## Rubros en la landing
 
 Solo tres (ver memoria del proyecto), en este orden: §5.1 → `silos`, §5.2 → `cultivo`, §5.5 → `maduracion`.
 
 Navegación: INICIO · SILOS · CULTIVO/INDOOR · MADURACIÓN · CONTACTO. "CULTIVO/INDOOR" y el orden son pedido de Joaquín (2026-09-14).
 §5.3 riego, §5.4 láctea y §5.6 laboratorios **no** van.
+
+En la home (y en el índice `/solutions`), las tarjetas titulan cada rubro por su nombre directo
+(`sol.*.name`: Acopios de granos y plantas · Cultivo bajo cubierta y salas · Quesos y chacinados),
+con kicker «01 / SILOS» etc.; las frases «Cada silo, desde su propia mano»… quedan sólo como
+título de la página del rubro (Joaquín, 2026-09-16: «use direct ones… marketing title is not a hook»).
+En la home, cada rubro es una tarjeta con sólo el ambiente animado (el silo, la sala con sus
+plantas, la cámara con su estantería): sin equipo, sin teléfono, sin cables (pedido de Joaquín
+2026-09-16). El esquema de conexión completo vive en la página del rubro, fijo a la derecha mientras
+el contenido corre a la izquierda (Joaquín: «i liked the sticky animation»). Las tarjetas de hardware
+y software de la home conservan sus figuras animadas. Los «stats» con valores
+ilustrativos (18.4 °C, 412 PPM…) se quitaron: no salían de ninguna fuente.
 
 ---
 
@@ -59,6 +104,13 @@ Chips flotantes: TEMPERATURA · HUMEDAD · CO₂ · CONDUCTIVIDAD · pH · PRESI
 | solutions.body | Las soluciones cambian según el rubro, pero la lógica es siempre la misma: medir una variable importante, registrar lo que ocurre, interpretar la información y, cuando es posible, controlar los equipos. | §4, §6 |
 | Títulos de bloque | APLICACIONES · QUÉ MIDE · QUÉ CONTROLA · QUÉ PODEMOS RESOLVER · CÓMO ACTÚA GROWCAST | encabezados de §5 |
 | Pasos | Medimos · Analizamos y alertamos · Controlamos y registramos | §3 |
+| sol.contextTitle · sol.indicatorsTitle · sol.othersTitle | CONTEXTO · INDICADORES POSIBLES · OTRAS SOLUCIONES | encabezados de §5 |
+| sol.*.name | Acopios de granos y plantas · Cultivo bajo cubierta y salas · Quesos y chacinados | títulos de §5.1, §5.2, §5.5 |
+| sol.*.context.1–2 | los dos párrafos de «Contexto» de cada rubro, casi textuales | §5.1, §5.2, §5.5 |
+| sol.*.solve.1–9 | «Situaciones que podemos resolver», la lista completa (silos 9, cultivo 9, maduración 8) | ídem |
+| sol.*.app.* | «Aplicaciones», la lista completa; para silos, los rubros del título de §5.1 | ídem |
+| sol.silos.ind.1–9 | «Indicadores posibles», la lista completa | §5.1 |
+| var.liquidTemp · var.irrigation · var.perRoom | Temperatura de solución líquida · Variables asociadas al riego · Condiciones por sala o cámara | «Qué mide» de §5.2 y §5.5 |
 
 ## 02 — Producción bajo cubierta o salas (§5.2)
 

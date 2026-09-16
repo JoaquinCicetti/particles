@@ -4,11 +4,9 @@ import { scrollState } from '../lib/scroll'
 import { fadeWindow, lerp, smoothstep } from '../lib/math'
 import { createRandom } from '../lib/random'
 import { M } from '../i18n/messages'
-import SideNav from './SideNav'
-import ContactCta from './ContactCta'
-import LangPicker from './LangPicker'
 import SensorIcon from './SensorIcon'
-import { onAnchorClick } from './nav'
+import SiteNav from '../site/SiteNav'
+import SideNav from './SideNav'
 import { ringLayout, type Box } from './metricRing'
 
 // sensor chips, in ring order: clockwise from the top. pH and pressure are
@@ -333,7 +331,7 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
           lastPhase = label
           phaseEl.textContent = label
         }
-        // the side index takes over as narrator once the solutions are up
+        // the side index takes over as narrator once the hooks are up
         phaseEl.style.opacity = String(stay)
       }
 
@@ -348,32 +346,7 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
 
   return (
     <div className="overlay" ref={root}>
-      <nav className="nav">
-        <a className="brand" href="#top" onClick={onAnchorClick} aria-label={intl.formatMessage(M.brandAria)}>
-          <span className="brand-mark" aria-hidden />
-          <span className="wordmark">Growcast</span>
-        </a>
-        <div className="nav-right">
-          <LangPicker />
-          <ContactCta variant="nav" onClick={onContact} />
-          <button
-            type="button"
-            className="nav-menu"
-            onClick={onMenu}
-            aria-label={intl.formatMessage(M.navMenu)}
-            aria-haspopup="dialog"
-            aria-expanded={menuOpen}
-          >
-            <span className="nav-menu-lines" aria-hidden>
-              <i />
-              <i />
-            </span>
-            <span>
-              <FormattedMessage {...M.navMenu} />
-            </span>
-          </button>
-        </div>
-      </nav>
+      <SiteNav home onContact={onContact} onMenu={onMenu} menuOpen={menuOpen} />
 
       <header className="hero" data-hero>
         <span className="kicker">

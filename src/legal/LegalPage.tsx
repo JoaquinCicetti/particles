@@ -1,11 +1,11 @@
-import { Fragment, useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { Fragment, useState, type FormEvent, type ReactNode } from 'react'
 import { FormattedMessage, useIntl } from 'react-intl'
 import { Link, useLocation } from 'react-router'
 import { useLocale } from '../i18n/I18nProvider'
 import { M } from '../i18n/messages'
 import { LEGAL_EMAIL } from '../lib/contact'
 import { legalDocAt, type LegalDoc } from '../lib/route'
-import LegalLinks from '../ui/LegalLinks'
+import PageShell from '../site/PageShell'
 import {
   COMPANY,
   PRIVACY,
@@ -29,12 +29,17 @@ export function LegalRoute() {
 
 /** Any path no route claims: the legal pages' reading layout, one line and the way home. */
 export function NotFoundRoute() {
-  const title = useIntl().formatMessage(M.notFoundTitle)
-  useDocTitle(title)
+  const t = useIntl().formatMessage
+  const title = t(M.notFoundTitle)
   return (
-    <LegalShell>
+    <LegalShell title={title}>
       <span className="kicker">404</span>
       <h1>{title}</h1>
+      <p className="legal-closing">
+        <Link className="legal-back" to="/">
+          <span aria-hidden>←</span> {t(M.legalBack)}
+        </Link>
+      </p>
     </LegalShell>
   )
 }
@@ -44,10 +49,9 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
   const intl = useIntl()
   const { locale } = useLocale()
   const title = TITLES[doc]
-  useDocTitle(title)
 
   return (
-    <LegalShell lang="es">
+    <LegalShell title={title} lang="es">
       <span className="kicker">{COMPANY}</span>
       <h1>{title}</h1>
       {locale !== 'es' && (
@@ -77,42 +81,14 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
   )
 }
 
-function useDocTitle(title: string) {
-  useEffect(() => {
-    const prev = document.title
-    document.title = `${title} — Growcast`
-    return () => {
-      document.title = prev
-    }
-  }, [title])
-}
-
-/** Brand and the way back on top, the legal links at the foot. */
-function LegalShell({ lang, children }: { lang?: string; children: ReactNode }) {
-  const intl = useIntl()
+/** The reading column, in the site's shell. */
+function LegalShell({ title, lang, children }: { title: string; lang?: string; children: ReactNode }) {
   return (
-    <div className="legal">
-      <header className="legal-top">
-        <Link className="brand" to="/" aria-label={intl.formatMessage(M.brandAria)}>
-          <span className="brand-mark" aria-hidden />
-          <span className="wordmark">Growcast</span>
-        </Link>
-        <Link className="legal-back" to="/">
-          <span aria-hidden>←</span> {intl.formatMessage(M.legalBack)}
-        </Link>
-      </header>
-
-      <main className="legal-doc" lang={lang}>
+    <PageShell title={`${title} — Growcast`} className="legal">
+      <div className="legal-doc" lang={lang}>
         {children}
-      </main>
-
-      <footer className="legal-foot">
-        <LegalLinks />
-        <span className="finale-fine">
-          <FormattedMessage {...M.finaleFine} />
-        </span>
-      </footer>
-    </div>
+      </div>
+    </PageShell>
   )
 }
 

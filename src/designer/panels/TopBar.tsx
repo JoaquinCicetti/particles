@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { useIntl } from 'react-intl'
 import { Link, useNavigate } from 'react-router'
-import LangPicker from '../../ui/LangPicker'
 import { D } from '../i18n/messages'
 import { openDesignFile } from '../actions'
 import { MOD_KEY } from '../labels'
@@ -25,13 +24,8 @@ export default function TopBar() {
 
   return (
     <header className="dz-top">
-      <Link className="dz-brand" to="/" aria-label={t(D.backHome)} title={t(D.backHome)}>
-        <span className="dz-logo">
-          <span className="brand-mark" aria-hidden />
-          <span className="dz-wordmark">Growcast</span>
-        </span>
-        <span className="dz-brand-kicker">{t(KINDS[kind].text.kicker)}</span>
-      </Link>
+      {/* the site header above carries the brand and the languages; this bar names the tool */}
+      <span className="dz-top-kicker kicker">{t(KINDS[kind].text.kicker)}</span>
 
       <KindNav />
       <TabStrip />
@@ -93,9 +87,6 @@ export default function TopBar() {
           <Glyph name="send" />
           <span className="dz-btn-label">{t(D.finish)}</span>
         </button>
-        <div className="dz-lang">
-          <LangPicker />
-        </div>
       </div>
     </header>
   )

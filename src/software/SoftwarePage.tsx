@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
+import { useState, type ComponentType } from 'react'
 import { FormattedMessage, useIntl, type MessageDescriptor } from 'react-intl'
 import { Link } from 'react-router'
 import { Activity, Bell, CalendarDays, ChartSpline, GitBranch, LayoutDashboard, ScrollText, Sparkles } from 'lucide-react'
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { M } from '../i18n/messages'
 import { HARDWARE_PATH } from '../lib/route'
 import ContactCta from '../ui/ContactCta'
-import ContactDialog from '../ui/ContactDialog'
-import LangPicker from '../ui/LangPicker'
-import LegalLinks from '../ui/LegalLinks'
-import { prefersReducedMotion, useReveal } from '../hardware/scroll'
+import PageShell from '../site/PageShell'
+import { useContact } from '../site/shell'
+import ContactBand from '../site/ContactBand'
+import FaqHook from '../site/FaqHook'
+import { prefersReducedMotion } from '../hardware/scroll'
 import FlyingCards from './FlyingCards'
 import SoftwareIntl from './i18n/SoftwareIntl'
 import { S } from './i18n/messages'
@@ -19,9 +19,7 @@ import McpChat from './mocks/McpChat'
 import PlanningMock from './mocks/PlanningMock'
 import RuleEditorMock from './mocks/RuleEditorMock'
 import TraceMock from './mocks/TraceMock'
-// the hardware page's chrome (nav, stage, beats, sections, FAQ, contact) is
-// this page's chrome too: same classes, one stylesheet shared between chunks
-import '../hardware/hardware.css'
+// the page's own register on top of the shell's (hardware.css, via PageShell)
 import './software.css'
 
 /**
@@ -42,11 +40,6 @@ const MODULES: { title: MessageDescriptor; body: MessageDescriptor; note: Messag
   { title: S.mod8Title, body: S.mod8Body, note: S.mod8Note, Icon: Sparkles },
 ]
 
-const FAQ = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => ({
-  q: S[`faq${i}Q` as keyof typeof S] as MessageDescriptor,
-  a: S[`faq${i}A` as keyof typeof S] as MessageDescriptor,
-}))
-
 /** A section head: kicker + title on the left, the lede on the right. */
 function Head({ kicker, title, lede }: { kicker: MessageDescriptor; title: MessageDescriptor; lede?: MessageDescriptor }) {
   const t = useIntl().formatMessage
@@ -64,43 +57,11 @@ function Head({ kicker, title, lede }: { kicker: MessageDescriptor; title: Messa
 function SoftwarePage() {
   const intl = useIntl()
   const t = intl.formatMessage
-  const page = useRef<HTMLDivElement>(null)
-  const [contactOpen, setContactOpen] = useState(false)
+  const openContact = useContact()
   const [reduced] = useState(prefersReducedMotion)
-  const openContact = useCallback(() => setContactOpen(true), [])
-  const closeContact = useCallback(() => setContactOpen(false), [])
-
-  useEffect(() => {
-    const prev = document.title
-    document.title = t(S.docTitle)
-    return () => {
-      document.title = prev
-    }
-  }, [t])
-  useReveal(page)
 
   return (
-    <div className="hw sw" ref={page}>
-      <nav className="hw-nav">
-        <Link className="brand" to="/" aria-label={t(M.brandAria)}>
-          <span className="brand-mark" aria-hidden />
-          <span className="wordmark">Growcast</span>
-        </Link>
-        <div className="hw-nav-links">
-          <Link to="/">{t(M.navInicio)}</Link>
-          <Link to={HARDWARE_PATH}>{t(M.hwNav)}</Link>
-          <span className="is-active" aria-current="page">
-            <i aria-hidden />
-            {t(M.swNav)}
-          </span>
-          <a href="#contact">{t(M.navContacto)}</a>
-        </div>
-        <div className="nav-right">
-          <LangPicker />
-          <ContactCta variant="nav" onClick={openContact} />
-        </div>
-      </nav>
-
+    <>
       <FlyingCards reduced={reduced}>
         <div className="hw-beat sw-hero" data-beat>
           <span className="kicker">{t(S.heroKicker)}</span>
@@ -223,46 +184,26 @@ function SoftwarePage() {
         </div>
       </section>
 
-      <section className="hw-section" id="faq">
-        <div className="hw-wrap hw-faq-wrap">
-          <span className="kicker">{t(S.faqKicker)}</span>
-          <h2 className="hw-h2 hw-h2-lg">{t(S.faqTitle)}</h2>
-          <Accordion type="single" collapsible className="sw-faq">
-            {FAQ.map((f, i) => (
-              <AccordionItem key={f.q.id} value={`q${i}`} className="sw-faq-item">
-                <AccordionTrigger className="sw-faq-q">{t(f.q)}</AccordionTrigger>
-                <AccordionContent className="sw-faq-a">{t(f.a)}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
-      </section>
-
-      <section className="hw-contact" id="contact">
-        <div className="hw-contact-inner">
-          <span className="kicker">{t(M.contactKicker)}</span>
-          <h2 className="hw-h2 hw-h2-lg">{t(M.contactTitle)}</h2>
-          <p className="hw-lede">{t(M.contactBody)}</p>
-          <ContactCta onClick={openContact} />
-          <span className="metric-note">{t(M.contactLocation)}</span>
-        </div>
-      </section>
-
-      <footer className="hw-footer">
-        <LegalLinks />
-        <span className="finale-fine">{t(M.finaleFine)}</span>
-      </footer>
-
-      <ContactDialog open={contactOpen} onClose={closeContact} />
-    </div>
+      <FaqHook section="software" />
+      <ContactBand />
+    </>
   )
 }
 
-/** The route: the page under its own catalog, so the strings ship with this chunk. */
+/** The route: the page in the site's shell, under its own catalog so the strings ship with this chunk. */
 export default function SoftwareRoute() {
   return (
     <SoftwareIntl>
-      <SoftwarePage />
+      <SoftwareShell />
     </SoftwareIntl>
+  )
+}
+
+function SoftwareShell() {
+  const t = useIntl().formatMessage
+  return (
+    <PageShell title={t(S.docTitle)} description={t(S.heroLede)} className="sw">
+      <SoftwarePage />
+    </PageShell>
   )
 }

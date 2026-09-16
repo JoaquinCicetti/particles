@@ -2498,42 +2498,6 @@
   margin-top: 0.8rem;
 }
 
-/* ── FAQ: shadcn accordion in the hardware FAQ's clothes ── */
-.sw-faq {
-  margin-top: 2.4rem;
-  border-bottom: 1px solid var(--brand-faint);
-}
-.sw .sw-faq-item {
-  border-top: 1px solid var(--brand-faint);
-  border-bottom: 0;
-}
-.sw .sw-faq-q {
-  gap: 1.5rem;
-  padding: 1.25rem 0;
-  font-weight: 300;
-  font-size: 1.06rem;
-  text-align: left;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-.sw .sw-faq-q:hover {
-  color: var(--brand-bright);
-  text-decoration: none;
-}
-.sw .sw-faq-q svg {
-  width: 1rem;
-  height: 1rem;
-  color: var(--brand);
-}
-.sw .sw-faq-a {
-  padding-bottom: 1.4rem;
-  max-width: 52rem;
-  font-weight: 300;
-  font-size: 0.98rem;
-  line-height: 1.7;
-  color: var(--fg-dim);
-}
-
 /* ── tablets ── */
 @media (max-width: 1200px) {
   .sw-grid {

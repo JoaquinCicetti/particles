@@ -135,20 +135,22 @@ export const alphaVideo = (webm: string, hevc: string) => {
 /**
  * A video scrubbed by scroll instead of played: `seek(p)` moves it to that
  * fraction of its length. `ready` flips once a frame can be shown, so a poster
- * can hold the box until then.
+ * can hold the box until then. Nothing is fetched until `active`.
  */
-export function useScrubVideo() {
+export function useScrubVideo(active = true) {
   const ref = useRef<HTMLVideoElement>(null)
   const [ready, setReady] = useState(false)
+  // the file is only fetched once the stage is near (`active`): two turntables
+  // are ~2.3 MB, and both sit below the first screen
   useEffect(() => {
     const v = ref.current
-    if (!v) return
+    if (!v || !active) return
     const on = () => setReady(true)
     if (v.readyState >= 2) on()
     else v.addEventListener('loadeddata', on, { once: true })
     v.load()
     return () => v.removeEventListener('loadeddata', on)
-  }, [])
+  }, [active])
   const seek = useCallback((p: number) => {
     const v = ref.current
     if (!v || !v.duration) return

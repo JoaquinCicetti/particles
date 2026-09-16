@@ -1,18 +1,18 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useRef, useState } from 'react'
 import { FormattedMessage, useIntl, type MessageDescriptor } from 'react-intl'
-import { Link } from 'react-router'
 import { Canvas } from '@react-three/fiber'
 import { M } from '../i18n/messages'
-import { SOFTWARE_PATH } from '../lib/route'
 import ContactCta from '../ui/ContactCta'
-import ContactDialog from '../ui/ContactDialog'
-import LangPicker from '../ui/LangPicker'
-import LegalLinks from '../ui/LegalLinks'
+import PageShell from '../site/PageShell'
+import { useContact } from '../site/shell'
+import ContactBand from '../site/ContactBand'
+import FaqHook from '../site/FaqHook'
 import DeviceModel from './DeviceModel'
 import IndustrialFigure from './IndustrialFigure'
 import SystemFigure from './SystemFigure'
 import { HwIcon, type HwIconKey } from './icons'
-import { alphaVideo, beatIndexAt, lightBeats, prefersReducedMotion, shotAt, useReveal, useScrubVideo, useStageProgress, type Pose, type Shot } from './scroll'
+import { useNear } from '../software/useNear'
+import { alphaVideo, beatIndexAt, lightBeats, prefersReducedMotion, shotAt, useScrubVideo, useStageProgress, type Pose, type Shot } from './scroll'
 import sensorWebm from './media/sensor.webm'
 import sensorHevc from './media/sensor.mp4'
 import sensorPoster from './media/sensor.webp'
@@ -82,10 +82,6 @@ const SPECS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => ({
   k: M[`hwSpec${i}K` as keyof typeof M] as MessageDescriptor,
   v: M[`hwSpec${i}V` as keyof typeof M] as MessageDescriptor,
 }))
-const FAQ = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => ({
-  q: M[`hwFaq${i}Q` as keyof typeof M] as MessageDescriptor,
-  a: M[`hwFaq${i}A` as keyof typeof M] as MessageDescriptor,
-}))
 
 /** A row of chips: device labels as they are, the rest translated. */
 function Chips({ chips, className = 'sol-chips' }: { chips: Chip[]; className?: string }) {
@@ -127,7 +123,9 @@ function ModuleStage({
 }) {
   const t = useIntl().formatMessage
   const stage = useRef<HTMLElement>(null)
-  const { ref: videoRef, ready, seek } = useScrubVideo()
+  // the turntable is fetched when the stage comes within a screen of the reader
+  const near = useNear(stage, '100%')
+  const { ref: videoRef, ready, seek } = useScrubVideo(near && !reduced)
   const onTick = useCallback(
     (p: number) => {
       const el = stage.current
@@ -145,7 +143,7 @@ function ModuleStage({
           <div className="hw-glow" aria-hidden />
           <div className={portrait ? 'hw-video-box is-portrait' : 'hw-video-box'} data-ready={ready && !reduced}>
             <img className="hw-video-poster" src={poster} alt="" />
-            {!reduced && <video ref={videoRef} className="hw-video" src={video} muted playsInline preload="auto" />}
+            {!reduced && <video ref={videoRef} className="hw-video" src={video} muted playsInline preload={near ? 'auto' : 'none'} />}
           </div>
         </div>
       </div>
@@ -166,24 +164,12 @@ function ModuleStage({
   )
 }
 
-export default function HardwarePage() {
+function HardwarePage() {
   const intl = useIntl()
   const t = intl.formatMessage
-  const page = useRef<HTMLDivElement>(null)
-  const [contactOpen, setContactOpen] = useState(false)
+  const openContact = useContact()
   const [reduced] = useState(prefersReducedMotion)
   const [modelReady, setModelReady] = useState(false)
-  const openContact = useCallback(() => setContactOpen(true), [])
-  const closeContact = useCallback(() => setContactOpen(false), [])
-
-  useEffect(() => {
-    const prev = document.title
-    document.title = t(M.hwDocTitle)
-    return () => {
-      document.title = prev
-    }
-  }, [t])
-  useReveal(page)
 
   // the story: the shot follows the beat in front of the reader, so shot i is
   // reached exactly as beat i comes level, whatever the beats' heights
@@ -198,27 +184,7 @@ export default function HardwarePage() {
   useStageProgress(stage, onStage)
 
   return (
-    <div className="hw" ref={page}>
-      <nav className="hw-nav">
-        <Link className="brand" to="/" aria-label={t(M.brandAria)}>
-          <span className="brand-mark" aria-hidden />
-          <span className="wordmark">Growcast</span>
-        </Link>
-        <div className="hw-nav-links">
-          <Link to="/">{t(M.navInicio)}</Link>
-          <span className="is-active" aria-current="page">
-            <i aria-hidden />
-            {t(M.hwNav)}
-          </span>
-          <Link to={SOFTWARE_PATH}>{t(M.swNav)}</Link>
-          <a href="#contact">{t(M.navContacto)}</a>
-        </div>
-        <div className="nav-right">
-          <LangPicker />
-          <ContactCta variant="nav" onClick={openContact} />
-        </div>
-      </nav>
-
+    <>
       <section className="hw-stage hw-story" ref={stage} aria-label={t(M.hwNav)}>
         <div className="hw-pin">
           <div className="hw-frame">
@@ -340,41 +306,18 @@ export default function HardwarePage() {
         </div>
       </section>
 
-      <section className="hw-section" id="faq">
-        <div className="hw-wrap hw-faq-wrap">
-          <span className="kicker">{t(M.hwFaqKicker)}</span>
-          <h2 className="hw-h2 hw-h2-lg">{t(M.hwFaqTitle)}</h2>
-          <span className="metric-note hw-draft">{t(M.hwFaqNote)}</span>
-          <div className="hw-faq">
-            {FAQ.map((f) => (
-              <details key={f.q.id}>
-                <summary>
-                  <span>{t(f.q)}</span>
-                  <i aria-hidden>+</i>
-                </summary>
-                <p>{t(f.a)}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      <FaqHook section="hardware" />
+      <ContactBand />
+    </>
+  )
+}
 
-      <section className="hw-contact" id="contact">
-        <div className="hw-contact-inner">
-          <span className="kicker">{t(M.contactKicker)}</span>
-          <h2 className="hw-h2 hw-h2-lg">{t(M.contactTitle)}</h2>
-          <p className="hw-lede">{t(M.contactBody)}</p>
-          <ContactCta onClick={openContact} />
-          <span className="metric-note">{t(M.contactLocation)}</span>
-        </div>
-      </section>
-
-      <footer className="hw-footer">
-        <LegalLinks />
-        <span className="finale-fine">{t(M.finaleFine)}</span>
-      </footer>
-
-      <ContactDialog open={contactOpen} onClose={closeContact} />
-    </div>
+/** The route: the page in the site's shell. */
+export default function HardwareRoute() {
+  const t = useIntl().formatMessage
+  return (
+    <PageShell title={t(M.hwDocTitle)} description={t(M.hwLede)}>
+      <HardwarePage />
+    </PageShell>
   )
 }

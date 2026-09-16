@@ -250,8 +250,6 @@
   "sw.mcp.a2": "I propose R-09: if extraction is off for more than 10 min and RH exceeds 68 %, turn on the dehumidifier. <accent>Applying it to the device requires your confirmation.</accent>",
   "sw.mcp.review": "Review",
   "sw.mcp.discard": "Discard",
-  "sw.faq.kicker": "14 — QUESTIONS",
-  "sw.faq.title": "Software · FAQ",
   "sw.faq.1.q": "Do I need Growcast hardware to use the platform?",
   "sw.faq.1.a": "The platform works with Growcast devices: sensors, electronic control equipment, connectivity and cloud data are part of one solution.",
   "sw.faq.2.q": "What happens if the room loses internet?",

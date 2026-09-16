@@ -29,6 +29,16 @@ export function setSection(id: string | null) {
   window.dispatchEvent(new CustomEvent(SECTION_EVENT, { detail: id }))
 }
 
+/**
+ * Forget the active section without touching the URL — for a page leaving:
+ * by then the address bar already shows the next page, hash and all.
+ */
+export function clearSection() {
+  if (scrollState.section === null) return
+  scrollState.section = null
+  window.dispatchEvent(new CustomEvent(SECTION_EVENT, { detail: null }))
+}
+
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
 
 /**

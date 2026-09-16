@@ -374,9 +374,7 @@ export const S = defineMessages({
   mcpReview: { id: 'sw.mcp.review', defaultMessage: 'Revisar' },
   mcpDiscard: { id: 'sw.mcp.discard', defaultMessage: 'Descartar' },
 
-  // ── 14 FAQ ──
-  faqKicker: { id: 'sw.faq.kicker', defaultMessage: '14 — PREGUNTAS' },
-  faqTitle: { id: 'sw.faq.title', defaultMessage: 'Software · Preguntas frecuentes' },
+  // ── FAQ: shown on the site's /faq page, under this catalog ──
   faq1Q: { id: 'sw.faq.1.q', defaultMessage: '¿Necesito hardware Growcast para usar la plataforma?' },
   faq1A: {
     id: 'sw.faq.1.a',

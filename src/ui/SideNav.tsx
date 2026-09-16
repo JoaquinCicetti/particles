@@ -1,15 +1,15 @@
 import { useIntl } from 'react-intl'
-import { Link } from 'react-router'
 import { M } from '../i18n/messages'
-import { HOME, NAV, PAGES, onAnchorClick } from './nav'
+import { HOME, NAV, onAnchorClick } from './nav'
 import { useActiveSection } from './useActiveSection'
 
 /**
- * Section index pinned left of the progress rail (desktop only). Home is its
+ * Section index pinned left of the progress rail: the home's menu on a
+ * desktop (a phone hides it and shows the menu button instead). Home is its
  * own smaller chip above the list, since it is the 3D story rather than a
- * section. The active item follows the section in view, published by
- * Solutions — which publishes `null` for the whole story, and that is exactly
- * when home is the one we are looking at.
+ * section. The active item follows the section in view, published by the
+ * hooks — which publish `null` for the whole story, and that is exactly when
+ * home is the one we are looking at.
  */
 export default function SideNav() {
   const intl = useIntl()
@@ -45,12 +45,6 @@ export default function SideNav() {
             </a>
           )
         })}
-        {PAGES.map((pg) => (
-          <Link key={pg.path} to={pg.path} className="sidenav-item sidenav-page">
-            <span>{intl.formatMessage(pg.msg)}</span>
-            <i aria-hidden />
-          </Link>
-        ))}
       </div>
     </nav>
   )

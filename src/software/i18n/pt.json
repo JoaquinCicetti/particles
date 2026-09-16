@@ -250,8 +250,6 @@
   "sw.mcp.a2": "Proponho R-09: se a exaustão estiver desligada por mais de 10 min e a UR superar 68 %, ligar o desumidificador. <accent>Aplicá-la ao equipamento requer sua confirmação.</accent>",
   "sw.mcp.review": "Revisar",
   "sw.mcp.discard": "Descartar",
-  "sw.faq.kicker": "14 — PERGUNTAS",
-  "sw.faq.title": "Software · Perguntas frequentes",
   "sw.faq.1.q": "Preciso de hardware Growcast para usar a plataforma?",
   "sw.faq.1.a": "A plataforma trabalha com os equipamentos Growcast: sensores, equipamentos eletrônicos de controle, conectividade e dados na nuvem fazem parte de uma mesma solução.",
   "sw.faq.2.q": "O que acontece se a internet cair na sala?",

@@ -1,16 +1,19 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useRef } from 'react'
 import { useIntl } from 'react-intl'
 import { Link } from 'react-router'
 import { M } from '../i18n/messages'
-import LangPicker from './LangPicker'
-import LegalLinks from './LegalLinks'
-import { HOME, NAV, PAGES, onAnchorClick } from './nav'
+import LangPicker from '../ui/LangPicker'
+import LegalLinks from '../ui/LegalLinks'
+import { CONTACT_LINK, SITE_GROUPS } from './sitemap'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-/** Mobile menu: same shell as the contact dialog. Home sits on its own above
- *  one large link per section, and the language flags live in its footer. */
-export default function MenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+/**
+ * The menu sheet, for screens where the header's groups do not fit: home on
+ * its own on top, then each group with its pages, the contact page, the legal
+ * links and the language flags. Same shell as the contact dialog.
+ */
+export default function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const intl = useIntl()
   const sheet = useRef<HTMLDivElement>(null)
   const firstRef = useRef<HTMLAnchorElement>(null)
@@ -56,11 +59,6 @@ export default function MenuSheet({ open, onClose }: { open: boolean; onClose: (
 
   if (!open) return null
 
-  const go = (e: MouseEvent<HTMLAnchorElement>) => {
-    onClose()
-    onAnchorClick(e)
-  }
-
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <div
@@ -75,25 +73,29 @@ export default function MenuSheet({ open, onClose }: { open: boolean; onClose: (
           ×
         </button>
         <span className="kicker">{intl.formatMessage(M.navBrand)}</span>
-        <a ref={firstRef} href={`#${HOME.id}`} className="sheet-home" onClick={go}>
+        <Link ref={firstRef} to="/" className="sheet-home" onClick={onClose}>
           <svg viewBox="0 0 16 16" aria-hidden>
             <path d="M3.6 10.2 L8 5.8 L12.4 10.2" />
           </svg>
-          {intl.formatMessage(HOME.msg)}
-        </a>
+          {intl.formatMessage(M.navInicio)}
+        </Link>
         <nav className="sheet-list">
-          {NAV.map((n, i) => (
-            <a key={n.id} href={`#${n.id}`} className="sheet-link" onClick={go}>
-              <span className="sheet-num">0{i + 1}</span>
-              {intl.formatMessage(n.msg)}
-            </a>
+          {SITE_GROUPS.map((g) => (
+            <div key={g.id} className="sheet-group">
+              <Link to={g.to} className="kicker" onClick={onClose}>
+                {intl.formatMessage(g.msg)}
+              </Link>
+              {g.items.map((it) => (
+                <Link key={it.to} to={it.to} className="sheet-link" onClick={onClose}>
+                  {intl.formatMessage(it.msg)}
+                </Link>
+              ))}
+            </div>
           ))}
-          {PAGES.map((pg) => (
-            <Link key={pg.path} to={pg.path} className="sheet-link sheet-page" onClick={onClose}>
-              <span className="sheet-num">→</span>
-              {intl.formatMessage(pg.msg)}
-            </Link>
-          ))}
+          <Link to={CONTACT_LINK.to} className="sheet-link sheet-contact" onClick={onClose}>
+            <span className="sheet-num">→</span>
+            {intl.formatMessage(CONTACT_LINK.msg)}
+          </Link>
         </nav>
         <LegalLinks className="sheet-legal" />
         <div className="sheet-lang">

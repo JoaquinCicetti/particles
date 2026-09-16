@@ -74,60 +74,7 @@
   color: var(--fg-dim);
 }
 
-/* ── nav ── */
-.hw-nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 60;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: calc(1.1rem + env(safe-area-inset-top)) clamp(1rem, 4vw, 3.2rem) 1rem;
-  background: linear-gradient(to bottom, rgba(28, 28, 32, 0.9), rgba(28, 28, 32, 0.55));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.hw-nav-links {
-  display: flex;
-  align-items: center;
-  gap: 1.6rem;
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-.hw-nav-links a,
-.hw-nav-links span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  color: var(--fg-dim);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.hw-nav-links a:hover {
-  color: var(--brand-bright);
-}
-
-.hw-nav-links .is-active {
-  color: var(--brand-bright);
-}
-
-.hw-nav-links .is-active i {
-  display: block;
-  width: 1.1rem;
-  height: 1px;
-  background: var(--brand);
-  box-shadow: 0 0 8px rgba(238, 247, 180, 0.6);
-}
+/* the header is the site's (see site/SiteNav and site.css) */
 
 /* ── stages: pinned media on glass, scrolling beats ── */
 .hw-stage {
@@ -685,16 +632,6 @@
   margin-top: 2rem;
 }
 
-.hw-footer {
-  display: flex;
-  flex-wrap: wrap;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.2rem;
-  padding: 2.4rem var(--hw-gutter) calc(2.4rem + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--brand-faint);
-}
-
 /* ── one-column stages (phones and portrait tablets) ──
    The media pins to the top half of the screen, under the nav, on the page's
    own ground, and the beats scroll through the half below it, passing under
@@ -769,12 +706,6 @@
 }
 
 /* ── phones ── */
-@media (max-width: 860px) {
-  .hw-nav-links {
-    display: none;
-  }
-}
-
 @media (max-width: 720px) {
   .hw-h1 {
     font-size: clamp(2.2rem, 11vw, 3rem);

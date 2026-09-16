@@ -24,6 +24,24 @@ export const HARDWARE_PATH = '/hardware'
 /** The software product page: the platform — paneles, automatizaciones, alarmas, trazabilidad, MCP. */
 export const SOFTWARE_PATH = '/software'
 
+/** The rest of the site: the solutions by rubro, the FAQ, the resources hub, the blog and the contact page. */
+export const SITE_PATHS = {
+  solutions: '/solutions',
+  faq: '/faq',
+  resources: '/resources',
+  blog: '/blog',
+  contact: '/contact',
+} as const
+
+/** The three solutions: an index at /solutions, and one page each under it. */
+export const SOLUTION_IDS = ['silos', 'growing', 'ripening'] as const
+export type SolutionId = (typeof SOLUTION_IDS)[number]
+export const solutionPath = (id: SolutionId) => `${SITE_PATHS.solutions}/${id}`
+export const isSolutionId = (id: string | undefined): id is SolutionId => (SOLUTION_IDS as readonly string[]).includes(id ?? '')
+
+/** A blog post's URL, from its slug. */
+export const blogPostPath = (slug: string) => `${SITE_PATHS.blog}/${slug}`
+
 /** The site's first URLs were Spanish; links out there still point at them. */
 export const LEGACY_PATHS: Record<string, string> = {
   '/disenador': DESIGNER_PATHS.grow,
