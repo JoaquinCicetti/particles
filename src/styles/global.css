@@ -792,27 +792,17 @@ body {
 .sidenav-home {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: space-between;
+  gap: 1.2rem;
   padding: 0.6rem 1.1rem;
   font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.26em;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
   color: var(--fg-dim);
   text-decoration: none;
   transition:
     color 0.25s ease,
     border-color 0.25s ease;
-}
-
-.sidenav-home svg {
-  width: 0.85rem;
-  height: 0.85rem;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .sidenav-home:hover,
@@ -837,6 +827,7 @@ body {
     color 0.25s ease;
 }
 
+.sidenav-home i,
 .sidenav-item i {
   width: 0.55rem;
   height: 1px;
@@ -850,6 +841,7 @@ body {
   color: var(--brand-bright);
 }
 
+.sidenav-home.is-active i,
 .sidenav-item.is-active i {
   width: 1.1rem;
   box-shadow: 0 0 8px rgba(238, 247, 180, 0.6);
@@ -895,14 +887,10 @@ body {
   text-decoration: none;
 }
 
-.sheet-home svg {
-  width: 1rem;
-  height: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.sheet-home i {
+  width: 1.1rem;
+  height: 1px;
+  background: currentColor;
 }
 
 .sheet-home:hover,
@@ -943,13 +931,6 @@ body {
 .sheet-link:focus-visible {
   color: var(--brand-bright);
   outline: none;
-}
-
-.sheet-num {
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.24em;
-  color: var(--brand);
 }
 
 /* ── solutions (in-flow, after the story) ───────────────────── */
@@ -1634,7 +1615,7 @@ body {
 .dialog-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 90; /* over the fixed site bar (60) and the designer's chrome (≤ 80); only the loader and the skip link sit higher */
   pointer-events: auto; /* re-enable clicks (the overlay is pointer-events:none) */
   display: flex;
   align-items: center;
@@ -1726,11 +1707,11 @@ body {
 
 .dialog-close {
   position: absolute;
-  top: 0.7rem;
-  right: 0.9rem;
-  width: 1.8rem;
-  height: 1.8rem;
-  font-size: 1.3rem;
+  top: 0.35rem;
+  right: 0.45rem;
+  width: 2.75rem; /* a thumb-sized target */
+  height: 2.75rem;
+  font-size: 1.5rem;
   line-height: 1;
   color: var(--fg-dim);
   background: transparent;

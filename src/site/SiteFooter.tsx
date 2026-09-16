@@ -1,7 +1,7 @@
 import { useIntl } from 'react-intl'
 import { Link } from 'react-router'
 import { M } from '../i18n/messages'
-import { APP_URL, EMAIL, WHATSAPP_FOOTER, WHATSAPP_FOOTER_DISPLAY, whatsappUrl } from '../lib/contact'
+import { EMAIL, WHATSAPP_FOOTER, WHATSAPP_FOOTER_DISPLAY, whatsappUrl } from '../lib/contact'
 import LegalLinks from '../ui/LegalLinks'
 import { CONTACT_LINK, SITE_GROUPS } from './sitemap'
 
@@ -30,13 +30,14 @@ export function MailIcon() {
 /**
  * The site footer: the brand and its one line, the three groups as columns,
  * the lines out, and underneath the way into the app, the legal pages and
- * the fine print.
+ * the fine print. `contact={false}` drops the lines-out column: the contact
+ * page already is that column.
  */
-export default function SiteFooter() {
+export default function SiteFooter({ contact = true }: { contact?: boolean }) {
   const t = useIntl().formatMessage
   return (
     <footer className="site-footer">
-      <div className="site-footer-grid">
+      <div className={`site-footer-grid${contact ? '' : ' is-4'}`}>
         <div className="site-footer-brand">
           <Link className="brand" to="/" aria-label={t(M.brandAria)}>
             <span className="brand-mark" aria-hidden />
@@ -57,19 +58,20 @@ export default function SiteFooter() {
           </div>
         ))}
 
-        <div className="site-footer-col">
-          <span className="metric-label">{t(CONTACT_LINK.msg)}</span>
-          <a href={whatsappUrl(undefined, WHATSAPP_FOOTER)} target="_blank" rel="noopener noreferrer">
-            <WhatsAppIcon />
-            {WHATSAPP_FOOTER_DISPLAY}
-          </a>
-          <a href={`mailto:${EMAIL}`}>
-            <MailIcon />
-            {EMAIL}
-          </a>
-          <span>{t(M.contactLocation)}</span>
-          <a href={APP_URL}>{t(M.navApp)} →</a>
-        </div>
+        {contact && (
+          <div className="site-footer-col">
+            <span className="metric-label">{t(CONTACT_LINK.msg)}</span>
+            <a href={whatsappUrl(undefined, WHATSAPP_FOOTER)} target="_blank" rel="noopener noreferrer">
+              <WhatsAppIcon />
+              {WHATSAPP_FOOTER_DISPLAY}
+            </a>
+            <a href={`mailto:${EMAIL}`}>
+              <MailIcon />
+              {EMAIL}
+            </a>
+            <span>{t(M.contactLocation)}</span>
+          </div>
+        )}
       </div>
 
       <div className="site-footer-bottom">

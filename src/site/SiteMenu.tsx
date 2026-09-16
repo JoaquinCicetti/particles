@@ -10,8 +10,8 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
 
 /**
  * The menu sheet, for screens where the header's groups do not fit: home on
- * its own on top, then each group with its pages, the contact page, the legal
- * links and the language flags. Same shell as the contact dialog.
+ * its own on top, then each group with its pages, contact as one more group
+ * label, the legal links and the language flags. Same shell as the contact dialog.
  */
 export default function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const intl = useIntl()
@@ -74,10 +74,8 @@ export default function SiteMenu({ open, onClose }: { open: boolean; onClose: ()
         </button>
         <span className="kicker">{intl.formatMessage(M.navBrand)}</span>
         <Link ref={firstRef} to="/" className="sheet-home" onClick={onClose}>
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M3.6 10.2 L8 5.8 L12.4 10.2" />
-          </svg>
           {intl.formatMessage(M.navInicio)}
+          <i aria-hidden />
         </Link>
         <nav className="sheet-list">
           {SITE_GROUPS.map((g) => (
@@ -92,15 +90,20 @@ export default function SiteMenu({ open, onClose }: { open: boolean; onClose: ()
               ))}
             </div>
           ))}
-          <Link to={CONTACT_LINK.to} className="sheet-link sheet-contact" onClick={onClose}>
-            <span className="sheet-num">→</span>
-            {intl.formatMessage(CONTACT_LINK.msg)}
-          </Link>
+          {/* a peer of the three groups, as in the header: the same label, no items */}
+          <div className="sheet-group sheet-contact">
+            <Link to={CONTACT_LINK.to} className="kicker" onClick={onClose}>
+              {intl.formatMessage(CONTACT_LINK.msg)}
+            </Link>
+          </div>
         </nav>
         <LegalLinks className="sheet-legal" />
         <div className="sheet-lang">
           <LangPicker />
         </div>
+        <button type="button" className="sheet-close" onClick={onClose}>
+          {intl.formatMessage(M.dialogClose)}
+        </button>
       </div>
     </div>
   )

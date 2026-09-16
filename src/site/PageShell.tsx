@@ -18,6 +18,8 @@ type Props = {
   className?: string
   /** a full-viewport tool (the designer) has no footer under it */
   footer?: boolean
+  /** false on the contact page: its footer skips the lines-out column the page already shows */
+  footerContact?: boolean
   children: ReactNode
 }
 
@@ -27,7 +29,7 @@ type Props = {
  * `.hw`, the product pages' register, so the same sections, panels and
  * headings read the same everywhere.
  */
-export default function PageShell({ title, description, className = '', footer = true, children }: Props) {
+export default function PageShell({ title, description, className = '', footer = true, footerContact = true, children }: Props) {
   const t = useIntl().formatMessage
   const page = useRef<HTMLDivElement>(null)
   const [contactOpen, setContactOpen] = useState(false)
@@ -48,7 +50,7 @@ export default function PageShell({ title, description, className = '', footer =
         </a>
         <SiteNav onContact={openContact} onMenu={openMenu} menuOpen={menuOpen} />
         <main id="main">{children}</main>
-        {footer && <SiteFooter />}
+        {footer && <SiteFooter contact={footerContact} />}
         <ContactDialog open={contactOpen} onClose={closeContact} />
         <SiteMenu open={menuOpen} onClose={closeMenu} />
       </div>

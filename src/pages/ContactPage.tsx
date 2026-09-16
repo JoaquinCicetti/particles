@@ -1,17 +1,17 @@
 import { useIntl } from 'react-intl'
 import { M } from '../i18n/messages'
-import { APP_URL, EMAIL, WHATSAPP_FOOTER, WHATSAPP_FOOTER_DISPLAY, whatsappUrl } from '../lib/contact'
+import { EMAIL, WHATSAPP_FOOTER, WHATSAPP_FOOTER_DISPLAY, whatsappUrl } from '../lib/contact'
 import PageShell from '../site/PageShell'
 import { MailIcon, WhatsAppIcon } from '../site/SiteFooter'
 import ContactForm from '../ui/ContactForm'
 
 const HOW = [M.contactHow1, M.contactHow2, M.contactHow3, M.contactHow4, M.contactHow5, M.contactHow6, M.contactHow7, M.contactHow8]
 
-/** /contact — the form on the page, the lines out, and how an implementation starts (manual §6). */
+/** /contact — the form on the page, the two lines out (no app link: a prospect has no account), and how an implementation starts (manual §6). */
 export default function ContactPage() {
   const t = useIntl().formatMessage
   return (
-    <PageShell title={t(M.contactDocTitle)} description={t(M.contactBody)}>
+    <PageShell title={t(M.contactDocTitle)} description={t(M.contactBody)} footerContact={false}>
       <header className="page-hero">
         <div className="page-hero-inner">
           <span className="kicker">{t(M.contactKicker)}</span>
@@ -41,9 +41,6 @@ export default function ContactPage() {
                 <a className="contact-link" href={`mailto:${EMAIL}`}>
                   <MailIcon />
                   {EMAIL}
-                </a>
-                <a className="contact-link" href={APP_URL}>
-                  {t(M.navApp)} →
                 </a>
               </div>
             </div>

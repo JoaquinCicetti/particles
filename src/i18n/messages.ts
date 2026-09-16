@@ -574,6 +574,7 @@ export const M = defineMessages({
   siteFaq: { id: 'site.faq', defaultMessage: 'PREGUNTAS FRECUENTES' },
   siteBlog: { id: 'site.blog', defaultMessage: 'BLOG' },
   siteSkip: { id: 'site.skip', defaultMessage: 'Ir al contenido' },
+  siteToTop: { id: 'site.toTop', defaultMessage: 'Arriba' },
   // the footer's one line about the company (manual §2) and where it is
   siteFooterTagline: { id: 'site.footer.tagline', defaultMessage: 'Monitoreo, control y trazabilidad para operaciones agroindustriales.' },
   siteFooterCompany: { id: 'site.footer.company', defaultMessage: 'Empresa tecnológica argentina · Rosario, Santa Fe' },
@@ -587,24 +588,24 @@ export const M = defineMessages({
       'Sensores, equipos electrónicos de control, conectividad, datos en la nube, automatizaciones, análisis de información e inteligencia artificial.',
   },
   homeHwKicker: { id: 'home.hw.kicker', defaultMessage: '01 — HARDWARE' },
-  // the catalogue as the client counts it (2026-09-16): two control units, two extenders, a family of sensor modules
-  homeHwTitle: { id: 'home.hw.title', defaultMessage: 'Equipos, extensores y sensores.' },
+  // generic families, no product names and no counts (Joaquín 2026-09-16): processing, diverse sensors, expanders to scale
+  homeHwTitle: { id: 'home.hw.title', defaultMessage: 'Controladores, sensores y expansores.' },
   homeHwBody: {
     id: 'home.hw.body',
     defaultMessage:
-      'Dos equipos de control, dos extensores y una familia de módulos sensores: temperatura, humedad, CO₂, humedad del suelo, presión y conductividad. Todo se conecta por RJ45 y sube a la nube por Wi‑Fi.',
+      'Controladores que procesan la información y accionan equipos, sensores para distintas variables y expansores para escalar la instalación. Todo se conecta por RJ45 y sube a la nube por Wi‑Fi.',
   },
-  homeHwChip1: { id: 'home.hw.chip.1', defaultMessage: '2 equipos' },
-  homeHwChip2: { id: 'home.hw.chip.2', defaultMessage: '2 extensores' },
-  homeHwChip3: { id: 'home.hw.chip.3', defaultMessage: 'Módulos sensores' },
+  homeHwChip1: { id: 'home.hw.chip.1', defaultMessage: 'Controladores' },
+  homeHwChip2: { id: 'home.hw.chip.2', defaultMessage: 'Sensores' },
+  homeHwChip3: { id: 'home.hw.chip.3', defaultMessage: 'Expansores' },
   homeHwChip4: { id: 'home.hw.chip.4', defaultMessage: 'Wi‑Fi' },
   homeHwCta: { id: 'home.hw.cta', defaultMessage: 'Ver el hardware' },
   homeSwKicker: { id: 'home.sw.kicker', defaultMessage: '02 — SOFTWARE' },
-  homeSwTitle: { id: 'home.sw.title', defaultMessage: 'La sala, en una pantalla.' },
+  homeSwTitle: { id: 'home.sw.title', defaultMessage: 'Toda la operación, donde usted esté.' },
   homeSwBody: {
     id: 'home.sw.body',
     defaultMessage:
-      'Condiciones actuales, gráficos históricos, alertas, automatizaciones y la trazabilidad de cada lote, desde un mismo lugar y en un dispositivo.',
+      'Monitoreo en tiempo real, gráficos históricos, alertas, automatizaciones y trazabilidad en una misma plataforma, desde su teléfono, tablet o PC.',
   },
   homeSwCta: { id: 'home.sw.cta', defaultMessage: 'Ver el software' },
   homeSwChip1: { id: 'home.sw.chip.1', defaultMessage: 'Monitoreo' },

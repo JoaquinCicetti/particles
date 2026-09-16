@@ -6,6 +6,7 @@ import { M } from '../i18n/messages'
 import { LEGAL_EMAIL } from '../lib/contact'
 import { legalDocAt, type LegalDoc } from '../lib/route'
 import PageShell from '../site/PageShell'
+import ToTop from '../site/ToTop'
 import {
   COMPANY,
   PRIVACY,
@@ -81,13 +82,14 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
   )
 }
 
-/** The reading column, in the site's shell. */
+/** The reading column, in the site's shell, with the way back up once the reader is deep in. */
 function LegalShell({ title, lang, children }: { title: string; lang?: string; children: ReactNode }) {
   return (
     <PageShell title={`${title} — Growcast`} className="legal">
       <div className="legal-doc" lang={lang}>
         {children}
       </div>
+      <ToTop />
     </PageShell>
   )
 }
