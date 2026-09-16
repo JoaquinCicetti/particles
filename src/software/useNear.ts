@@ -1,8 +1,9 @@
 import { useEffect, useState, type RefObject } from 'react'
+import { lowData, whenIdle } from '../lib/idle'
 
 /**
  * True once `ref` comes within `margin` of the viewport, and stays true. Gates
- * the heavy mocks (React Flow, recharts) so their chunks load as the reader
+ * the heavy mocks (React Flow, echarts) so their chunks load as the reader
  * approaches rather than with the page.
  */
 export function useNear(ref: RefObject<HTMLElement | null>, margin = '600px'): boolean {
@@ -36,4 +37,15 @@ export function useMedia(query: string): boolean {
     return () => mq.removeEventListener('change', sync)
   }, [query])
   return on
+}
+
+/**
+ * True once the page has settled after mounting (the thread goes idle), unless
+ * the reader saves data. Pairs with useNear to fetch a page's media ahead of
+ * the scroll: `useNear(ref) || useIdle()`.
+ */
+export function useIdle(): boolean {
+  const [idle, setIdle] = useState(false)
+  useEffect(() => (lowData() ? undefined : whenIdle(() => setIdle(true))), [])
+  return idle
 }

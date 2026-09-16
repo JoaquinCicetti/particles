@@ -26,7 +26,7 @@ import './software.css'
  * /software — the platform: what the manual calls monitoreo, alertas,
  * automatización, información histórica, indicadores y trazabilidad, shown
  * first as flying cards on a pinned stage, then as the app's own screens
- * rebuilt from real components (shadcn, Kibo UI, React Flow, recharts).
+ * rebuilt from real components (shadcn, Kibo UI, React Flow, echarts).
  */
 
 const MODULES: { title: MessageDescriptor; body: MessageDescriptor; note: MessageDescriptor; Icon: ComponentType<{ className?: string }> }[] = [

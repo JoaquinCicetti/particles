@@ -2,6 +2,7 @@ import { useIntl } from 'react-intl'
 import { M } from '../i18n/messages'
 import { HOME, NAV, onAnchorClick } from './nav'
 import { useActiveSection } from './useActiveSection'
+import { Glass } from './glass'
 
 /**
  * Section index pinned left of the progress rail: the home's menu on a
@@ -9,7 +10,8 @@ import { useActiveSection } from './useActiveSection'
  * own chip above the list, since it is the 3D story rather than a section;
  * it reads like the items (label, line) so it never looks like a collapser. The active item follows the section in view, published by the
  * hooks — which publish `null` for the whole story, and that is exactly when
- * home is the one we are looking at.
+ * home is the one we are looking at. Chip and list are each a liquid-glass
+ * pane (ui/glass) over the moving scene; on iOS, the previous frosted boxes.
  */
 export default function SideNav() {
   const intl = useIntl()
@@ -18,16 +20,18 @@ export default function SideNav() {
 
   return (
     <nav className="sidenav" aria-label={intl.formatMessage(M.navMenu)}>
-      <a
-        href={`#${HOME.id}`}
-        onClick={onAnchorClick}
-        className={`sidenav-home${atHome ? ' is-active' : ''}`}
-        aria-current={atHome ? 'location' : undefined}
-      >
-        <span>{intl.formatMessage(HOME.msg)}</span>
-        <i aria-hidden />
-      </a>
-      <div className="sidenav-panel">
+      <Glass className="sidenav-glass" radius={8}>
+        <a
+          href={`#${HOME.id}`}
+          onClick={onAnchorClick}
+          className={`sidenav-home${atHome ? ' is-active' : ''}`}
+          aria-current={atHome ? 'location' : undefined}
+        >
+          <span>{intl.formatMessage(HOME.msg)}</span>
+          <i aria-hidden />
+        </a>
+      </Glass>
+      <Glass className="sidenav-glass sidenav-panel" radius={8}>
         {NAV.map((n) => {
           const isActive = active === n.id
           return (
@@ -43,7 +47,7 @@ export default function SideNav() {
             </a>
           )
         })}
-      </div>
+      </Glass>
     </nav>
   )
 }

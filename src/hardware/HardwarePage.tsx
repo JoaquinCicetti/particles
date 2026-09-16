@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useRef, useState } from 'react'
+import { Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
 import { FormattedMessage, useIntl, type MessageDescriptor } from 'react-intl'
 import { Canvas } from '@react-three/fiber'
 import { M } from '../i18n/messages'
@@ -11,7 +11,9 @@ import DeviceModel from './DeviceModel'
 import IndustrialFigure from './IndustrialFigure'
 import SystemFigure from './SystemFigure'
 import { HwIcon, type HwIconKey } from './icons'
-import { useMedia, useNear } from '../software/useNear'
+import { useIdle, useMedia, useNear } from '../software/useNear'
+import { Glass } from '../ui/glass'
+import { IOS } from '../lib/ios'
 import {
   alphaVideo,
   beatIndexAt,
@@ -37,7 +39,7 @@ import controlPoster from './media/control.webp'
 import controlSheet from './media/control-sheet.webp'
 import './hardware.css'
 
-// the turntables, keyed off their ground so the module floats on the glass:
+// the turntables, keyed off their ground so the module floats in the glass:
 // a video scrubbed by scroll on the wide layout, a sheet of 36 stills on the
 // one-column one (see scripts/hardware-assets.sh)
 const sensorVideo = alphaVideo(sensorWebm, sensorHevc)
@@ -116,6 +118,22 @@ function Chips({ chips, className = 'sol-chips' }: { chips: Chip[]; className?: 
 }
 
 /**
+ * The media's container: the site's liquid-glass pane (ui/glass) with the
+ * object inside. A big pane beside the copy; a corner tile on one column. On
+ * iOS it is the previous look: the spotlight behind the object, and on one
+ * column a frosted tile.
+ */
+function GlassFrame({ children }: { children: ReactNode }) {
+  const tile = useMedia(ONE_COLUMN)
+  return (
+    <Glass className="hw-frame" radius={tile ? 22 : 36}>
+      {IOS && <div className="hw-glow" aria-hidden />}
+      {children}
+    </Glass>
+  )
+}
+
+/**
  * A module family on a pinned stage: the client's turntable render, scrubbed
  * by the scroll (the video, or its sheet of stills on a phone), beside a
  * heading and three beats. The frame is square unless told otherwise; `flip`
@@ -146,8 +164,10 @@ function ModuleStage({
 }) {
   const t = useIntl().formatMessage
   const stage = useRef<HTMLElement>(null)
-  // the turntable is fetched when the stage comes within a screen of the reader
-  const near = useNear(stage, '100%')
+  // the turntable is fetched once the page settles, or as soon as the stage
+  // comes within a screen of the reader, whichever is first
+  const idle = useIdle()
+  const near = useNear(stage, '100%') || idle
   // one column (the corner tile): stills, not video seeks
   const stills = useMedia(ONE_COLUMN)
   const { ref: videoRef, ready: videoReady, seek: seekVideo } = useScrubVideo(near && !reduced && !stills)
@@ -168,8 +188,7 @@ function ModuleStage({
   return (
     <section className={flip ? 'hw-stage is-flip' : 'hw-stage'} ref={stage} id={id} aria-label={t(title)}>
       <div className="hw-pin">
-        <div className="hw-frame">
-          <div className="hw-glow" aria-hidden />
+        <GlassFrame>
           <div className={portrait ? 'hw-video-box is-portrait' : 'hw-video-box'} data-ready={ready && !reduced}>
             <img className="hw-video-poster" src={poster} alt="" />
             {!reduced && stills && (
@@ -177,7 +196,7 @@ function ModuleStage({
             )}
             {!reduced && !stills && <video ref={videoRef} className="hw-video" src={video} muted playsInline preload={near ? 'auto' : 'none'} />}
           </div>
-        </div>
+        </GlassFrame>
       </div>
       <div className="hw-beats hw-module-beats">
         <div className="hw-beats-head">
@@ -222,8 +241,7 @@ function HardwarePage() {
     <>
       <section className="hw-stage hw-story" ref={stage} aria-label={t(M.hwNav)}>
         <div className="hw-pin">
-          <div className="hw-frame">
-            <div className="hw-glow" aria-hidden />
+          <GlassFrame>
             {/* our own box: the Canvas's wrapper sets its own inline width and height */}
             <div className="hw-gl">
               <Canvas
@@ -238,7 +256,7 @@ function HardwarePage() {
               </Canvas>
             </div>
             {!modelReady && <span className="metric-note hw-loading">{t(M.hwLoading)}</span>}
-          </div>
+          </GlassFrame>
         </div>
         <div className="hw-beats">
           {STORY.map((s, i) => (

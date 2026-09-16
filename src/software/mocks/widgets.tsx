@@ -20,7 +20,7 @@ const StepArea = lazy(() => import('../charts').then((m) => ({ default: m.StepAr
 
 /**
  * The widgets of the app's panels, built from shadcn cards, Kibo's calendar
- * and status, and recharts (lazy). DashboardMock composes them into the
+ * and status, and echarts (lazy). DashboardMock composes them into the
  * "Inicio" panel on the software page; the blog's boards compose them into
  * the panels its notes describe. Titles are text only, as in the app. Every
  * widget is conceptual — no range toggles, no controls — and is a Card that takes the grid classes it should span (`sw-w-2`,

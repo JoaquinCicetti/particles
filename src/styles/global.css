@@ -803,7 +803,7 @@ body {
 
 /* section index, left of the rail and mirroring its vertical centring. Home
    is the 3D story rather than a section, so it sits apart above the list as a
-   smaller chip. Both carry their own glass surface — they sit over a moving 3D
+   smaller chip. Both are liquid-glass panes — they sit over a moving 3D
    scene, and tracked micro-type alone would not hold contrast. The 1.6rem
    right offset keeps them clear of the .rail beside them. */
 .sidenav {
@@ -818,8 +818,10 @@ body {
   pointer-events: auto;
 }
 
-.sidenav-home,
-.sidenav-panel {
+/* the glass is ui/glass: it wraps the children in `.ql-content`, so the
+   list's column layout goes on that layer. On iOS the boxes are plain and
+   carry the previous frosted surface. */
+.sidenav-glass.is-plain {
   background: rgba(28, 28, 32, 0.55);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -827,7 +829,7 @@ body {
   border-radius: var(--radius);
 }
 
-.sidenav-panel {
+.sidenav-panel > .ql-content {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
@@ -845,15 +847,12 @@ body {
   letter-spacing: 0.2em;
   color: var(--fg-dim);
   text-decoration: none;
-  transition:
-    color 0.25s ease,
-    border-color 0.25s ease;
+  transition: color 0.25s ease;
 }
 
 .sidenav-home:hover,
 .sidenav-home.is-active {
   color: var(--brand-bright);
-  border-color: var(--brand-dim);
 }
 
 .sidenav-item {

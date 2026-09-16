@@ -1,14 +1,16 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import RootLayout, { RouteError, RouteFallback } from './Root'
-import { DESIGNER_PATHS, HARDWARE_PATH, LEGACY_PATHS, LEGAL_PATHS, SITE_PATHS, SOFTWARE_PATH, loadDesigner } from './lib/route'
+import { DESIGNER_PATHS, HARDWARE_PATH, LEGACY_PATHS, LEGAL_PATHS, SITE_PATHS, SOFTWARE_PATH } from './lib/route'
+import { pages } from './lib/pages'
 
 /**
  * Every view is its own chunk, fetched by its route: the designer never pulls
  * the particle engine, the landing never pulls the designer; react, three and
- * r3f are shared. A navigation keeps the current page on screen until the next
+ * r3f are shared. The chunks are lib/pages', which the link prefetcher
+ * (site/Prefetch) shares. A navigation keeps the current page on screen until the next
  * chunk is in.
  */
-const legal = chunk(async () => ({ Component: (await import('./legal/LegalPage')).LegalRoute }))
+const legal = chunk(async () => ({ Component: (await pages.legal()).LegalRoute }))
 
 const RELOADED = 'gc_chunk_reload'
 
@@ -43,26 +45,26 @@ export const router = createBrowserRouter([
     HydrateFallback: RouteFallback,
     ErrorBoundary: RouteError,
     children: [
-      { index: true, lazy: chunk(async () => ({ Component: (await import('./App')).default })) },
+      { index: true, lazy: chunk(async () => ({ Component: (await pages.home()).default })) },
       {
         // the three designers are children of one route, so hopping between
         // kinds keeps the engine (and its canvas) mounted
         path: DESIGNER_PATHS.grow,
-        lazy: chunk(async () => ({ Component: (await loadDesigner()).DesignerRoute })),
+        lazy: chunk(async () => ({ Component: (await pages.designer()).DesignerRoute })),
         children: Object.values(DESIGNER_PATHS).map((path) => ({ path, element: null })),
       },
-      { path: SITE_PATHS.solutions, lazy: chunk(async () => ({ Component: (await import('./pages/SolutionsPage')).default })) },
-      { path: `${SITE_PATHS.solutions}/:id`, lazy: chunk(async () => ({ Component: (await import('./pages/SolutionPage')).default })) },
-      { path: HARDWARE_PATH, lazy: chunk(async () => ({ Component: (await import('./hardware/HardwarePage')).default })) },
-      { path: SOFTWARE_PATH, lazy: chunk(async () => ({ Component: (await import('./software/SoftwarePage')).default })) },
-      { path: SITE_PATHS.faq, lazy: chunk(async () => ({ Component: (await import('./pages/FaqPage')).default })) },
-      { path: SITE_PATHS.resources, lazy: chunk(async () => ({ Component: (await import('./pages/ResourcesPage')).default })) },
-      { path: SITE_PATHS.blog, lazy: chunk(async () => ({ Component: (await import('./blog/BlogIndex')).default })) },
-      { path: `${SITE_PATHS.blog}/:slug`, lazy: chunk(async () => ({ Component: (await import('./blog/BlogPost')).default })) },
-      { path: SITE_PATHS.contact, lazy: chunk(async () => ({ Component: (await import('./pages/ContactPage')).default })) },
+      { path: SITE_PATHS.solutions, lazy: chunk(async () => ({ Component: (await pages.solutions()).default })) },
+      { path: `${SITE_PATHS.solutions}/:id`, lazy: chunk(async () => ({ Component: (await pages.solution()).default })) },
+      { path: HARDWARE_PATH, lazy: chunk(async () => ({ Component: (await pages.hardware()).default })) },
+      { path: SOFTWARE_PATH, lazy: chunk(async () => ({ Component: (await pages.software()).default })) },
+      { path: SITE_PATHS.faq, lazy: chunk(async () => ({ Component: (await pages.faq()).default })) },
+      { path: SITE_PATHS.resources, lazy: chunk(async () => ({ Component: (await pages.resources()).default })) },
+      { path: SITE_PATHS.blog, lazy: chunk(async () => ({ Component: (await pages.blog()).default })) },
+      { path: `${SITE_PATHS.blog}/:slug`, lazy: chunk(async () => ({ Component: (await pages.blogPost()).default })) },
+      { path: SITE_PATHS.contact, lazy: chunk(async () => ({ Component: (await pages.contact()).default })) },
       ...Object.values(LEGAL_PATHS).map((path) => ({ path, lazy: legal })),
       ...Object.entries(LEGACY_PATHS).map(([from, to]) => ({ path: from, element: <Navigate to={to} replace /> })),
-      { path: '*', lazy: chunk(async () => ({ Component: (await import('./legal/LegalPage')).NotFoundRoute })) },
+      { path: '*', lazy: chunk(async () => ({ Component: (await pages.legal()).NotFoundRoute })) },
     ],
   },
 ])

@@ -1,6 +1,6 @@
 /* ── /hardware: the Growcast + device page ──
    Landing tokens and components (kicker, panel, chips, CTAs) with the page's
-   own layout under `.hw`. A stage is a two-column section: the media sits on
+   own layout under `.hw`. A stage is a two-column section: the media sits in
    a glass pane pinned for the stage's whole height while the copy scrolls by
    in beats, and the beat level with the reader is the one lit. Stages
    alternate sides: the device right, the sensors left, the control right. */
@@ -76,7 +76,7 @@
 
 /* the header is the site's (see site/SiteNav and site.css) */
 
-/* ── stages: pinned media on glass, scrolling beats ── */
+/* ── stages: pinned media in glass, scrolling beats ── */
 .hw-stage {
   position: relative;
   display: grid;
@@ -113,30 +113,29 @@
   grid-column: 2;
 }
 
-/* the frame: no pane at all — the object floats on the page's dot grid with
-   the spotlight behind it. Nothing shines onto the object; the black housings
-   and the sensor's grey cable are cut out by the light behind them. A little
-   shorter than the room, so the object sits centred under the nav. */
+/* the frame: a plain liquid-glass pane (quick-liquid, see GlassFrame) with
+   the object inside — no light, no frost. The engine paints its lens, rim and
+   shadow layers itself and wraps the children in `.ql-content`, which is
+   stretched over the pane here so the media keeps the whole frame. A little
+   shorter than the room, so the pane sits centred under the nav. */
 .hw-frame {
   position: relative;
-  display: grid;
-  place-items: center;
   width: 100%;
   height: min(72vh, 680px);
 }
 
-/* the canvas fills the pane; the shots are framed so the whole device stays inside */
-.hw-gl {
-  position: absolute;
+.hw-frame > .ql-content {
+  position: absolute !important;
   inset: 0;
-  z-index: 1;
+  display: grid;
+  place-items: center;
 }
 
-/* the spotlight: a wide pool of lime behind the object with a soft white
-   core, so a black housing is a silhouette against it and the grey sensor
+/* iOS (see ui/glass): no liquid glass — the object floats on the dot grid
+   with the spotlight behind it: a wide pool of lime with a soft white core,
+   so a black housing is a silhouette against it and the grey sensor
    separates too. Painted under the canvas and the turntable (they carry
-   z-index 1), so none of it lands on the object. It breathes slowly, like the
-   LEDs inside the device. */
+   z-index 1), so none of it lands on the object. It breathes slowly. */
 .hw-glow {
   position: absolute;
   width: min(96%, 600px);
@@ -155,7 +154,6 @@
   animation: hw-breathe 5.5s ease-in-out infinite;
 }
 
-/* the white core: a smaller, smoother light right behind the object, to focus it */
 .hw-glow::after {
   content: '';
   position: absolute;
@@ -173,6 +171,17 @@
   50% {
     opacity: 1;
   }
+}
+
+.hw-frame.is-plain .hw-video-box {
+  filter: drop-shadow(0 26px 34px rgba(0, 0, 0, 0.55));
+}
+
+/* the canvas fills the pane; the shots are framed so the whole device stays inside */
+.hw-gl {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 
 .hw-loading {
@@ -196,13 +205,12 @@
 }
 
 /* the module turntables: keyed off their rendered ground, so the module
-   floats on the pane with nothing around it, a shadow under it */
+   floats in the pane with nothing around it */
 .hw-video-box {
   position: relative;
   z-index: 1;
   width: min(80%, 420px, 58vh);
   aspect-ratio: 1;
-  filter: drop-shadow(0 26px 34px rgba(0, 0, 0, 0.55));
 }
 
 .hw-video-box.is-portrait {
@@ -670,11 +678,15 @@
     pointer-events: none;
   }
 
-  /* frosted glass: the copy under it blurs and dims rather than cutting off;
-     a hairline highlight along the top edge, the spotlight clipped inside */
+  /* the glass tile: the copy passing under it bends through the pane */
   .hw-frame {
     width: var(--hw-tile);
     height: var(--hw-tile);
+  }
+
+  /* iOS: frosted glass — the copy under it blurs and dims rather than
+     cutting off; a hairline highlight along the top, the spotlight clipped inside */
+  .hw-frame.is-plain {
     overflow: hidden;
     border-radius: 1.4rem;
     background:

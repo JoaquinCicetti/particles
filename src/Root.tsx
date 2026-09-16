@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react'
 import { useIntl } from 'react-intl'
 import { isRouteErrorResponse, Outlet, useLocation, useNavigationType, useRouteError } from 'react-router'
 import { M } from './i18n/messages'
+import Prefetch from './site/Prefetch'
 
 /** Where each history entry was scrolled to, for back/forward. In memory only: a reload starts at the top (or its hash). */
 const positions = new Map<string, number>()
@@ -42,12 +43,13 @@ function ScrollManager() {
   return null
 }
 
-/** The shell around every route. The landing still pins itself to the top on load (see bindScroll), because its 3D story assumes scroll 0. */
+/** The shell around every route, with the scroll manager and the link prefetcher. The landing still pins itself to the top on load (see bindScroll), because its 3D story assumes scroll 0. */
 export default function RootLayout() {
   return (
     <>
       <Outlet />
       <ScrollManager />
+      <Prefetch />
     </>
   )
 }

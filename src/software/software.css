@@ -2,7 +2,7 @@
    The chrome (nav, stage grid, beats, sections, FAQ wrap, contact, footer)
    is hardware.css, shared with /hardware. This file adds the flying-cards
    stage, the app mocks in the tool register (`.dz`), and the token bridge
-   for shadcn, Kibo UI, React Flow and recharts. */
+   for shadcn, Kibo UI, React Flow and echarts. */
 
 @property --a {
   syntax: '<number>';
@@ -2352,36 +2352,29 @@
 }
 
 /* ── one column ──
-   The cluster stays the desktop one, pinned full-width at the top on an
-   opaque ground (so the copy slides under it and disappears); the scene is
-   a fixed 640px frame scaled to the column, and the beats follow right
-   after, close together. */
+   The cluster stays the desktop one, pinned edge to edge at the bottom on an
+   opaque ground (so the copy slides under it and disappears, nothing of it
+   showing at the sides); the scene is a fixed 640px frame scaled to the
+   column, and the beats follow close together, ending with room for the pin. */
 @media (max-width: 960px) {
+  .sw-stage {
+    --sw-pin: max(240px, 32dvh);
+  }
   .sw-pin {
     z-index: 3;
-    height: 44vh;
-    height: 44dvh;
-    min-height: 300px;
-    padding: 4.4rem 0 0.6rem;
+    height: var(--sw-pin);
+    margin: 0 -1.25rem;
+    padding: 0 0 env(safe-area-inset-bottom);
     overflow: hidden;
     background: var(--hw-dots) 0 0 / 28px 28px, var(--bg);
-    border-bottom: 1px solid var(--brand-faint);
-  }
-  .sw-pin::after {
-    /* the ground fades into the copy below */
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2.4rem;
-    background: linear-gradient(to bottom, transparent, var(--bg));
-    pointer-events: none;
+    border-top: 1px solid var(--brand-faint);
+    /* the copy fades out before it reaches the ground (a shadow, so the clip keeps it) */
+    box-shadow: 0 -1.2rem 1.6rem var(--bg);
   }
   .sw-scene {
     position: absolute;
-    top: calc(4.4rem + env(safe-area-inset-top));
-    bottom: 0.6rem;
+    top: 0.6rem;
+    bottom: calc(0.6rem + env(safe-area-inset-bottom));
     left: 50%;
     width: 640px;
     max-width: none;
@@ -2389,6 +2382,10 @@
     margin: 0 0 0 -320px;
     perspective: 1200px;
     perspective-origin: 50% 45%;
+  }
+  .sw-beats,
+  .sw-stage.is-flip .sw-beats {
+    padding-bottom: calc(var(--sw-pin) + 2rem);
   }
   .sw-glow {
     z-index: 0;
