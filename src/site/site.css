@@ -628,7 +628,8 @@
   padding: 0.35rem 0.75rem;
 }
 
-/* the product cards: a lit visual on top, the words under it */
+/* the product cards: the visual on top, the words under it. No light
+   behind the figure (a lime glow was there, in both themes; taken out) */
 .hook-media {
   position: relative;
   display: grid;
@@ -638,23 +639,6 @@
   border-bottom: 1px solid var(--brand-faint);
   overflow: hidden;
   color: var(--brand);
-}
-
-.hook-media::before {
-  content: '';
-  position: absolute;
-  width: 70%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    hsl(var(--brand-bright-hsl) / 0.55) 0%,
-    hsl(var(--primary) / 0.3) 30%,
-    hsl(var(--primary) / 0.06) 58%,
-    transparent 70%
-  );
-  filter: blur(18px);
-  pointer-events: none;
 }
 
 .hook-media > * {
