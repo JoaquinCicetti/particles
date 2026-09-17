@@ -51,7 +51,11 @@ export const win = (p: number, a: number, b: number, f: number) => Math.min(seg(
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 export const deg = (d: number) => (d * Math.PI) / 180
 
-/** Calls `onTick(p)` on scroll and resize (one per frame), and once on mount. */
+/**
+ * Calls `onTick(p)` on scroll and resize (one per frame), and once on mount.
+ * `p` is also written to the element as `--p`, so its CSS can move with the
+ * stage (the lights behind the glass, see hardware.css) without a render.
+ */
 export function useStageProgress(ref: RefObject<HTMLElement | null>, onTick: (p: number) => void) {
   useEffect(() => {
     const el = ref.current
@@ -60,7 +64,9 @@ export function useStageProgress(ref: RefObject<HTMLElement | null>, onTick: (p:
     const tick = () => {
       raf = 0
       const r = el.getBoundingClientRect()
-      onTick(clamp(-r.top / Math.max(1, r.height - window.innerHeight), 0, 1))
+      const p = clamp(-r.top / Math.max(1, r.height - window.innerHeight), 0, 1)
+      el.style.setProperty('--p', p.toFixed(4))
+      onTick(p)
     }
     const on = () => {
       if (!raf) raf = requestAnimationFrame(tick)
@@ -98,7 +104,14 @@ export function lightBeats(root: HTMLElement, band = 0.18, fade = 0.26) {
   for (const el of root.querySelectorAll<HTMLElement>('[data-beat]')) {
     const r = el.getBoundingClientRect()
     const d = Math.abs((r.top + r.bottom) / 2 - focus) / h
-    el.style.setProperty('--k', (1 - seg(d, band, band + fade)).toFixed(3))
+    // in steps, and only on a change: `--k` drives an opacity, and a write
+    // per beat per scroll frame is a restyle and a repaint of that copy each
+    // time — the beats far from the reader do not move at all
+    const k = (Math.round((1 - seg(d, band, band + fade)) * 50) / 50).toFixed(2)
+    if (el.dataset.k !== k) {
+      el.dataset.k = k
+      el.style.setProperty('--k', k)
+    }
   }
 }
 

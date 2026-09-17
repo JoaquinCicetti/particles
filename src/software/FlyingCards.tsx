@@ -1,7 +1,7 @@
 import { useCallback, useRef, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { S } from './i18n/messages'
-import { beatIndexAt, lightBeats, seg, useStageProgress } from '../hardware/scroll'
+import { beatIndexAt, lightBeats, seg, useOnScreen, useStageProgress } from '../hardware/scroll'
 import { walk } from './data'
 
 /**
@@ -106,9 +106,13 @@ export default function FlyingCards({ reduced, children }: Props) {
     }
   }, [])
   useStageProgress(stage, reduced ? noop : onTick)
+  // the cards' levitation only runs while the stage is on screen: six
+  // composited layers animating for ever under a sticky pin is what iOS
+  // struggles with most on a fast scroll
+  const onScreen = useOnScreen(stage)
 
   return (
-    <section className={reduced ? 'hw-stage sw-stage is-static' : 'hw-stage sw-stage'} ref={stage} aria-label={t(S.beat1Kicker)}>
+    <section className={`hw-stage sw-stage${reduced ? ' is-static' : ''}${onScreen ? '' : ' is-off'}`} ref={stage} aria-label={t(S.beat1Kicker)}>
       <div className="hw-pin sw-pin">
         <div className="sw-glow" aria-hidden />
         <div className="sw-scene" ref={scene} aria-hidden>

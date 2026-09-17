@@ -17,7 +17,7 @@ export const S = defineMessages({
 
   // ── hero ──
   heroKicker: { id: 'sw.hero.kicker', defaultMessage: '01 — SOFTWARE' },
-  heroTitle: { id: 'sw.hero.title', defaultMessage: 'La sala,<br></br>en una pantalla<accent>.</accent>' },
+  heroTitle: { id: 'sw.hero.title', defaultMessage: 'Tu operación,<br></br>en tu pantalla<accent>.</accent>' },
   heroLede: {
     id: 'sw.hero.lede',
     defaultMessage:
@@ -31,7 +31,7 @@ export const S = defineMessages({
   beat1Body: {
     id: 'sw.beat.1.body',
     defaultMessage:
-      'Cada variable, cada salida y cada sala en una misma vista: condiciones actuales, comparación entre sectores y gráficos históricos.',
+      'Cada variable, cada salida y cada sector en una misma vista: condiciones actuales, comparación entre sectores y gráficos históricos.',
   },
   beat2Kicker: { id: 'sw.beat.2.kicker', defaultMessage: '03 — AUTOMATIZACIONES' },
   beat2Title: { id: 'sw.beat.2.title', defaultMessage: 'Reglas que actúan solas' },
@@ -45,7 +45,7 @@ export const S = defineMessages({
   beat3Body: {
     id: 'sw.beat.3.body',
     defaultMessage:
-      'Umbrales por variable y por sala. Cuando una alarma se dispara queda registrada y avisa por push, Telegram o mail, hasta que alguien la reconoce.',
+      'Umbrales por variable y por sector. Cuando una alarma se dispara queda registrada y avisa por push, Telegram o mail, hasta que alguien la reconoce.',
   },
   beat5Kicker: { id: 'sw.beat.5.kicker', defaultMessage: '05 — TRAZABILIDAD' },
   beat5Title: { id: 'sw.beat.5.title', defaultMessage: 'Todo queda registrado' },
@@ -55,16 +55,16 @@ export const S = defineMessages({
       'Cada medición, alarma, automatización y tarea queda en el historial del lote, a nombre de quien la hizo. Lo que pasó a las dos de la mañana, también.',
   },
   beat4Kicker: { id: 'sw.beat.4.kicker', defaultMessage: '06 — AGENTES' },
-  beat4Title: { id: 'sw.beat.4.title', defaultMessage: 'Pregúntele a la sala' },
+  beat4Title: { id: 'sw.beat.4.title', defaultMessage: 'Pregúntele a su operación' },
   beat4Body: {
     id: 'sw.beat.4.body',
     defaultMessage:
-      'Por MCP, un asistente de IA lee sus salas, variables, lotes y eventos, responde con datos reales y registra el trabajo del día.',
+      'Por MCP, un asistente de IA lee sus sectores, variables, lotes y eventos, responde con datos reales y registra el trabajo del día.',
   },
 
   // ── the flying cards (conceptual; every figure illustrative) ──
-  cardTab1: { id: 'sw.card.tab1', defaultMessage: 'Sala 03' },
-  cardTab2: { id: 'sw.card.tab2', defaultMessage: 'Sala 04' },
+  cardTab1: { id: 'sw.card.tab1', defaultMessage: 'Sector 03' },
+  cardTab2: { id: 'sw.card.tab2', defaultMessage: 'Sector 04' },
   cardSeries: { id: 'sw.card.series', defaultMessage: 'TEMP · 24 H' },
   cardOut1: { id: 'sw.card.out1', defaultMessage: 'Extracción' },
   cardOut2: { id: 'sw.card.out2', defaultMessage: 'Ventilación' },
@@ -73,8 +73,8 @@ export const S = defineMessages({
   cardEv1: { id: 'sw.card.ev1', defaultMessage: '02:40 · R-07 · deshumidificador OFF · HR 69 %' },
   cardEv2: { id: 'sw.card.ev2', defaultMessage: '02:12 · Alarma HR > 70 % · reconocida por el turno de noche' },
   cardEv3: { id: 'sw.card.ev3', defaultMessage: '02:10 · R-07 · deshumidificador ON · HR > 70 % durante 10 min' },
-  cardMetric: { id: 'sw.card.metric', defaultMessage: 'SALA 04' },
-  cardAlarm: { id: 'sw.card.alarm', defaultMessage: 'ALARMA · SALA 04' },
+  cardMetric: { id: 'sw.card.metric', defaultMessage: 'SECTOR 04' },
+  cardAlarm: { id: 'sw.card.alarm', defaultMessage: 'ALARMA · SECTOR 04' },
   cardAlarmText: { id: 'sw.card.alarmText', defaultMessage: 'HR sobre 70 % durante 12 min. Aviso enviado al turno de noche.' },
   cardPush: { id: 'sw.card.push', defaultMessage: 'PUSH' },
   cardTelegram: { id: 'sw.card.telegram', defaultMessage: 'TELEGRAM' },
@@ -90,7 +90,7 @@ export const S = defineMessages({
   cardTr2: { id: 'sw.card.tr2', defaultMessage: '02:12 · alarma reconocida · turno de noche' },
   cardTr3: { id: 'sw.card.tr3', defaultMessage: '08:30 · desinfección 4 l · operario' },
   cardAgent: { id: 'sw.card.agent', defaultMessage: 'ASISTENTE · MCP' },
-  cardAgentQ: { id: 'sw.card.agentQ', defaultMessage: '«¿Por qué subió la HR en la sala 04 anoche?»' },
+  cardAgentQ: { id: 'sw.card.agentQ', defaultMessage: '«¿Por qué subió la HR en el sector 04 anoche?»' },
   cardAgentA: { id: 'sw.card.agentA', defaultMessage: 'Extracción apagada 38 min por desconexión. Ver lote L-228 →' },
 
   // ── 06 platform: eight modules ──
@@ -111,7 +111,7 @@ export const S = defineMessages({
   mod3Title: { id: 'sw.mod.3.title', defaultMessage: 'Trazabilidad' },
   mod3Body: {
     id: 'sw.mod.3.body',
-    defaultMessage: 'Cada lote con su ambiente, sus tareas y quién las hizo. Informe por sala, lote, ciclo o ejemplar.',
+    defaultMessage: 'Cada lote con su ambiente, sus tareas y quién las hizo. Informe por sector, lote, ciclo o ejemplar.',
   },
   mod3Note: { id: 'sw.mod.3.note', defaultMessage: 'LOTE · CICLO · EJEMPLAR' },
   mod4Title: { id: 'sw.mod.4.title', defaultMessage: 'Paneles a medida' },
@@ -123,7 +123,7 @@ export const S = defineMessages({
   mod5Title: { id: 'sw.mod.5.title', defaultMessage: 'Planificación' },
   mod5Body: {
     id: 'sw.mod.5.body',
-    defaultMessage: 'Lotes activos con su día de producción, calendario de tareas por sala y tareas por estado.',
+    defaultMessage: 'Lotes activos con su día de producción, calendario de tareas por sector y tareas por estado.',
   },
   mod5Note: { id: 'sw.mod.5.note', defaultMessage: 'LOTES · CALENDARIO · TAREAS' },
   mod6Title: { id: 'sw.mod.6.title', defaultMessage: 'Analítica' },
@@ -158,7 +158,7 @@ export const S = defineMessages({
   dashRange: { id: 'sw.dash.range', defaultMessage: 'Últimas 24 h' },
   dashEdit: { id: 'sw.dash.edit', defaultMessage: 'Editar' },
   wCalendar: { id: 'sw.w.calendar', defaultMessage: 'Calendario' },
-  wTaskSub: { id: 'sw.w.taskSub', defaultMessage: 'Sala 2' },
+  wTaskSub: { id: 'sw.w.taskSub', defaultMessage: 'Sector 2' },
   wSupplies: { id: 'sw.w.supplies', defaultMessage: 'Consumo de insumos' },
   wWater: { id: 'sw.w.water', defaultMessage: 'Fitosanitario' },
   wNutrient: { id: 'sw.w.nutrient', defaultMessage: 'Desinfectante' },
@@ -206,10 +206,10 @@ export const S = defineMessages({
   planLede: {
     id: 'sw.plan.lede',
     defaultMessage:
-      'Lotes activos con su día de producción, calendario de tareas por sala y tareas por estado, para todo el equipo: cada persona entra con su rol —Operario, Cultivador o Administrador— y lo que hace queda a su nombre.',
+      'Lotes activos con su día de producción, calendario de tareas por sector y tareas por estado, para todo el equipo: cada persona entra con su rol —Operario, Cultivador o Administrador— y lo que hace queda a su nombre.',
   },
   planNavPlan: { id: 'sw.plan.navPlan', defaultMessage: 'Planificación' },
-  planRoom: { id: 'sw.plan.room', defaultMessage: 'Sala 2' },
+  planRoom: { id: 'sw.plan.room', defaultMessage: 'Sector 2' },
   planLots: { id: 'sw.plan.lots', defaultMessage: 'LOTES ACTIVOS' },
   planDays: { id: 'sw.plan.days', defaultMessage: '{d}/{total} d' },
   planOver: { id: 'sw.plan.over', defaultMessage: '+{n} d' },
@@ -221,7 +221,7 @@ export const S = defineMessages({
   planAdd: { id: 'sw.plan.add', defaultMessage: '+ Agregar' },
   planTask1: { id: 'sw.plan.task1', defaultMessage: 'Aplicación fitosanitaria' },
   planTask2: { id: 'sw.plan.task2', defaultMessage: 'Limpieza' },
-  planTaskAt: { id: 'sw.plan.taskAt', defaultMessage: '{time} · Sala 2' },
+  planTaskAt: { id: 'sw.plan.taskAt', defaultMessage: '{time} · Sector 2' },
   planTask3: { id: 'sw.plan.task3', defaultMessage: 'Revisión de filtros' },
   planDone: { id: 'sw.plan.done', defaultMessage: 'Completada · operario' },
 
@@ -266,7 +266,7 @@ export const S = defineMessages({
   rulesPrompt: {
     id: 'sw.rules.prompt',
     defaultMessage:
-      'Si la humedad de la sala 2 supera 65 % durante 10 minutos entre las 21:00 y las 09:00, encender el deshumidificador y mantenerlo hasta que baje de 60 %.',
+      'Si la humedad del sector 2 supera 65 % durante 10 minutos entre las 21:00 y las 09:00, encender el deshumidificador y mantenerlo hasta que baje de 60 %.',
   },
   rulesReply: {
     id: 'sw.rules.reply',
@@ -276,7 +276,7 @@ export const S = defineMessages({
   rulesTabEditor: { id: 'sw.rules.tabEditor', defaultMessage: 'Editor' },
   rulesTabSim: { id: 'sw.rules.tabSim', defaultMessage: 'Simulador' },
   rulesHum: { id: 'sw.rules.hum', defaultMessage: 'Humedad' },
-  rulesHumSub: { id: 'sw.rules.humSub', defaultMessage: 'Sensor TH · Sala 2' },
+  rulesHumSub: { id: 'sw.rules.humSub', defaultMessage: 'Sensor TH · Sector 2' },
   rulesDelaySub: { id: 'sw.rules.delaySub', defaultMessage: 'Esperar 10 min' },
   rulesDaily: { id: 'sw.rules.daily', defaultMessage: 'Todos los días' },
   rulesAnd: { id: 'sw.rules.and', defaultMessage: 'Y' },
@@ -301,7 +301,7 @@ export const S = defineMessages({
   traceLede: {
     id: 'sw.trace.lede',
     defaultMessage:
-      'Cada lote arrastra de qué lote viene y su variedad, las salas por las que pasó con sus variables, las tareas con sus demoras, el consumo de insumos y las alarmas que hubo. Todo queda a nombre de quien lo hizo y sale en un informe por sala, lote, ciclo o ejemplar.',
+      'Cada lote arrastra de qué lote viene y su variedad, los sectores por los que pasó con sus variables, las tareas con sus demoras, el consumo de insumos y las alarmas que hubo. Todo queda a nombre de quien lo hizo y sale en un informe por sector, lote, ciclo o ejemplar.',
   },
   traceChip1: { id: 'sw.trace.chip1', defaultMessage: 'Genealogía y variedad' },
   traceChip2: { id: 'sw.trace.chip2', defaultMessage: 'Variables ambientales' },
@@ -341,20 +341,20 @@ export const S = defineMessages({
   mcpLede: {
     id: 'sw.mcp.lede',
     defaultMessage:
-      'Growcast expone sus salas, variables, lotes, ciclos, tareas y paneles por MCP. Un asistente —Claude, ChatGPT o Gemini— los consulta con el rol de su cuenta, registra el trabajo del día y pide confirmación antes de actuar sobre el hardware.',
+      'Growcast expone sus sectores, variables, lotes, ciclos, tareas y paneles por MCP. Un asistente —Claude, ChatGPT o Gemini— los consulta con el rol de su cuenta, registra el trabajo del día y pide confirmación antes de actuar sobre el hardware.',
   },
   mcpStat1Label: { id: 'sw.mcp.stat1Label', defaultMessage: 'ASISTENTES' },
   mcpStat1: { id: 'sw.mcp.stat1', defaultMessage: 'Claude · ChatGPT · Gemini' },
   mcpStat2Label: { id: 'sw.mcp.stat2Label', defaultMessage: 'PERMISOS' },
   mcpStat2: { id: 'sw.mcp.stat2', defaultMessage: 'Los de su rol' },
   mcpSession: { id: 'sw.mcp.session', defaultMessage: 'GROWCAST MCP · CONVERSACIÓN ILUSTRATIVA' },
-  mcpU1: { id: 'sw.mcp.u1', defaultMessage: '¿Por qué subió la humedad en la sala 04 anoche?' },
+  mcpU1: { id: 'sw.mcp.u1', defaultMessage: '¿Por qué subió la humedad en el sector 04 anoche?' },
   mcpA1: {
     id: 'sw.mcp.a1',
     defaultMessage:
       'La extracción estuvo apagada 38 min (02:05–02:43) por una desconexión del equipo. La HR llegó a 74 % y volvió al rango a las 03:10.',
   },
-  mcpTool1: { id: 'sw.mcp.tool1', defaultMessage: 'variables · sala 04 · HR' },
+  mcpTool1: { id: 'sw.mcp.tool1', defaultMessage: 'variables · sector 04 · HR' },
   mcpTool2: { id: 'sw.mcp.tool2', defaultMessage: 'actividad · 12 sep' },
   mcpTool3: { id: 'sw.mcp.tool3', defaultMessage: 'lote L-228' },
   mcpU2: { id: 'sw.mcp.u2', defaultMessage: 'Cree una automatización para que no vuelva a pasar' },
@@ -373,7 +373,7 @@ export const S = defineMessages({
     defaultMessage:
       'La plataforma trabaja con los equipos Growcast: sensores, equipos electrónicos de control, conectividad y datos en la nube forman parte de una misma solución.',
   },
-  faq2Q: { id: 'sw.faq.2.q', defaultMessage: '¿Qué pasa si se corta internet en la sala?' },
+  faq2Q: { id: 'sw.faq.2.q', defaultMessage: '¿Qué pasa si se corta internet en la instalación?' },
   faq2A: {
     id: 'sw.faq.2.a',
     defaultMessage:
@@ -403,7 +403,7 @@ export const S = defineMessages({
     defaultMessage:
       'MCP es el estándar con el que Growcast abre sus datos y acciones a un asistente de IA. Se conecta con una sola dirección y trabaja con el rol de la cuenta que lo autoriza.',
   },
-  faq7Q: { id: 'sw.faq.7.q', defaultMessage: '¿El asistente puede cambiar cosas en la sala?' },
+  faq7Q: { id: 'sw.faq.7.q', defaultMessage: '¿El asistente puede cambiar cosas en la instalación?' },
   faq7A: {
     id: 'sw.faq.7.a',
     defaultMessage:
@@ -413,7 +413,7 @@ export const S = defineMessages({
   faq8A: {
     id: 'sw.faq.8.a',
     defaultMessage:
-      'Analítica exporta las series a CSV. Los informes de sala, lote, ciclo o ejemplar se descargan en PDF, se comparten por enlace o se envían por correo.',
+      'Analítica exporta las series a CSV. Los informes de sector, lote, ciclo o ejemplar se descargan en PDF, se comparten por enlace o se envían por correo.',
   },
   faq9Q: { id: 'sw.faq.9.q', defaultMessage: '¿Cómo se cobra la plataforma?' },
   faq9A: {

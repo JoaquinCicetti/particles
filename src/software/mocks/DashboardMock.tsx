@@ -25,12 +25,18 @@ import {
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 const hhmmss = (d: Date) => `${hhmm(d)}:${String(d.getSeconds()).padStart(2, '0')}`
 
-/** The two activations already there when the panel opens, timed from the browser's clock. */
+/**
+ * The three activations already there when the panel opens, timed from the
+ * browser's clock. Three, the list's full length: when the new one lands the
+ * oldest drops off, so the widget never changes height under the reader (a
+ * list growing by a row while the page scrolled past was a visible jump).
+ */
 function pastRows(now: Date): Activation[] {
   const ago = (m: number) => hhmm(new Date(now.getTime() - m * 60000))
   return [
     { id: 1, on: false, at: ago(50), mins: 50 },
     { id: 2, on: false, at: ago(112), mins: 29 },
+    { id: 3, on: false, at: ago(190), mins: 41 },
   ]
 }
 
@@ -68,10 +74,10 @@ export default function DashboardMock() {
     return () => window.clearInterval(id)
   }, [near, reduced])
 
-  // the activations: two past rows, then a new active one lands on top
+  // the activations: three past rows, then a new active one lands on top and the oldest leaves
   const [rows, setRows] = useState<Activation[]>(() => {
     const past = pastRows(new Date())
-    return reduced ? [{ id: 0, on: true, at: hhmm(new Date()) }, ...past] : past
+    return reduced ? [{ id: 0, on: true, at: hhmm(new Date()) }, ...past].slice(0, 3) : past
   })
   useEffect(() => {
     if (!near || reduced) return

@@ -417,7 +417,7 @@ export const M = defineMessages({
   cultivoRepSave4: { id: 'sol.cultivo.report.save.4', defaultMessage: 'Recorridas innecesarias para saber qué ocurre en cada espacio.' },
   cultivoRepFrameTitle: { id: 'sol.cultivo.report.frame.title', defaultMessage: 'Sala 2 · Ciclo 07' },
   cultivoRepFrameSub: { id: 'sol.cultivo.report.frame.sub', defaultMessage: 'DÍA 46 · SALA 2' },
-  cultivoRepStat1: { id: 'sol.cultivo.report.stat1', defaultMessage: 'CONSUMO · NUTRICIÓN A' },
+  cultivoRepStat1: { id: 'sol.cultivo.report.stat1', defaultMessage: 'CONSUMO · PRODUCTO A' },
   cultivoRepStat2: { id: 'sol.cultivo.report.stat2', defaultMessage: 'AGUA' },
   cultivoRepT1: { id: 'sol.cultivo.report.t.1', defaultMessage: 'HOY 06:00' },
   cultivoRepE1: { id: 'sol.cultivo.report.e.1', defaultMessage: 'Riego por humedad de sustrato · armada con el agente y aplicada al equipo · agrónomo' },
@@ -428,7 +428,7 @@ export const M = defineMessages({
   cultivoRepT4: { id: 'sol.cultivo.report.t.4', defaultMessage: '12 SEP 02:05' },
   cultivoRepE4: { id: 'sol.cultivo.report.e.4', defaultMessage: 'Humedad fuera de rango durante 38 min · reconocida por el turno de noche' },
   cultivoRepT5: { id: 'sol.cultivo.report.t.5', defaultMessage: '06 SEP 10:00' },
-  cultivoRepE5: { id: 'sol.cultivo.report.e.5', defaultMessage: 'Carga de insumos · nutrición 12 kg · completada por el operario' },
+  cultivoRepE5: { id: 'sol.cultivo.report.e.5', defaultMessage: 'Carga de insumos · producto A 12 kg · completada por el operario' },
   cultivoRepT6: { id: 'sol.cultivo.report.t.6', defaultMessage: '01 AGO 08:00' },
   cultivoRepE6: { id: 'sol.cultivo.report.e.6', defaultMessage: 'Trasplante · sala 2 · lote C-2026#07 · inicio de ciclo' },
 
@@ -687,7 +687,6 @@ export const M = defineMessages({
   siteDesigner: { id: 'site.designer', defaultMessage: 'DISEÑADOR 3D' },
   siteFaq: { id: 'site.faq', defaultMessage: 'PREGUNTAS FRECUENTES' },
   siteBlog: { id: 'site.blog', defaultMessage: 'BLOG' },
-  siteSkip: { id: 'site.skip', defaultMessage: 'Ir al contenido' },
   siteToTop: { id: 'site.toTop', defaultMessage: 'Arriba' },
   // the footer's one line about the company (manual §2) and where it is
   siteFooterTagline: { id: 'site.footer.tagline', defaultMessage: 'Monitoreo, control y trazabilidad para operaciones agroindustriales.' },

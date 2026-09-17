@@ -179,13 +179,21 @@
 html {
   scrollbar-width: thin;
   scrollbar-color: var(--brand-dim) transparent;
+  /* no rubber band past the ends: the pages are fixed-bar sites, and the
+     bounce on a phone showed whatever sat above the top (a skip link, once) */
+  overscroll-behavior: none;
 }
 
 body {
   font-family: var(--body);
   background: var(--bg);
   color: var(--fg);
+  /* nothing widens the page — clip, not hidden: hidden can make the body a
+     scroll container (WebKit above all), and every sticky stage then sticks
+     to the wrong thing or not at all; see .solutions for the same lesson */
   overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior: none;
 }
 
 ::selection {

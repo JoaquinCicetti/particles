@@ -259,7 +259,7 @@ const ES: Post[] = [
         p: 'Cada lectura es el último valor real, sin suavizar. La temperatura es 28, no «alrededor de 28». Ese es el punto de partida, y sólo se sostiene si el hardware es propio y se sabe exactamente qué mide, con qué sensor y con qué error.',
       },
       {
-        p: 'Un dispositivo Growcast —Growcast, Growcast + o Growcast Industria— lee módulos sensores y comanda módulos de control. Los módulos sensores cubren temperatura y humedad, CO₂, presión y humedad de sustrato; los de control exponen salidas: ventilación, bombas, extracción, climatización, lo que se conecte. Cada módulo se diseña y se fabrica para una variable, con el elemento sensor elegido por su precisión y su estabilidad en el tiempo, no por su costo. Un sensor que deriva medio grado por temporada convierte cada umbral en una adivinanza.',
+        p: 'Un dispositivo Growcast —Growcast, Growcast + o Growcast Industria— lee módulos sensores y comanda módulos de control. Un módulo sensor suele reportar varias variables a la vez —temperatura, humedad, CO₂, presión, humedad de sustrato, pH y conductividad eléctrica, según el módulo—; los de control exponen salidas: ventilación, bombas, extracción, climatización, lo que se conecte. Cada módulo se diseña y se fabrica con el elemento sensor elegido por su precisión y su estabilidad en el tiempo, no por su costo. Un sensor que deriva medio grado por temporada convierte cada umbral en una adivinanza.',
       },
       {
         p: 'Y donde una industria ya tiene un sensor de referencia, no lo reinventamos: lo integramos. El caso más claro es el cultivo de precisión, donde el riego se decide por lo que pasa en el sustrato. Para eso Growcast lee la sonda TEROS 12 de METER Group, que mide contenido volumétrico de agua, conductividad eléctrica y temperatura en el mismo cuerpo: la sonda que los laboratorios y esa industria ya probaron, y contra la que se compara todo lo demás. Cuando una regla decide regar porque el sustrato bajó del 45 %, ese 45 % viene de un instrumento en el que la industria ya confía. La misma lógica vale para cualquier rubro: si existe el instrumento de referencia, la plataforma lo lee como una variable más.',
@@ -268,7 +268,7 @@ const ES: Post[] = [
         ul: [
           'Precisión y estabilidad del elemento sensor antes que costo: la regla que corre a las tres de la mañana vale lo que vale la lectura.',
           'Sondas de referencia donde existen, integradas como cualquier otra variable.',
-          'Cada módulo mide una variable y la reporta con su unidad, su rango y su tipo. Un sensor nuevo se ve, se grafica, se alarma y se automatiza el mismo día que se conecta.',
+          'Un módulo reporta cada una de sus variables con su unidad, su rango y su tipo. Un módulo nuevo se ve, se grafica, se alarma y se automatiza el mismo día que se conecta.',
         ],
       },
       {
@@ -295,7 +295,7 @@ const ES: Post[] = [
         ul: [
           'Por variable: enciende una salida según el valor de otra variable, mayor o menor a una referencia.',
           'Encendido programado: enciende y apaga dentro de un rango horario.',
-          'Intervalos múltiples: hasta 10 horarios en el día, cada uno con su duración, en los días que se elijan.',
+          'Intervalos múltiples: hasta 8 horarios en el día, cada uno con su duración, en los días que se elijan.',
           'Temporizador cíclico: tanto tiempo encendido y tanto apagado, repetido a lo largo del día.',
           'Multi-rango: la misma variable con otra referencia según el horario, hasta 6 rangos.',
           'Por pulsos: encendidos y apagados cortos, repetidos.',
@@ -751,7 +751,7 @@ const EN: Post[] = [
         p: 'Every reading is the last real value, unsmoothed. The temperature is 28, not “around 28”. That is the starting point, and it only holds if the hardware is your own and you know exactly what it measures, with which sensor and with what error.',
       },
       {
-        p: 'A Growcast device — Growcast, Growcast + or Growcast Industria — reads sensor modules and commands control modules. The sensor modules cover temperature and humidity, CO₂, pressure and substrate moisture; the control modules expose outputs: ventilation, pumps, extraction, climate control, whatever you connect. Each module is designed and built for one variable, with the sensing element chosen for its precision and its stability over time, not for its cost. A sensor that drifts half a degree per season turns every threshold into a guess.',
+        p: 'A Growcast device — Growcast, Growcast + or Growcast Industria — reads sensor modules and commands control modules. A sensor module usually reports several variables at once — temperature, humidity, CO₂, pressure, substrate moisture, pH and electrical conductivity, depending on the module; the control modules expose outputs: ventilation, pumps, extraction, climate control, whatever you connect. Each module is designed and built with the sensing element chosen for its precision and its stability over time, not for its cost. A sensor that drifts half a degree per season turns every threshold into a guess.',
       },
       {
         p: 'And where an industry already has a reference sensor, we do not reinvent it: we integrate it. The clearest case is precision growing, where irrigation is decided by what happens in the substrate. For that Growcast reads the TEROS 12 probe by METER Group, which measures volumetric water content, electrical conductivity and temperature in the same body: the probe that laboratories and that industry have already tested, and the one everything else is compared against. When a rule decides to irrigate because the substrate dropped below 45 %, that 45 % comes from an instrument the industry already trusts. The same logic holds for any sector: if the reference instrument exists, the platform reads it as one more variable.',
@@ -760,7 +760,7 @@ const EN: Post[] = [
         ul: [
           'Precision and stability of the sensing element before cost: the rule that runs at three in the morning is worth what the reading is worth.',
           'Reference probes where they exist, integrated like any other variable.',
-          'Each module measures one variable and reports it with its unit, range and type. A new sensor is seen, charted, alarmed and automated the same day it is connected.',
+          'A module reports each of its variables with its unit, range and type. A new module is seen, charted, alarmed and automated the same day it is connected.',
         ],
       },
       {
@@ -787,7 +787,7 @@ const EN: Post[] = [
         ul: [
           'By variable: turns an output on according to the value of another variable, above or below a reference.',
           'Scheduled: turns on and off inside a time range.',
-          'Multiple intervals: up to 10 times a day, each with its own duration, on the days you choose.',
+          'Multiple intervals: up to 8 times a day, each with its own duration, on the days you choose.',
           'Cyclic timer: so long on and so long off, repeated through the day.',
           'Multi-range: the same variable with a different reference by time of day, up to 6 ranges.',
           'Pulses: short on and off bursts, repeated.',
@@ -1243,7 +1243,7 @@ const PT: Post[] = [
         p: 'Cada leitura é o último valor real, sem suavizar. A temperatura é 28, não «cerca de 28». Esse é o ponto de partida, e só se sustenta se o hardware é próprio e se sabe exatamente o que mede, com que sensor e com que erro.',
       },
       {
-        p: 'Um dispositivo Growcast — Growcast, Growcast + ou Growcast Industria — lê módulos sensores e comanda módulos de controle. Os módulos sensores cobrem temperatura e umidade, CO₂, pressão e umidade de substrato; os de controle expõem saídas: ventilação, bombas, exaustão, climatização, o que se conectar. Cada módulo é projetado e fabricado para uma variável, com o elemento sensor escolhido pela sua precisão e pela sua estabilidade no tempo, não pelo custo. Um sensor que deriva meio grau por temporada transforma cada limiar em um chute.',
+        p: 'Um dispositivo Growcast — Growcast, Growcast + ou Growcast Industria — lê módulos sensores e comanda módulos de controle. Um módulo sensor costuma reportar várias variáveis ao mesmo tempo — temperatura, umidade, CO₂, pressão, umidade de substrato, pH e condutividade elétrica, conforme o módulo; os de controle expõem saídas: ventilação, bombas, exaustão, climatização, o que se conectar. Cada módulo é projetado e fabricado com o elemento sensor escolhido pela sua precisão e pela sua estabilidade no tempo, não pelo custo. Um sensor que deriva meio grau por temporada transforma cada limiar em um chute.',
       },
       {
         p: 'E onde uma indústria já tem um sensor de referência, não o reinventamos: nós o integramos. O caso mais claro é o cultivo de precisão, onde a irrigação se decide pelo que acontece no substrato. Para isso o Growcast lê a sonda TEROS 12 da METER Group, que mede conteúdo volumétrico de água, condutividade elétrica e temperatura no mesmo corpo: a sonda que os laboratórios e essa indústria já testaram, e contra a qual todo o resto é comparado. Quando uma regra decide irrigar porque o substrato caiu abaixo de 45 %, esses 45 % vêm de um instrumento no qual a indústria já confia. A mesma lógica vale para qualquer setor: se o instrumento de referência existe, a plataforma o lê como mais uma variável.',
@@ -1252,7 +1252,7 @@ const PT: Post[] = [
         ul: [
           'Precisão e estabilidade do elemento sensor antes do custo: a regra que roda às três da manhã vale o que vale a leitura.',
           'Sondas de referência onde existem, integradas como qualquer outra variável.',
-          'Cada módulo mede uma variável e a reporta com sua unidade, sua faixa e seu tipo. Um sensor novo é visto, plotado, alarmado e automatizado no mesmo dia em que é conectado.',
+          'Um módulo reporta cada uma das suas variáveis com sua unidade, sua faixa e seu tipo. Um módulo novo é visto, plotado, alarmado e automatizado no mesmo dia em que é conectado.',
         ],
       },
       {
@@ -1279,7 +1279,7 @@ const PT: Post[] = [
         ul: [
           'Por variável: liga uma saída conforme o valor de outra variável, maior ou menor que uma referência.',
           'Acionamento programado: liga e desliga dentro de uma faixa horária.',
-          'Intervalos múltiplos: até 10 horários no dia, cada um com sua duração, nos dias escolhidos.',
+          'Intervalos múltiplos: até 8 horários no dia, cada um com sua duração, nos dias escolhidos.',
           'Temporizador cíclico: tanto tempo ligado e tanto desligado, repetido ao longo do dia.',
           'Multifaixa: a mesma variável com outra referência conforme o horário, até 6 faixas.',
           'Por pulsos: acionamentos curtos, repetidos.',

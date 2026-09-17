@@ -22,7 +22,34 @@ const FOCUS_NODES: Record<Exclude<Focus, 'center'>, string[]> = {
   leds: ['placa-leds PCB.step'],
 }
 
+/** three's loader renames nodes the way PropertyBinding wants them (spaces to `_`, no dots, brackets, colons or slashes), so the CAD names are looked up the same way. */
+const nodeName = (cad: string) => cad.replace(/\s/g, '_').replace(/[[\].:/]/g, '')
+
 const LIME = new THREE.Color('#cad86e')
+
+/**
+ * The CAD export's untextured materials come out with a white base colour
+ * (Blender's node shaders don't survive glTF), which leaves the RJ45s and the
+ * screws flat white, as if unpainted; and the optimizer merges materials
+ * that are identical, so all the white metals become one and the Ethernet
+ * jack's grey body and its two link lamps share a name with other white
+ * parts. Restyled here: steel by material name, and the Ethernet jack's
+ * other parts by their order under its node (shield, green lamp, yellow
+ * lamp, plastic body). Everything else in the export is black plastic.
+ */
+type Style = Partial<THREE.MeshStandardMaterial>
+const STEEL: Style = { color: new THREE.Color('#3e4146'), metalness: 1, roughness: 0.5 }
+const RESTYLE: [RegExp, Style][] = [[/^Pointiness Metal/, STEEL]]
+const ETHERNET = 'COMPOUND.012'
+const ETHERNET_PARTS: (Style | null)[] = [
+  null, // the shield: steel by material, above
+  { color: new THREE.Color('#1f6b2c'), metalness: 0, roughness: 0.4 },
+  { color: new THREE.Color('#9a7a1e'), metalness: 0, roughness: 0.4 },
+  { color: new THREE.Color('#0e0e10'), metalness: 0, roughness: 0.85 },
+]
+const restyle = (mesh: THREE.Mesh, style: Style) => {
+  mesh.material = Object.assign((mesh.material as THREE.MeshStandardMaterial).clone(), style)
+}
 
 function useDevice() {
   const { scene } = useGLTF(deviceUrl, false, true)
@@ -55,7 +82,15 @@ function useDevice() {
         const m = src.clone()
         mesh.material = m
         lit.push(m)
+      } else {
+        const style = RESTYLE.find(([re]) => re.test(src.name))?.[1]
+        if (style) restyle(mesh, style)
       }
+    })
+    // a multi-primitive mesh loads as a group of meshes, one per primitive, in order
+    byName.get(nodeName(ETHERNET))?.children.forEach((c, i) => {
+      const style = ETHERNET_PARTS[i]
+      if (style && (c as THREE.Mesh).isMesh) restyle(c as THREE.Mesh, style)
     })
     for (const m of lit) {
       m.emissive = LIME.clone()
@@ -78,7 +113,7 @@ function useDevice() {
       const tmp = new THREE.Vector3()
       let n = 0
       for (const name of FOCUS_NODES[key]) {
-        const node = byName.get(name)
+        const node = byName.get(nodeName(name))
         if (!node) continue
         v.add(node.getWorldPosition(tmp))
         n++

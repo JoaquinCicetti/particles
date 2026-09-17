@@ -206,25 +206,6 @@
   }
 }
 
-/* ── skip link ── */
-.site-skip {
-  position: fixed;
-  top: 0.6rem;
-  left: 0.6rem;
-  z-index: 100;
-  padding: 0.6rem 0.9rem;
-  background: var(--brand);
-  color: var(--bg);
-  border-radius: var(--radius);
-  font-size: 0.8rem;
-  text-decoration: none;
-  transform: translateY(-200%);
-}
-
-.site-skip:focus-visible {
-  transform: none;
-}
-
 /* ── mobile menu: the same sheet, grouped; taller than a phone, so it scrolls
    inside the backdrop's padding (1.5rem each side) and its safe areas ── */
 .dialog.sheet {
@@ -1183,7 +1164,7 @@
 
 .blog-template figcaption {
   margin: 0;
-  padding: 0.9rem 1.1rem 1rem;
+  padding: 0.7rem 0.9rem 0.8rem;
   border-top: 1px solid var(--brand-faint);
 }
 

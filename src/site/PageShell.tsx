@@ -1,7 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react'
-import { useIntl } from 'react-intl'
 import { useReveal } from '../hardware/scroll'
-import { M } from '../i18n/messages'
 import ContactDialog from '../ui/ContactDialog'
 import SiteFooter from './SiteFooter'
 import SiteMenu from './SiteMenu'
@@ -28,7 +26,6 @@ type Props = {
  * headings read the same everywhere.
  */
 export default function PageShell({ title, description, className = '', footer = true, children }: Props) {
-  const t = useIntl().formatMessage
   const page = useRef<HTMLDivElement>(null)
   const [contactOpen, setContactOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -43,9 +40,6 @@ export default function PageShell({ title, description, className = '', footer =
   return (
     <ContactCtx.Provider value={openContact}>
       <div className={`hw ${className}`.trim()} ref={page}>
-        <a className="site-skip" href="#main">
-          {t(M.siteSkip)}
-        </a>
         <SiteNav onContact={openContact} onMenu={openMenu} menuOpen={menuOpen} />
         <main id="main">{children}</main>
         {footer && <SiteFooter />}

@@ -56,10 +56,12 @@ export default function PlanningMock() {
     }
   }, [near, reduced])
 
+  // the third task is always in the layout, hidden until it is added: the
+  // list must not change height while the page scrolls past (it jumped)
   const tasks = [
     { msg: S.planTask1, time: '15:15', Icon: SprayCan, tone: 'info', done: step >= 1 },
     { msg: S.planTask2, time: '15:44', Icon: Sparkles, tone: 'success', done: false },
-    ...(step >= 2 ? [{ msg: S.planTask3, time: '16:20', Icon: Filter, tone: 'brand', done: false, fresh: true }] : []),
+    { msg: S.planTask3, time: '16:20', Icon: Filter, tone: 'brand', done: false, fresh: step >= 2, pending: step < 2 },
   ]
 
   return (
@@ -145,8 +147,8 @@ export default function PlanningMock() {
             </Button>
           </div>
           <div className="sw-tasks">
-            {tasks.map(({ msg, time, Icon, tone, done, fresh }) => (
-              <Card className={`sw-card sw-row sw-task${done ? ' is-done' : ''}${fresh ? ' is-fresh' : ''}`} key={msg.id}>
+            {tasks.map(({ msg, time, Icon, tone, done, fresh, pending }) => (
+              <Card className={`sw-card sw-row sw-task${done ? ' is-done' : ''}${fresh ? ' is-fresh' : ''}${pending ? ' is-pending' : ''}`} key={msg.id}>
                 <span className={`sw-row-icon is-${tone}`}>
                   <Icon aria-hidden />
                 </span>

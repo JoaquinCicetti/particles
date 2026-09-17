@@ -17,11 +17,14 @@
   font-family: var(--body);
 }
 
-/* the fine lime dot grid from the home page's solutions section, fixed behind
-   the page so the panes blur the same grid wherever they are */
+/* the fine lime dot grid from the home page's solutions section, behind the
+   whole page. Absolute over the page, not fixed: a fixed layer under sticky
+   stages is the one thing that stayed painted on iOS while the rest of the
+   page blanked or stuck on a fast scroll — and the glass panes bend the
+   passing dots either way */
 .hw::before {
   content: '';
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
@@ -116,12 +119,99 @@
 /* the frame: a plain liquid-glass pane (quick-liquid, see GlassFrame) with
    the object inside — no light, no frost. The engine paints its lens, rim and
    shadow layers itself and wraps the children in `.ql-content`, which is
-   stretched over the pane here so the media keeps the whole frame. A little
-   shorter than the room, so the pane sits centred under the nav. */
-.hw-frame {
+   stretched over the pane here so the media keeps the whole frame. The wrap
+   sizes it, a little shorter than the room, so the pane sits centred under
+   the nav, and holds the lights behind it. */
+.hw-frame-wrap {
   position: relative;
   width: 100%;
   height: min(72vh, 680px);
+}
+
+.hw-frame {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+/* the lights behind the pane: three soft pools, painted under the glass so
+   the pane refracts them. Each drifts with the stage's scroll (`--p`, 0 → 1,
+   set on the stage by useStageProgress) along its own path, so they cross the
+   pane and pass over one another; the layer is isolated and the pools add
+   (plus-lighter), so where two overlap the light sums, as waves do. Their
+   faint rings are what makes the crossing read: two ring sets over each
+   other beat into interference fringes that travel as the pools slide. Only
+   transforms change on scroll, so nothing here repaints. */
+.hw-lights {
+  position: absolute;
+  inset: -12%;
+  z-index: 0;
+  isolation: isolate;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hw-lights i {
+  --x: 0%;
+  --y: 0%;
+  --dx: 0%;
+  --dy: 0%;
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  mix-blend-mode: plus-lighter;
+  will-change: transform;
+  transform: translate3d(calc(var(--x) + var(--p, 0) * var(--dx)), calc(var(--y) + var(--p, 0) * var(--dy)), 0);
+  background:
+    repeating-radial-gradient(circle, rgba(255, 255, 255, 0) 0 11px, rgba(255, 255, 255, 0.04) 11px 13px, rgba(255, 255, 255, 0) 13px 24px),
+    radial-gradient(circle, var(--c1) 0%, var(--c2) 26%, var(--c3) 48%, transparent 66%);
+  /* the rings fade out with the pool: masked by the same falloff */
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.7) 40%, transparent 66%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.7) 40%, transparent 66%);
+}
+
+/* lime, top left, rolling down the pane's left side as the stage scrolls */
+.hw-lights i:nth-child(1) {
+  --c1: rgba(226, 236, 156, 0.5);
+  --c2: rgba(202, 216, 110, 0.3);
+  --c3: rgba(202, 216, 110, 0.08);
+  --dx: 14%;
+  --dy: 70%;
+  width: 82%;
+  left: -26%;
+  top: -22%;
+}
+
+/* pale, bottom right, climbing the right side to meet the first mid-stage */
+.hw-lights i:nth-child(2) {
+  --c1: rgba(246, 250, 220, 0.46);
+  --c2: rgba(238, 247, 180, 0.26);
+  --c3: rgba(226, 236, 156, 0.06);
+  --dx: -16%;
+  --dy: -84%;
+  width: 72%;
+  right: -22%;
+  bottom: -18%;
+}
+
+/* white, low and centred, drifting across behind the object */
+.hw-lights i:nth-child(3) {
+  --c1: rgba(255, 255, 255, 0.3);
+  --c2: rgba(255, 255, 255, 0.14);
+  --c3: rgba(255, 255, 255, 0.03);
+  --dx: -70%;
+  --dy: -26%;
+  width: 54%;
+  left: 40%;
+  top: 56%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* the lights hold mid-stage, where the pools meet */
+  .hw-lights {
+    --p: 0.5;
+  }
 }
 
 .hw-frame > .ql-content {
@@ -679,7 +769,7 @@
   }
 
   /* the glass tile: the copy passing under it bends through the pane */
-  .hw-frame {
+  .hw-frame-wrap {
     width: var(--hw-tile);
     height: var(--hw-tile);
   }

@@ -19,7 +19,7 @@ Growcast se construyó sobre tres capas, y cada una vale lo que vale la de abajo
 
 Cada lectura es el último valor real, sin suavizar. La temperatura es 28, no «alrededor de 28». Ese es el punto de partida, y solo se sostiene si el hardware es tuyo y sabes qué mide.
 
-Un dispositivo Growcast (Growcast, Growcast+ o Growcast Industria) lee módulos de sensado y comanda módulos de control. Los de sensado cubren temperatura y humedad, CO2, presión, humedad de sustrato y sondas de sustrato como la TEROS 12 (temperatura, contenido volumétrico de agua y conductividad eléctrica). Los de control exponen salidas: luz, riego, extractor, deshumidificador, lo que conectes.
+Un dispositivo Growcast (Growcast, Growcast+ o Growcast Industria) lee módulos de sensado y comanda módulos de control. Un módulo de sensado suele reportar varias variables a la vez (temperatura, humedad, CO2, presión, humedad de sustrato, pH, conductividad eléctrica, según el módulo), y hay sondas de sustrato como la TEROS 12 (temperatura, contenido volumétrico de agua y conductividad eléctrica). Los de control exponen salidas: luz, riego, extractor, deshumidificador, lo que conectes.
 
 Todo lo que entra o sale del equipo se representa igual: como una variable con unidad, rango y tipo, analógica o digital. Esa abstracción única es lo que permite que un sensor nuevo se vea, se grafique, se alarme y se automatice el mismo día que se conecta, sin una pantalla a medida.
 

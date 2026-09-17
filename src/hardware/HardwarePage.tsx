@@ -118,18 +118,53 @@ function Chips({ chips, className = 'sol-chips' }: { chips: Chip[]; className?: 
 }
 
 /**
+ * The big pane's optics: the engine's lens is a curved band along the edge
+ * with a flat face inside it, so the band is opened to its widest (256px,
+ * the engine's cap, near half the pane) and thickened — the whole face is a
+ * lens, and what passes behind it (the dot grid, the copy on one column)
+ * warps wherever it is, not only at the rim — with more shift and more
+ * dispersion. The bezel's specular sheen is off: the engine draws it as a
+ * ring 45 % of the bezel wide with a hard inner edge, which at this width
+ * reads as a box in the middle of the pane. The hairline rim stays. The
+ * corner tile keeps the default: a lens that size would tear the copy
+ * passing under it.
+ */
+const FRAME_GLASS = {
+  bezelWidth: 256,
+  thickness: 56,
+  refractionStrength: 40,
+  chromaticAberration: 0.5,
+  dispersionMode: 'exact',
+  specularStrength: 0,
+} as const
+
+/**
  * The media's container: the site's liquid-glass pane (ui/glass) with the
- * object inside. A big pane beside the copy; a corner tile on one column. On
- * iOS it is the previous look: the spotlight behind the object, and on one
- * column a frosted tile.
+ * object inside, over a layer of soft lights that drift with the stage's
+ * scroll (`--p`, set by useStageProgress) at their own rates, so they pass
+ * through the pane's lens and over one another. A big pane beside the copy; a
+ * corner tile on one column. The lights are the wide layout's only: the
+ * tile is small and keeps the default optics, and phones have less GPU to
+ * spend on a backdrop that changes every scroll frame. On iOS it is the
+ * previous look: the spotlight behind the object, and on one column a
+ * frosted tile — no lights either.
  */
 function GlassFrame({ children }: { children: ReactNode }) {
   const tile = useMedia(ONE_COLUMN)
   return (
-    <Glass className="hw-frame" radius={tile ? 22 : 36}>
-      {IOS && <div className="hw-glow" aria-hidden />}
-      {children}
-    </Glass>
+    <div className="hw-frame-wrap">
+      {!IOS && !tile && (
+        <div className="hw-lights" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </div>
+      )}
+      <Glass className="hw-frame" radius={tile ? 22 : 36} config={tile ? undefined : FRAME_GLASS}>
+        {IOS && <div className="hw-glow" aria-hidden />}
+        {children}
+      </Glass>
+    </div>
   )
 }
 

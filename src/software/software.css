@@ -59,7 +59,7 @@
   --a: 0;
   --r: 0deg;
 }
-.sw-pin {
+.sw-stage .sw-pin {
   /* the cards may overhang the column; nothing clips them */
   overflow: visible;
   z-index: 1;
@@ -740,6 +740,10 @@
 }
 .sw-stage.is-static .sw-fc-bob {
   animation: none;
+}
+/* off screen (FlyingCards): the levitation pauses */
+.sw-stage.is-off .sw-fc-bob {
+  animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
   .sw-caret,
@@ -1919,6 +1923,10 @@
 .sw .sw-tasks .sw-card {
   width: min(100%, 17rem);
 }
+/* the task not yet added keeps its room (see PlanningMock) */
+.sw .sw-tasks .sw-task.is-pending {
+  visibility: hidden;
+}
 .sw .sw-tasks .sw-card {
   flex-direction: row;
   align-items: center;
@@ -2355,12 +2363,17 @@
    The cluster stays the desktop one, pinned edge to edge at the bottom on an
    opaque ground (so the copy slides under it and disappears, nothing of it
    showing at the sides); the scene is a fixed 640px frame scaled to the
-   column, and the beats follow close together, ending with room for the pin. */
+   column, and the beats follow close together, ending with room for the pin.
+   These override hardware.css's one-column .hw-pin/.hw-beats rules (height:
+   auto, padding), so they carry the stage in the selector: the two files
+   are separate chunks and which one lands last in the cascade depends on
+   load order — direct on /software, WebKit resolved them the other way
+   round and the pin had no height. */
 @media (max-width: 960px) {
   .sw-stage {
     --sw-pin: max(240px, 32dvh);
   }
-  .sw-pin {
+  .sw-stage .sw-pin {
     z-index: 3;
     height: var(--sw-pin);
     margin: 0 -1.25rem;
@@ -2383,8 +2396,7 @@
     perspective: 1200px;
     perspective-origin: 50% 45%;
   }
-  .sw-beats,
-  .sw-stage.is-flip .sw-beats {
+  .sw-stage .sw-beats {
     padding-bottom: calc(var(--sw-pin) + 2rem);
   }
   .sw-glow {
