@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { useTheme } from '../../lib/theme'
 import { useIntl } from 'react-intl'
 import { init, use as register, type ComposeOption, type ECharts } from 'echarts/core'
 import { LineChart, RadarChart, type LineSeriesOption, type RadarSeriesOption } from 'echarts/charts'
@@ -20,13 +21,15 @@ register([LineChart, RadarChart, GridComponent, MarkLineComponent, RadarComponen
 type Option = ComposeOption<LineSeriesOption | RadarSeriesOption | GridComponentOption | RadarComponentOption>
 type Build = (color: (css: string) => string, font: string) => Option
 
-const GRID = 'rgba(242, 242, 246, 0.07)'
+const GRID = 'hsl(var(--foreground) / 0.07)'
 const AXIS = 'var(--dz-text-2)'
 
 /** One echarts instance on a div: built once, re-optioned when `build` changes, resized with its box. */
 function EChart({ build, className }: { build: Build; className: string }) {
   const box = useRef<HTMLDivElement>(null)
   const chart = useRef<ECharts | null>(null)
+  // the probe below reads the tokens as they are: a theme change is a rebuild
+  const theme = useTheme()
 
   useEffect(() => {
     const el = box.current
@@ -57,7 +60,7 @@ function EChart({ build, className }: { build: Build; className: string }) {
     const option = build(color, getComputedStyle(el).fontFamily)
     probe.remove()
     chart.current.setOption({ animation: false, ...option }, { notMerge: true })
-  }, [build])
+  }, [build, theme])
 
   return <div ref={box} className={className} />
 }
@@ -76,14 +79,14 @@ const scale = (min: number, max: number) => ({ type: 'value' as const, min, max,
 
 const hiddenX = (min: number, max: number) => ({ type: 'value' as const, min, max, show: false })
 
-const splitLines = { show: true, lineStyle: { color: GRID } }
+const splitLines = (c: (css: string) => string) => ({ show: true, lineStyle: { color: c(GRID) } })
 
 /** Dinámicas: temperature, humidity and CO₂, each on its own scale; the dehumidifier as a step over the full height (off at the floor, on at the top), as in Analítica. */
 const buildDynamics: Build = (c) => ({
   grid: { top: 6, right: 4, bottom: 0, left: 4 },
   xAxis: hiddenX(0, DYNAMICS.length - 1),
   yAxis: [
-    { ...scale(20, 30), show: true, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false }, splitNumber: 4, splitLine: splitLines },
+    { ...scale(20, 30), show: true, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false }, splitNumber: 4, splitLine: splitLines(c) },
     scale(50, 80),
     scale(500, 1200),
     scale(-0.04, 1.04),
@@ -182,9 +185,9 @@ export function CycleRadar() {
           indicator: RADAR.map((r) => ({ name: t(RADAR_LABELS[r.k as keyof typeof RADAR_LABELS]), max: 100 })),
           axisName: { color: c(AXIS), fontSize: 7, fontFamily: font },
           axisNameGap: 4,
-          splitLine: { lineStyle: { color: 'rgba(242, 242, 246, 0.1)' } },
+          splitLine: { lineStyle: { color: c('hsl(var(--foreground) / 0.1)') } },
           splitArea: { show: false },
-          axisLine: { lineStyle: { color: 'rgba(242, 242, 246, 0.1)' } },
+          axisLine: { lineStyle: { color: c('hsl(var(--foreground) / 0.1)') } },
         },
         series: [
           {
@@ -233,7 +236,7 @@ export function AnalyticsLines({ domain = [9, 15], compact = false }: { domain?:
           },
         },
         yAxis: [
-          { ...scale(50, 85), show: true, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false }, splitNumber: 4, splitLine: splitLines },
+          { ...scale(50, 85), show: true, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false }, splitNumber: 4, splitLine: splitLines(c) },
           scale(20, 32),
           scale(600, 1400),
           scale(0, 2.4),
@@ -278,7 +281,7 @@ const buildCycleEnvironment: Build = (c, font) => ({
     },
   },
   yAxis: [
-    { ...scale(20, 28), show: true, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false }, splitNumber: 4, splitLine: splitLines },
+    { ...scale(20, 28), show: true, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false }, splitNumber: 4, splitLine: splitLines(c) },
     scale(54, 78),
   ],
   series: [

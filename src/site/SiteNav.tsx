@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router'
 import { M } from '../i18n/messages'
 import ContactCta from '../ui/ContactCta'
 import LangPicker from '../ui/LangPicker'
+import ThemeToggle from '../ui/ThemeToggle'
 import { CONTACT_LINK, SITE_GROUPS, groupAt } from './sitemap'
 import './site.css'
 
@@ -101,6 +102,7 @@ export default function SiteNav({ onContact, onMenu, menuOpen, home }: Props) {
       )}
 
       <div className="nav-right">
+        <ThemeToggle />
         <LangPicker />
         <ContactCta variant="nav" onClick={onContact} />
         <button

@@ -3,6 +3,7 @@ import { useIntl } from 'react-intl'
 import { Link } from 'react-router'
 import { M } from '../i18n/messages'
 import LangPicker from '../ui/LangPicker'
+import ThemeToggle from '../ui/ThemeToggle'
 import LegalLinks from '../ui/LegalLinks'
 import { CONTACT_LINK, SITE_GROUPS } from './sitemap'
 
@@ -99,6 +100,7 @@ export default function SiteMenu({ open, onClose }: { open: boolean; onClose: ()
         </nav>
         <LegalLinks className="sheet-legal" />
         <div className="sheet-lang">
+          <ThemeToggle />
           <LangPicker />
         </div>
         <button type="button" className="sheet-close" onClick={onClose}>

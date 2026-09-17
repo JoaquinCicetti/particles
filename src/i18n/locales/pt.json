@@ -533,5 +533,7 @@
   "blog.level": "{level, select, basic {Básico} intermediate {Intermediário} other {Avançado}}",
   "blog.levelAll": "Todas",
   "blog.levelFilter": "Filtrar por nível",
-  "blog.before": "Nota avançada. Supõe conhecidas as peças de uma automação; para uma primeira leitura, convém começar por:"
+  "blog.before": "Nota avançada. Supõe conhecidas as peças de uma automação; para uma primeira leitura, convém começar por:",
+  "site.theme.light": "Tema claro",
+  "site.theme.dark": "Tema escuro"
 }

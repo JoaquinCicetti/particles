@@ -7,7 +7,7 @@
 
 .hw {
   --hw-gutter: var(--gutter, clamp(1.5rem, 6vw, 6rem));
-  --hw-dots: radial-gradient(rgba(202, 216, 110, 0.2) 1px, transparent 1.4px);
+  --hw-dots: radial-gradient(hsl(var(--primary) / 0.2) 1px, transparent 1.4px);
   --hw-nav: calc(4.4rem + env(safe-area-inset-top));
   position: relative;
   isolation: isolate;
@@ -40,7 +40,7 @@
   line-height: 1.05;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  text-shadow: var(--scene-shadow, 0 1px 3px rgba(16, 16, 20, 0.95));
+  text-shadow: var(--scene-shadow, 0 1px 3px hsl(var(--background) / 0.95));
 }
 
 .hw-h2 {
@@ -164,7 +164,7 @@
   will-change: transform;
   transform: translate3d(calc(var(--x) + var(--p, 0) * var(--dx)), calc(var(--y) + var(--p, 0) * var(--dy)), 0);
   background:
-    repeating-radial-gradient(circle, rgba(255, 255, 255, 0) 0 11px, rgba(255, 255, 255, 0.04) 11px 13px, rgba(255, 255, 255, 0) 13px 24px),
+    repeating-radial-gradient(circle, hsl(var(--foreground) / 0) 0 11px, hsl(var(--foreground) / 0.04) 11px 13px, hsl(var(--foreground) / 0) 13px 24px),
     radial-gradient(circle, var(--c1) 0%, var(--c2) 26%, var(--c3) 48%, transparent 66%);
   /* the rings fade out with the pool: masked by the same falloff */
   -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.7) 40%, transparent 66%);
@@ -173,9 +173,9 @@
 
 /* lime, top left, rolling down the pane's left side as the stage scrolls */
 .hw-lights i:nth-child(1) {
-  --c1: rgba(226, 236, 156, 0.5);
-  --c2: rgba(202, 216, 110, 0.3);
-  --c3: rgba(202, 216, 110, 0.08);
+  --c1: hsl(var(--brand-bright-hsl) / 0.5);
+  --c2: hsl(var(--primary) / 0.3);
+  --c3: hsl(var(--primary) / 0.08);
   --dx: 14%;
   --dy: 70%;
   width: 82%;
@@ -185,9 +185,9 @@
 
 /* pale, bottom right, climbing the right side to meet the first mid-stage */
 .hw-lights i:nth-child(2) {
-  --c1: rgba(246, 250, 220, 0.46);
-  --c2: rgba(238, 247, 180, 0.26);
-  --c3: rgba(226, 236, 156, 0.06);
+  --c1: hsl(var(--brand-bright-hsl) / 0.46);
+  --c2: hsl(var(--brand-bright-hsl) / 0.26);
+  --c3: hsl(var(--brand-bright-hsl) / 0.06);
   --dx: -16%;
   --dy: -84%;
   width: 72%;
@@ -198,8 +198,8 @@
 /* white, low and centred, drifting across behind the object */
 .hw-lights i:nth-child(3) {
   --c1: rgba(255, 255, 255, 0.3);
-  --c2: rgba(255, 255, 255, 0.14);
-  --c3: rgba(255, 255, 255, 0.03);
+  --c2: hsl(var(--foreground) / 0.14);
+  --c3: hsl(var(--foreground) / 0.03);
   --dx: -70%;
   --dy: -26%;
   width: 54%;
@@ -233,10 +233,10 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(238, 247, 180, 0.9) 0%,
-    rgba(226, 236, 156, 0.72) 22%,
-    rgba(202, 216, 110, 0.34) 40%,
-    rgba(202, 216, 110, 0.07) 56%,
+    hsl(var(--brand-bright-hsl) / 0.9) 0%,
+    hsl(var(--brand-bright-hsl) / 0.72) 22%,
+    hsl(var(--primary) / 0.34) 40%,
+    hsl(var(--primary) / 0.07) 56%,
     transparent 66%
   );
   filter: blur(20px);
@@ -249,7 +249,7 @@
   position: absolute;
   inset: 24%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.4) 34%, rgba(255, 255, 255, 0.1) 56%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.4) 34%, hsl(var(--foreground) / 0.1) 56%, transparent 70%);
   filter: blur(14px);
 }
 
@@ -494,7 +494,7 @@
   max-width: 30rem;
   margin: 1.6rem 0 0;
   border: 1px solid var(--brand-faint);
-  background: rgba(19, 19, 23, 0.55);
+  background: hsl(var(--background) / 0.55);
 }
 
 .hw-spec {
@@ -780,13 +780,13 @@
     overflow: hidden;
     border-radius: 1.4rem;
     background:
-      linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 55%, rgba(202, 216, 110, 0.05)),
-      rgba(19, 19, 23, 0.5);
+      linear-gradient(160deg, hsl(var(--foreground) / 0.1), hsl(var(--foreground) / 0.02) 55%, hsl(var(--primary) / 0.05)),
+      hsl(var(--background) / 0.5);
     backdrop-filter: blur(18px) saturate(1.3);
     -webkit-backdrop-filter: blur(18px) saturate(1.3);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid hsl(var(--foreground) / 0.14);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 1px 0 hsl(var(--foreground) / 0.18),
       inset 0 -1px 0 rgba(0, 0, 0, 0.3),
       0 18px 40px rgba(0, 0, 0, 0.5);
   }

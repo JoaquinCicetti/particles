@@ -29,6 +29,13 @@
          still writes the hash as you travel (see setSection). Every other page
          (/solutions#silos, /faq#software) keeps its fragment: the router
          scrolls to it once the page is in. -->
+    <!-- the theme, before the first paint: dark unless the reader chose light
+         (lib/theme keeps the choice in localStorage) -->
+    <script>
+      try {
+        if (localStorage.getItem('gc_theme') === 'light') document.documentElement.classList.remove('dark')
+      } catch (e) {}
+    </script>
     <script>
       if (location.hash && location.pathname.replace(/\/+$/, '') === '') {
         history.replaceState(null, '', location.pathname + location.search)

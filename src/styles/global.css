@@ -3,11 +3,14 @@
 @tailwind utilities;
 
 /* The shadcn token contract, copied from the app so a component moved between
-   the two repos lands on identical values. The site runs dark-only: <html> is
-   stamped `class="dark"`, and the :root block is the app's light theme kept
-   verbatim so the contract stays a faithful copy rather than a fork. */
+   the two repos lands on identical values: :root is the app's light theme,
+   `.dark` its dark one. The site is dark by default (<html class="dark">,
+   see index.html) and the header's ThemeToggle (lib/theme) removes the class
+   for the light theme. The 3D story's chrome and the designer stay `.dark`
+   whatever the choice: both are built on a dark scene. */
 @layer base {
   :root {
+    color-scheme: light;
     --background: 60 6% 88%;
     --foreground: 240 10% 3.9%;
     --card: 60 20% 99%;
@@ -28,12 +31,19 @@
     --warning-foreground: 38 92% 12%;
     --info: 200 75% 42%;
     --info-foreground: 200 75% 12%;
+    --assigned: 270 45% 50%;
+    --assigned-foreground: 270 40% 98%;
     --success: 145 65% 35%;
     --success-foreground: 145 65% 12%;
+    --pro: 192 100% 34%;
+    --pro-foreground: 0 0% 100%;
+    --pro-gradient: linear-gradient(135deg, #00a3c4, #48a2b4, #70b7c5);
+    --overlay: 60 8% 5%;
     --border: 60 6% 70%;
     --input: 60 6% 60%;
     --ring: 74 60% 44%;
     --radius: 0.5rem;
+    --chart-1: 68 58% 56%;
     --chart-2: 25 95% 53%;
     --chart-3: 270 60% 60%;
     --chart-4: 200 80% 50%;
@@ -43,9 +53,27 @@
     --chart-8: 320 60% 55%;
     --chart-9: 220 55% 55%;
     --chart-10: 15 70% 50%;
+    --sidebar-background: 60 6% 85%;
+    --sidebar-foreground: 240 6% 28%;
+    --sidebar-primary: 74 60% 44%;
+    --sidebar-primary-foreground: 68 58% 13%;
+    --sidebar-accent: 60 6% 78%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 60 6% 70%;
+    --sidebar-ring: 74 60% 44%;
+    /* the site's own, light: the grounds the mocks and figures sit on (the
+       stage a shade lighter than the page, the panel the card), the lime's
+       bright and hover faces deepened so they hold on a light ground */
+    --surface-0: 60 6% 92%;
+    --surface-1: 60 10% 95%;
+    --surface-2: 60 20% 99%;
+    --surface-3: 60 6% 86%;
+    --brand-bright-hsl: 74 60% 32%;
+    --brand-hover-hsl: 74 60% 38%;
   }
 
   .dark {
+    color-scheme: dark;
     --background: 240 6% 12%;
     --foreground: 0 0% 95%;
     --card: 240 6% 15%;
@@ -66,11 +94,18 @@
     --warning-foreground: 38 92% 12%;
     --info: 200 75% 60%;
     --info-foreground: 200 75% 12%;
+    --assigned: 270 50% 72%;
+    --assigned-foreground: 270 55% 13%;
     --success: 145 60% 55%;
     --success-foreground: 145 65% 12%;
+    --pro: 188 78% 62%;
+    --pro-foreground: 195 100% 10%;
+    --pro-gradient: linear-gradient(135deg, #5bb0bd, #6cb8c4, #9decf9);
+    --overlay: 240 8% 4%;
     --border: 240 6% 20%;
     --input: 240 6% 20%;
     --ring: 68 58% 64%;
+    --chart-1: 68 58% 64%;
     --chart-2: 25 95% 60%;
     --chart-3: 270 60% 65%;
     --chart-4: 200 80% 60%;
@@ -80,6 +115,23 @@
     --chart-8: 320 60% 65%;
     --chart-9: 220 55% 65%;
     --chart-10: 15 70% 60%;
+    --sidebar-background: 240 6% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 68 58% 64%;
+    --sidebar-primary-foreground: 68 58% 15%;
+    --sidebar-accent: 240 6% 18%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 6% 18%;
+    --sidebar-ring: 68 58% 64%;
+    /* the site's own, dark: the greys the mocks were drawn on (hsl(var(--surface-0)),
+       hsl(var(--surface-1)), hsl(var(--surface-2)), hsl(var(--surface-3))) and the lime's bright (var(--brand-bright)) and hover
+       (var(--brand-hover)) faces */
+    --surface-0: 240 7% 8%;
+    --surface-1: 240 8% 10%;
+    --surface-2: 240 8% 14%;
+    --surface-3: 240 7% 16%;
+    --brand-bright-hsl: 68 78% 84%;
+    --brand-hover-hsl: 68 50% 55%;
   }
 }
 
@@ -129,16 +181,19 @@
   padding: 0;
 }
 
-:root {
+/* on :root AND on every `.dark` element: a custom property resolves its var()s
+   where it is declared, so a forced-dark island (the 3D story's chrome, the
+   designer) needs these re-derived from its own triplets, not :root's */
+:root,
+.dark {
   --bg: hsl(var(--background));
   --fg: hsl(var(--foreground));
-  --fg-dim: rgba(242, 242, 246, 0.86);
+  --fg-dim: hsl(var(--foreground) / 0.86);
   --brand: hsl(var(--primary));
-  --brand-bright: #eef7b4;
-  --brand-hover: #b4c455; /* the brand lime, a touch deeper */
-  --brand-dim: rgba(202, 216, 110, 0.35);
-  --brand-faint: rgba(202, 216, 110, 0.14);
-  --radius: 0.5rem; /* shadcn-style corner radius */
+  --brand-bright: hsl(var(--brand-bright-hsl));
+  --brand-hover: hsl(var(--brand-hover-hsl)); /* the brand lime, a touch deeper */
+  --brand-dim: hsl(var(--primary) / 0.35);
+  --brand-faint: hsl(var(--primary) / 0.14);
   /* horizontal room the side index panel + rail take on the right, so floating
      chrome can stay clear of them at any viewport width */
   --rail-reserve: calc(clamp(1.2rem, 2.6vw, 2.4rem) + 1.6rem + 11.5rem);
@@ -151,18 +206,19 @@
 
 /* The tool register (src/components/tool): the app's dense form screens.
    Three grounds (screen, card, input well), one hairline, lime only on a
-   selected chip, an ON switch and a focused input. */
+   selected chip, an ON switch and a focused input. On the tokens, so the
+   screen follows the theme. */
 .tool {
-  --tool-ground: #131316;
-  --tool-card: #1f1f23;
-  --tool-well: #17171b;
-  --tool-hover: #232329;
-  --tool-line: rgba(255, 255, 255, 0.08);
-  --tool-muted: rgba(242, 242, 246, 0.62);
-  --tool-sep: rgba(255, 255, 255, 0.35);
-  --tool-off: #3a3a41;
-  --tool-thumb: #3a4018;
-  --tool-ink: #373c10;
+  --tool-ground: hsl(var(--surface-0));
+  --tool-card: hsl(var(--surface-2));
+  --tool-well: hsl(var(--surface-1));
+  --tool-hover: hsl(var(--surface-3));
+  --tool-line: hsl(var(--foreground) / 0.08);
+  --tool-muted: hsl(var(--foreground) / 0.62);
+  --tool-sep: hsl(var(--foreground) / 0.35);
+  --tool-off: hsl(var(--input));
+  --tool-thumb: hsl(var(--accent));
+  --tool-ink: hsl(var(--primary-foreground));
   --dur-fast: 0.15s;
   --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   font-family: var(--body);
@@ -223,6 +279,9 @@ body {
   inset: 0;
   pointer-events: none;
   z-index: 10;
+  /* its own colour, not the body's: the overlay is a forced-dark island over
+     the story (see Overlay), and the theme's text colour must not leak in */
+  color: var(--fg);
 }
 
 .kicker {
@@ -233,7 +292,7 @@ body {
   letter-spacing: 0.42em;
   color: var(--brand-bright);
   margin-bottom: 1.4rem;
-  text-shadow: 0 1px 3px rgba(28, 28, 32, 0.95);
+  text-shadow: 0 1px 3px hsl(var(--background) / 0.95);
 }
 
 .accent {
@@ -264,7 +323,7 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgba(28, 28, 32, 0.72), rgba(28, 28, 32, 0));
+  background: linear-gradient(to bottom, hsl(var(--background) / 0.72), hsl(var(--background) / 0));
   -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
   mask-image: linear-gradient(to bottom, #000 55%, transparent);
 }
@@ -369,8 +428,8 @@ body {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   text-shadow:
-    0 2px 4px rgba(28, 28, 32, 0.92),
-    0 0 10px rgba(28, 28, 32, 0.7);
+    0 2px 4px hsl(var(--background) / 0.92),
+    0 0 10px hsl(var(--background) / 0.7);
 }
 
 .hero p {
@@ -380,7 +439,7 @@ body {
   line-height: 1.65;
   max-width: 30rem;
   color: var(--fg-dim);
-  text-shadow: 0 1px 3px rgba(28, 28, 32, 0.95);
+  text-shadow: 0 1px 3px hsl(var(--background) / 0.95);
 }
 
 /* narrative blocks */
@@ -411,10 +470,10 @@ body {
   pointer-events: none;
   background: radial-gradient(
     ellipse at center,
-    rgba(16, 16, 20, 0.88) 0%,
-    rgba(16, 16, 20, 0.74) 42%,
-    rgba(16, 16, 20, 0.32) 70%,
-    rgba(16, 16, 20, 0) 88%
+    hsl(var(--background) / 0.88) 0%,
+    hsl(var(--background) / 0.74) 42%,
+    hsl(var(--background) / 0.32) 70%,
+    hsl(var(--background) / 0) 88%
   );
 }
 
@@ -427,8 +486,8 @@ body {
   text-transform: uppercase;
   color: var(--fg);
   text-shadow:
-    0 2px 4px rgba(16, 16, 20, 0.95),
-    0 0 14px rgba(16, 16, 20, 0.85);
+    0 2px 4px hsl(var(--background) / 0.95),
+    0 0 14px hsl(var(--background) / 0.85);
 }
 
 .block p {
@@ -438,8 +497,8 @@ body {
   line-height: 1.7;
   color: var(--fg);
   text-shadow:
-    0 1px 3px rgba(16, 16, 20, 0.95),
-    0 0 10px rgba(16, 16, 20, 0.8);
+    0 1px 3px hsl(var(--background) / 0.95),
+    0 0 10px hsl(var(--background) / 0.8);
 }
 
 /* holographic panel — shared by the sensor metric cards and the solution
@@ -447,7 +506,7 @@ body {
    every frame and tanked perf when all 6 cards appeared at once) */
 .panel {
   position: relative;
-  background: rgba(19, 19, 23, 0.82);
+  background: hsl(var(--background) / 0.82);
   border: 1px solid var(--brand-dim);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
 }
@@ -496,7 +555,7 @@ body {
   border-radius: calc(var(--radius) + 0.25rem);
   /* no backdrop-filter, same as .panel: six of them re-blurring the live
      canvas every frame is what made the chips stutter */
-  background: rgba(19, 19, 23, 0.88);
+  background: hsl(var(--background) / 0.88);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
 }
 
@@ -626,14 +685,14 @@ body {
   text-decoration: none;
   cursor: pointer;
   color: var(--brand-bright);
-  background: rgba(25, 25, 29, 0.55);
+  background: hsl(var(--background) / 0.55);
   border: 1px solid var(--brand);
   border-radius: var(--radius);
   padding: 0.9rem 1.8rem;
-  text-shadow: 0 0 10px rgba(238, 247, 180, 0.5);
+  text-shadow: 0 0 10px hsl(var(--brand-bright-hsl) / 0.5);
   box-shadow:
-    0 0 20px rgba(202, 216, 110, 0.28),
-    inset 0 0 18px rgba(202, 216, 110, 0.08);
+    0 0 20px hsl(var(--primary) / 0.28),
+    inset 0 0 18px hsl(var(--primary) / 0.08);
   transition:
     transform 0.25s ease,
     box-shadow 0.3s ease,
@@ -643,11 +702,11 @@ body {
 
 .cta:hover {
   transform: translateY(-2px);
-  color: #f8fde9;
+  color: var(--brand-bright);
   border-color: var(--brand-bright);
   box-shadow:
-    0 0 34px rgba(226, 240, 150, 0.5),
-    inset 0 0 24px rgba(226, 240, 150, 0.14);
+    0 0 34px hsl(var(--brand-bright-hsl) / 0.5),
+    inset 0 0 24px hsl(var(--brand-bright-hsl) / 0.14);
 }
 
 .cta-arrow {
@@ -795,7 +854,7 @@ body {
   height: 6px;
   border-radius: 50%;
   background: var(--brand-bright);
-  box-shadow: 0 0 10px rgba(238, 247, 180, 0.8);
+  box-shadow: 0 0 10px hsl(var(--brand-bright-hsl) / 0.8);
 }
 
 /* phase indicator */
@@ -830,7 +889,7 @@ body {
    list's column layout goes on that layer. On iOS the boxes are plain and
    carry the previous frosted surface. */
 .sidenav-glass.is-plain {
-  background: rgba(28, 28, 32, 0.55);
+  background: hsl(var(--background) / 0.55);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--brand-faint);
@@ -896,7 +955,7 @@ body {
 .sidenav-home.is-active i,
 .sidenav-item.is-active i {
   width: 1.1rem;
-  box-shadow: 0 0 8px rgba(238, 247, 180, 0.6);
+  box-shadow: 0 0 8px hsl(var(--brand-bright-hsl) / 0.6);
 }
 
 /* ☰ — mobile only */
@@ -990,7 +1049,7 @@ body {
   position: relative;
   z-index: 5; /* above the canvas, below the fixed overlay chrome */
   /* the logo scene shows through the seam, then the ground goes solid */
-  background: linear-gradient(to bottom, rgba(28, 28, 32, 0) 0, var(--bg) 40vh);
+  background: linear-gradient(to bottom, hsl(var(--background) / 0) 0, var(--bg) 40vh);
   padding-top: 36vh;
   padding-left: calc(clamp(1.5rem, 6vw, 6rem) + env(safe-area-inset-left));
   /* extra room on the right for the fixed side index + rail. the index is a
@@ -1015,7 +1074,7 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(rgba(202, 216, 110, 0.22) 1px, transparent 1.4px);
+  background-image: radial-gradient(hsl(var(--primary) / 0.22) 1px, transparent 1.4px);
   background-size: 28px 28px;
   -webkit-mask-image: linear-gradient(to bottom, transparent 30vh, #000 60vh);
   mask-image: linear-gradient(to bottom, transparent 30vh, #000 60vh);
@@ -1036,8 +1095,8 @@ body {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   text-shadow:
-    0 2px 4px rgba(28, 28, 32, 0.92),
-    0 0 10px rgba(28, 28, 32, 0.7);
+    0 2px 4px hsl(var(--background) / 0.92),
+    0 0 10px hsl(var(--background) / 0.7);
 }
 
 .sol-intro p,
@@ -1112,7 +1171,7 @@ body {
   width: 60%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(202, 216, 110, 0.16), rgba(202, 216, 110, 0));
+  background: radial-gradient(closest-side, hsl(var(--primary) / 0.16), hsl(var(--primary) / 0));
   pointer-events: none;
 }
 
@@ -1132,7 +1191,7 @@ body {
   font-size: clamp(9rem, 22vw, 20rem);
   line-height: 1;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(202, 216, 110, 0.13);
+  -webkit-text-stroke: 1px hsl(var(--primary) / 0.13);
   pointer-events: none;
   user-select: none;
 }
@@ -1195,7 +1254,7 @@ body {
   padding: 0.5rem 0.95rem;
   border: 1px solid var(--brand-dim);
   border-radius: 999px;
-  background: rgba(202, 216, 110, 0.08);
+  background: hsl(var(--primary) / 0.08);
 }
 
 .sol-stats {
@@ -1364,7 +1423,7 @@ body {
   color: var(--brand-bright);
   border: 1px solid var(--brand);
   border-radius: 50%;
-  background: rgba(202, 216, 110, 0.1);
+  background: hsl(var(--primary) / 0.1);
 }
 
 .sol-steps strong {
@@ -1669,7 +1728,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: rgba(15, 15, 19, 0.7);
+  background: hsl(var(--background) / 0.7);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   animation: dialog-fade 0.2s ease;
@@ -1678,7 +1737,7 @@ body {
 .dialog {
   position: relative;
   width: min(28rem, 100%);
-  background: #141418;
+  background: hsl(var(--surface-0));
   border: 1px solid var(--brand-dim);
   border-radius: var(--radius);
   padding: 2rem 1.8rem 1.8rem;
@@ -1728,7 +1787,7 @@ body {
   font-family: var(--body);
   font-size: 0.95rem;
   color: var(--fg);
-  background: rgba(255, 255, 255, 0.04);
+  background: hsl(var(--foreground) / 0.04);
   border: 1px solid var(--brand-faint);
   border-radius: calc(var(--radius) - 0.2rem);
   padding: 0.7rem 0.85rem;
@@ -1743,7 +1802,7 @@ body {
 }
 
 .dialog-field input::placeholder {
-  color: rgba(242, 242, 246, 0.35);
+  color: hsl(var(--foreground) / 0.35);
 }
 
 .dialog-send {
@@ -1934,6 +1993,34 @@ body {
   pointer-events: auto;
 }
 
+/* the theme toggle (ui/ThemeToggle): the language picker's neighbour, in its
+   size; the icon is the theme it would switch to */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 3rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--fg-dim);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.2s ease;
+}
+
+.theme-toggle svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  color: var(--brand-bright);
+  outline: none;
+}
+
 .lang-opt {
   display: inline-flex;
   align-items: center;
@@ -1955,7 +2042,7 @@ body {
   overflow: hidden;
   opacity: 0.5;
   filter: saturate(0.4);
-  box-shadow: 0 0 0 1px rgba(242, 242, 246, 0.2);
+  box-shadow: 0 0 0 1px hsl(var(--foreground) / 0.2);
   transition:
     opacity 0.25s ease,
     filter 0.25s ease,
@@ -2110,7 +2197,7 @@ body {
      fading scrim below was never opaque enough to hold it. Give it a real
      glass bar instead — .overlay is fixed, so this stays pinned. */
   .nav {
-    background: rgba(20, 20, 24, 0.66);
+    background: hsl(var(--background) / 0.66);
     backdrop-filter: blur(14px) saturate(1.3);
     -webkit-backdrop-filter: blur(14px) saturate(1.3);
     border-bottom: 1px solid var(--brand-faint);
@@ -2212,7 +2299,7 @@ body {
 }
 
 .fig-node {
-  fill: #141418;
+  fill: hsl(var(--surface-0));
   stroke: currentColor;
   stroke-width: 1;
 }
@@ -2224,7 +2311,7 @@ body {
 
 .fig-pulse {
   fill: var(--brand-bright);
-  filter: drop-shadow(0 0 3px rgba(238, 247, 180, 0.9));
+  filter: drop-shadow(0 0 3px hsl(var(--brand-bright-hsl) / 0.9));
   offset-rotate: 0deg;
   animation: fig-travel var(--d, 4s) linear infinite;
   animation-delay: var(--delay, 0s);
@@ -2319,7 +2406,7 @@ body {
 
 .fig-lamp {
   fill: var(--brand-bright);
-  filter: drop-shadow(0 0 4px rgba(238, 247, 180, 0.8));
+  filter: drop-shadow(0 0 4px hsl(var(--brand-bright-hsl) / 0.8));
 }
 
 .fig-led {
@@ -2355,7 +2442,7 @@ body {
 }
 
 .fig-cheese {
-  fill: rgba(238, 247, 180, 0.16);
+  fill: hsl(var(--brand-bright-hsl) / 0.16);
   stroke: var(--brand-bright);
   stroke-width: 0.9;
 }
@@ -2403,14 +2490,14 @@ body {
    a consecutive direct child of its OWN <g>: the .fig-led:nth-child stagger
    above selects by position and would otherwise bleed onto sibling shapes. */
 .fig-chassis {
-  fill: #141418;
+  fill: hsl(var(--surface-0));
   stroke: currentColor;
   stroke-width: 1;
   stroke-linejoin: round;
 }
 
 .fig-screen {
-  fill: rgba(238, 247, 180, 0.05);
+  fill: hsl(var(--brand-bright-hsl) / 0.05);
   stroke: currentColor;
   stroke-width: 0.6;
   opacity: 0.85;
@@ -2461,7 +2548,7 @@ body {
 }
 
 .fig-chip {
-  fill: rgba(238, 247, 180, 0.16);
+  fill: hsl(var(--brand-bright-hsl) / 0.16);
   stroke: var(--brand-bright);
   stroke-width: 0.5;
 }

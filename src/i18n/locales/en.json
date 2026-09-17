@@ -533,5 +533,7 @@
   "blog.level": "{level, select, basic {Basic} intermediate {Intermediate} other {Advanced}}",
   "blog.levelAll": "All",
   "blog.levelFilter": "Filter by level",
-  "blog.before": "Advanced note. It takes the pieces of an automation as known; for a first read, start with:"
+  "blog.before": "Advanced note. It takes the pieces of an automation as known; for a first read, start with:",
+  "site.theme.light": "Light theme",
+  "site.theme.dark": "Dark theme"
 }

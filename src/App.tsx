@@ -32,7 +32,7 @@ function App() {
 
   return (
     <div className={`app${started ? ' is-started' : ''}`}>
-      <div className="canvas-layer">
+      <div className="canvas-layer dark">
         <Canvas
           camera={{ position: [0, 4.8, 23], fov: 50, near: 0.1, far: 90 }}
           dpr={[1, 1.75]}

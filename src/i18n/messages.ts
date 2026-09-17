@@ -86,6 +86,8 @@ export const M = defineMessages({
   dialogNamePrefix: { id: 'dialog.namePrefix', defaultMessage: 'Soy {name}. ' },
 
   // ── solutions (in-flow sections after the finale) ─────────────
+  themeLight: { id: 'site.theme.light', defaultMessage: 'Tema claro' },
+  themeDark: { id: 'site.theme.dark', defaultMessage: 'Tema oscuro' },
   navMenu: { id: 'nav.menu', defaultMessage: 'Menú' },
   navInicio: { id: 'nav.inicio', defaultMessage: 'INICIO' },
   navCultivo: { id: 'nav.cultivo', defaultMessage: 'CULTIVO/INDOOR' },

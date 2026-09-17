@@ -4,13 +4,13 @@
    without software.css; under .sw they repeat the same values. */
 
 .rep {
-  --dz-panel: #212127;
-  --dz-stage: #17171b;
-  --dz-line: rgba(242, 242, 246, 0.1);
-  --dz-line-strong: rgba(242, 242, 246, 0.2);
-  --dz-text-2: rgba(242, 242, 246, 0.62);
+  --dz-panel: hsl(var(--surface-2));
+  --dz-stage: hsl(var(--surface-1));
+  --dz-line: hsl(var(--foreground) / 0.1);
+  --dz-line-strong: hsl(var(--foreground) / 0.2);
+  --dz-text-2: hsl(var(--foreground) / 0.62);
   --rep-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
-  --rep-glow: 0 0 10px rgba(238, 247, 180, 0.8);
+  --rep-glow: 0 0 10px hsl(var(--brand-bright-hsl) / 0.8);
   display: flex;
   flex-direction: column;
   font-size: 14px;
@@ -72,7 +72,7 @@
   padding: 0.5rem 0.7rem;
   border: 1px solid var(--dz-line);
   border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.02);
+  background: hsl(var(--foreground) / 0.02);
 }
 .rep-stat small {
   font-family: var(--mono);
@@ -297,7 +297,7 @@
   transition: background-color 0.2s ease;
 }
 .rep-timeline li:hover {
-  background: rgba(255, 255, 255, 0.025);
+  background: hsl(var(--foreground) / 0.025);
   border-radius: var(--radius);
 }
 .rep-timeline li:hover .rep-timeline-dot {
@@ -350,7 +350,7 @@
   padding: 0.6rem 0.7rem 0.55rem;
   border: 1px solid var(--dz-line);
   border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.02);
+  background: hsl(var(--foreground) / 0.02);
   transition: border-color 0.2s ease;
 }
 .rep-var:hover {
@@ -386,7 +386,7 @@
   overflow: visible;
 }
 .rep-spark-band {
-  fill: rgba(202, 216, 110, 0.08);
+  fill: hsl(var(--primary) / 0.08);
 }
 .rep-spark-line {
   fill: none;
@@ -394,7 +394,7 @@
   stroke-width: 1.4;
   stroke-linejoin: round;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 4px rgba(238, 247, 180, 0.5));
+  filter: drop-shadow(0 0 4px hsl(var(--brand-bright-hsl) / 0.5));
 }
 .rep-var-stats {
   display: grid;
@@ -422,7 +422,7 @@
   font-size: 0.74rem;
   font-weight: 500;
   color: var(--fg);
-  background: rgba(255, 255, 255, 0.03);
+  background: hsl(var(--foreground) / 0.03);
   border: 1px solid var(--dz-line-strong);
   border-radius: var(--radius);
   pointer-events: none;
