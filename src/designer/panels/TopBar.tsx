@@ -63,7 +63,7 @@ export default function TopBar() {
           aria-label={t(D.importBtn)}
           title={t(D.importHint)}
         >
-          <Glyph name="upload" />
+          <Glyph name="download" />
           <span className="dz-btn-label">{t(D.importBtn)}</span>
         </button>
         <input
@@ -84,7 +84,7 @@ export default function TopBar() {
           aria-label={t(D.finish)}
           title={t(D.finishHint)}
         >
-          <Glyph name="send" />
+          <Glyph name="upload" />
           <span className="dz-btn-label">{t(D.finish)}</span>
         </button>
       </div>

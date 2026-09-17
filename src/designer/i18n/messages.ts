@@ -60,6 +60,7 @@ export const D = defineMessages({
 
   // object palette (one filterable list, no steps)
   addTitle: { id: 'dz.add.title', defaultMessage: 'Agregar al diseño' },
+  panelToggle: { id: 'dz.panel.toggle', defaultMessage: 'Mostrar u ocultar el panel' },
   inRoom: { id: 'dz.add.inRoom', defaultMessage: 'En el diseño' },
   searchPh: { id: 'dz.add.searchPh', defaultMessage: 'Buscar…' },
   noMatches: { id: 'dz.add.noMatches', defaultMessage: 'Nada coincide con la búsqueda.' },

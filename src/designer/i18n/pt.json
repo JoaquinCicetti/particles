@@ -206,5 +206,6 @@
   "dz.kind.soil": "Umidade do solo",
   "dz.sum.devices": "Equipamentos Growcast",
   "dz.sum.devicesByKind": "Equipamentos Growcast",
-  "dz.wa.devices": "Equipamentos Growcast: {n}"
+  "dz.wa.devices": "Equipamentos Growcast: {n}",
+  "dz.panel.toggle": "Mostrar ou ocultar o painel"
 }

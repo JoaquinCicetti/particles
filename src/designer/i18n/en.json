@@ -206,5 +206,6 @@
   "dz.kind.soil": "Soil moisture",
   "dz.sum.devices": "Growcast devices",
   "dz.sum.devicesByKind": "Growcast devices",
-  "dz.wa.devices": "Growcast devices: {n}"
+  "dz.wa.devices": "Growcast devices: {n}",
+  "dz.panel.toggle": "Show or hide the panel"
 }

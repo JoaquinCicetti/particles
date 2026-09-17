@@ -25,15 +25,18 @@ const NARROW = '(max-width: 720px)'
 
 /**
  * On a phone the panels live in a bottom drawer (vaul) over the viewport
- * instead of under it, so the 3D view gets the screen: the drawer rests at a
- * peek that shows only its handle and the two tabs, opens halfway on a tap
- * or a pick, and drags to the top to scroll the whole panel.
+ * instead of under it, so the 3D view gets the screen. Two positions only:
+ * a peek that shows the handle and the two tabs, and open. A half-way stop
+ * was tried and dropped: vaul only lets the body scroll at the last snap, so
+ * a half-open drawer showed a list that could not be scrolled. A tap on a
+ * tab, a pick in the view or the round button in the corner opens it; the
+ * handle drags it back down.
  */
 const PEEK = '84px'
-const HALF = 0.52
 /** the top snap leaves the site header clear; the drawer is 100dvh tall, so the
  *  10dvh that stay below the fold are padded off inside its body (see .dz-drawer-body) */
-const SNAPS: (number | string)[] = [PEEK, HALF, 0.9]
+const OPEN = 0.9
+const SNAPS: (number | string)[] = [PEEK, OPEN]
 
 const TABS = [
   ['design', 'list', D.mDesign],
@@ -48,6 +51,8 @@ export default function Workspace() {
   const narrow = useMediaQuery(NARROW)
   const [mtab, setMtab] = useState<MobileTab>('design')
   const [snap, setSnap] = useState<Snap>(PEEK)
+  // the desktop's library panel folds away for a wider view
+  const [leftOpen, setLeftOpen] = useState(true)
   const dropping = useFileDrop(intl)
   useShortcuts()
 
@@ -65,7 +70,7 @@ export default function Workspace() {
       useDesigner.subscribe((s, p) => {
         if (s.selectedId && s.selectedId !== p.selectedId && window.matchMedia(NARROW).matches) {
           setMtab('item')
-          setSnap((cur) => (cur === PEEK ? HALF : cur))
+          setSnap(OPEN)
         }
       }),
     [],
@@ -74,17 +79,17 @@ export default function Workspace() {
   const mode: ViewMode = narrow && viewMode === 'split' ? '3d' : viewMode
 
   return (
-    <div className="dz" data-mtab={mtab}>
+    <div className={leftOpen || narrow ? 'dz' : 'dz is-left-closed'} data-mtab={mtab}>
       <TopBar />
 
-      {!narrow && (
+      {!narrow && leftOpen && (
         <aside className="dz-left" aria-label={t(D.addTitle)}>
           <LibraryPanel />
         </aside>
       )}
 
       <main className="dz-stage">
-        <ViewBar mode={mode} narrow={narrow} />
+        <ViewBar mode={mode} narrow={narrow} leftOpen={leftOpen} onLeft={() => setLeftOpen((v) => !v)} />
         <div className={`dz-views is-${mode}`}>
           {mode !== 'plan' && (
             <div className="dz-view dz-view-3d">
@@ -125,7 +130,7 @@ export default function Workspace() {
   )
 }
 
-/** The phone's panels: a bottom drawer that never closes, with the two tabs as its handle row. */
+/** The phone's panels: a bottom drawer that never closes, with the two tabs as its handle row, and a round button in the corner to open it. */
 function MobilePanels({
   mtab,
   setMtab,
@@ -146,13 +151,28 @@ function MobilePanels({
   const pick = (key: MobileTab) => {
     if (key !== mtab) {
       setMtab(key)
-      if (!open) setSnap(HALF)
+      if (!open) setSnap(OPEN)
     } else {
-      // the active tab toggles the drawer between its peek and half open
-      setSnap(open ? PEEK : HALF)
+      // the active tab toggles the drawer between its peek and open
+      setSnap(open ? PEEK : OPEN)
     }
   }
   return (
+    <>
+      {!open && (
+        <button
+          type="button"
+          className="dz-fab"
+          onClick={() => {
+            setMtab('design')
+            setSnap(OPEN)
+          }}
+          aria-label={t(D.addTitle)}
+          title={t(D.addTitle)}
+        >
+          <Glyph name="plus" />
+        </button>
+      )}
     <Drawer.Root
       open
       modal={false}
@@ -182,7 +202,8 @@ function MobilePanels({
               </button>
             ))}
           </nav>
-          <div className="dz-drawer-body" data-vaul-no-drag={snap === SNAPS[SNAPS.length - 1] ? '' : undefined}>
+          {/* open, the body scrolls and is not a drag surface: the handle and the tabs are */}
+          <div className="dz-drawer-body" data-vaul-no-drag={open ? '' : undefined}>
             {mtab === 'design' ? (
               <div className="dz-left" aria-label={t(D.addTitle)}>
                 <LibraryPanel />
@@ -197,10 +218,11 @@ function MobilePanels({
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>
+    </>
   )
 }
 
-function ViewBar({ mode, narrow }: { mode: ViewMode; narrow: boolean }) {
+function ViewBar({ mode, narrow, leftOpen, onLeft }: { mode: ViewMode; narrow: boolean; leftOpen: boolean; onLeft: () => void }) {
   const intl = useIntl()
   const t = intl.formatMessage
   const setViewMode = useDesigner((s) => s.setViewMode)
@@ -213,6 +235,18 @@ function ViewBar({ mode, narrow }: { mode: ViewMode; narrow: boolean }) {
   ]
   return (
     <div className="dz-viewbar">
+      {!narrow && (
+        <button
+          type="button"
+          className="dz-btn dz-icon-btn dz-glass dz-left-toggle"
+          onClick={onLeft}
+          aria-pressed={leftOpen}
+          aria-label={t(D.panelToggle)}
+          title={t(D.panelToggle)}
+        >
+          <Glyph name="list" />
+        </button>
+      )}
       <Segmented label={t(D.viewAria)} value={mode} options={options} onChange={setViewMode} />
       <div className="dz-viewbar-tools">
         <button
