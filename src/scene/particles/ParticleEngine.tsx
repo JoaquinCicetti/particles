@@ -178,24 +178,35 @@ void main() {
   float blur = clamp(abs(dist - uFocus) * 0.07, 0.0, 1.6);
 
   float size = (1.2 + aRand.y * 1.6) * (1.0 - wFlow * 0.42 + inLogo * 0.35 + pulse * 1.4);
-  gl_PointSize = size * uPixelRatio * (9.0 / dist) * (1.0 + blur * 0.8);
+  float ps = size * uPixelRatio * (9.0 / dist) * (1.0 + blur * 0.8);
 
   // the palette by theme (uDark 1 → 0): added limes over a dark ground,
   // deeper inks over a light one, where the pulse is the darkest, not white
-  vec3 deep   = mix(vec3(0.24, 0.29, 0.07), vec3(0.26, 0.31, 0.11), uDark);
-  vec3 bright = mix(vec3(0.40, 0.48, 0.12), vec3(0.79, 0.85, 0.43), uDark);
-  vec3 white  = mix(vec3(0.13, 0.16, 0.03), vec3(0.96, 1.0, 0.86), uDark);
+  vec3 deep   = mix(vec3(0.20, 0.24, 0.05), vec3(0.26, 0.31, 0.11), uDark);
+  vec3 bright = mix(vec3(0.32, 0.40, 0.09), vec3(0.79, 0.85, 0.43), uDark);
+  vec3 white  = mix(vec3(0.07, 0.09, 0.01), vec3(0.96, 1.0, 0.86), uDark);
   float shimmer = 0.5 + 0.5 * sin(uTime * 0.9 + aRand.x * 6.28318);
   float m = clamp(aRand.y * 0.65 + shimmer * 0.35, 0.0, 1.0);
-  vColor = mix(deep, bright, m) * (0.8 + wTun * (0.15 + core * 0.5) + rising * 0.25);
+  vec3 tone = mix(deep, bright, m);
+  // the glow of a morph (the tunnel's core, the rising signal): brighter over
+  // the dark ground; over the light one the same lift goes darker, into the
+  // ink — lighter would fade it into the ground, the opposite of a highlight
+  float lift = 0.8 + wTun * (0.15 + core * 0.5) + rising * 0.25;
+  vColor = mix(mix(tone, white, clamp((lift - 0.8) * 1.4, 0.0, 1.0)), tone * lift, uDark);
   vColor = mix(vColor, white, pulse * 0.85);
+  // and over light the dots are bigger, never under two pixels and never a
+  // disc: an ink dot has no glow (no bloom there) to lend it size, and the
+  // bokeh of a near dot, a soft glow over dark, would be a solid blot
+  gl_PointSize = mix(clamp(ps * 1.6, 2.2 * uPixelRatio, 40.0 * uPixelRatio), ps, uDark);
 
   // the farm flow is deliberately the sparsest act: drifting motes gathered
   // into the enclosure and one condensed uplink out of it, not a haze
   float density = wFlow * 0.095 + wTun * 0.3 + base * 0.42;
-  vAlpha = (0.5 + 0.5 * aRand.z) * density * (1.0 + pulse * 0.9);
+  vAlpha = (0.5 + 0.5 * aRand.z) * density * (1.0 + pulse * 0.9) * mix(1.7, 1.0, uDark);
   vAlpha *= smoothstep(0.8, 2.6, dist);
   vAlpha /= (1.0 + blur * blur * 1.6);
+  // straight alpha over light: the composer's float buffers do not clamp it
+  vAlpha = mix(min(vAlpha, 1.0), vAlpha, uDark);
   // the uplink dissolves as it leaves — the data going out to the platform.
   // starts high enough that the wire out of the board still reads as solid.
   float skyFade = 1.0 - smoothstep(12.0, 17.8, pos.y);
