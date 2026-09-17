@@ -5,12 +5,12 @@
 /* dialogs portal to <body>, outside .dz, so they carry the tokens themselves */
 .dz,
 .dz-dialog {
-  --dz-panel: #212127;
-  --dz-line: rgba(242, 242, 246, 0.1);
-  --dz-line-strong: rgba(242, 242, 246, 0.2);
-  --dz-text-2: rgba(242, 242, 246, 0.62);
-  --dz-field: rgba(255, 255, 255, 0.05);
-  --dz-danger: #f0a57e;
+  --dz-panel: hsl(var(--surface-2));
+  --dz-line: hsl(var(--foreground) / 0.1);
+  --dz-line-strong: hsl(var(--foreground) / 0.2);
+  --dz-text-2: hsl(var(--foreground) / 0.62);
+  --dz-field: hsl(var(--foreground) / 0.05);
+  --dz-danger: hsl(var(--destructive));
 }
 
 .dz {
@@ -59,7 +59,7 @@
   border: 1px solid var(--dz-line-strong);
   border-bottom-width: 2px;
   border-radius: 0.28rem;
-  background: rgba(255, 255, 255, 0.03);
+  background: hsl(var(--foreground) / 0.03);
 }
 
 /* ── top bar ── */
@@ -142,13 +142,13 @@
 
 .dz-tab:hover {
   color: var(--fg);
-  background: rgba(255, 255, 255, 0.05);
+  background: hsl(var(--foreground) / 0.05);
 }
 
 .dz-tab.is-active {
   color: var(--fg);
   border-color: var(--dz-line-strong);
-  background: rgba(202, 216, 110, 0.12);
+  background: hsl(var(--primary) / 0.12);
   box-shadow: inset 0 -2px 0 var(--brand);
 }
 
@@ -200,7 +200,7 @@
 .dz-tab-more:hover,
 .dz-tab-more[aria-expanded='true'] {
   opacity: 1;
-  background: rgba(202, 216, 110, 0.12);
+  background: hsl(var(--primary) / 0.12);
 }
 
 .dz-tab-input {
@@ -231,7 +231,7 @@
 
 .dz-tab-new:hover {
   border-color: var(--brand);
-  background: rgba(255, 255, 255, 0.06);
+  background: hsl(var(--foreground) / 0.06);
 }
 
 .dz-menu {
@@ -241,7 +241,7 @@
   flex-direction: column;
   min-width: 11rem;
   padding: 0.3rem;
-  background: #26262c;
+  background: hsl(var(--surface-3));
   border: 1px solid var(--dz-line-strong);
   border-radius: var(--radius);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
@@ -263,7 +263,7 @@
 
 .dz-menu button:hover,
 .dz-menu button:focus-visible {
-  background: rgba(255, 255, 255, 0.07);
+  background: hsl(var(--foreground) / 0.07);
 }
 
 .dz-menu .dz-glyph {
@@ -295,7 +295,7 @@
   letter-spacing: 0.02em;
   white-space: nowrap;
   color: var(--fg);
-  background: rgba(255, 255, 255, 0.03);
+  background: hsl(var(--foreground) / 0.03);
   border: 1px solid var(--dz-line-strong);
   border-radius: var(--radius);
   cursor: pointer;
@@ -307,7 +307,7 @@
 
 .dz-btn:hover:not(:disabled) {
   border-color: var(--brand);
-  background: rgba(255, 255, 255, 0.07);
+  background: hsl(var(--foreground) / 0.07);
 }
 
 .dz-btn:disabled {
@@ -591,7 +591,7 @@ textarea.dz-input {
 .dz-num-box:focus-within {
   outline: none;
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(202, 216, 110, 0.2);
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.2);
 }
 
 .dz-input.is-invalid {
@@ -610,7 +610,7 @@ textarea.dz-input {
 
 .dz-select option {
   color: var(--fg);
-  background: #26262c;
+  background: hsl(var(--surface-3));
 }
 
 .dz-num-box {
@@ -678,7 +678,7 @@ textarea.dz-input {
   font-size: 0.8rem !important;
   line-height: 1.2;
   text-align: left;
-  background: rgba(255, 255, 255, 0.025);
+  background: hsl(var(--foreground) / 0.025);
   border: 1px solid var(--dz-line);
   border-radius: var(--radius);
   cursor: pointer;
@@ -706,7 +706,7 @@ textarea.dz-input {
 
 .dz-lib-btn:hover {
   border-color: var(--brand);
-  background: rgba(255, 255, 255, 0.05);
+  background: hsl(var(--foreground) / 0.05);
 }
 
 .dz-lib-btn:hover .dz-lib-plus,
@@ -735,11 +735,11 @@ textarea.dz-input {
 }
 
 .dz-row:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: hsl(var(--foreground) / 0.04);
 }
 
 .dz-row.is-selected {
-  background: rgba(202, 216, 110, 0.14);
+  background: hsl(var(--primary) / 0.14);
   box-shadow: inset 2px 0 0 var(--brand-bright);
 }
 
@@ -830,7 +830,7 @@ textarea.dz-input {
   gap: 0.4rem;
   padding: 0.35rem 0.65rem;
   font-size: 0.74rem;
-  background: rgba(255, 255, 255, 0.05);
+  background: hsl(var(--foreground) / 0.05);
   border: 1px solid var(--dz-line);
   border-radius: 999px;
   cursor: pointer;
@@ -857,7 +857,7 @@ textarea.dz-input {
   flex-direction: column;
   gap: 0.45rem;
   padding: 0.55rem;
-  background: rgba(255, 255, 255, 0.02);
+  background: hsl(var(--foreground) / 0.02);
   border: 1px solid var(--dz-line);
   border-radius: var(--radius);
 }
@@ -897,13 +897,13 @@ textarea.dz-input {
   width: 2rem;
   font-size: 1rem;
   color: var(--brand-bright) !important;
-  background: rgba(255, 255, 255, 0.05);
+  background: hsl(var(--foreground) / 0.05);
   border: 0;
   cursor: pointer;
 }
 
 .dz-stepper button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
+  background: hsl(var(--foreground) / 0.1);
 }
 
 .dz-stepper button:disabled {
@@ -971,7 +971,7 @@ textarea.dz-input {
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: #17171b;
+  background: hsl(var(--surface-1));
 }
 
 .dz-viewbar {
@@ -1074,18 +1074,18 @@ textarea.dz-input {
 }
 
 .dz-plan-floor {
-  fill: rgba(202, 216, 110, 0.03);
+  fill: hsl(var(--primary) / 0.03);
 }
 
 .dz-plan-minor {
   fill: none;
-  stroke: rgba(202, 216, 110, 0.07);
+  stroke: hsl(var(--primary) / 0.07);
   stroke-width: 1;
 }
 
 .dz-plan-major {
   fill: none;
-  stroke: rgba(202, 216, 110, 0.2);
+  stroke: hsl(var(--primary) / 0.2);
   stroke-width: 1;
 }
 
@@ -1097,7 +1097,7 @@ textarea.dz-input {
 
 .dz-plan-ruler {
   fill: none;
-  stroke: rgba(202, 216, 110, 0.5);
+  stroke: hsl(var(--primary) / 0.5);
   stroke-width: 1;
 }
 
@@ -1127,7 +1127,7 @@ textarea.dz-input {
 }
 
 .dz-pi:hover .dz-pi-body {
-  stroke: #eef7b4;
+  stroke: var(--brand-bright);
 }
 
 .dz-pi.is-selected .dz-pi-body {
@@ -1138,7 +1138,7 @@ textarea.dz-input {
 
 .dz-pi-detail {
   fill: none;
-  stroke: rgba(202, 216, 110, 0.55);
+  stroke: hsl(var(--primary) / 0.55);
   stroke-width: 1;
 }
 
@@ -1167,7 +1167,7 @@ textarea.dz-input {
 
 /* Growcast hardware reads lime in the plan too, apart from the customer's things */
 .dz-pi.is-growcast .dz-pi-body {
-  fill: rgba(202, 216, 110, 0.2);
+  fill: hsl(var(--primary) / 0.2);
   stroke: var(--brand-bright);
 }
 
@@ -1456,7 +1456,7 @@ textarea.dz-input {
   gap: 0.9rem;
   margin: 0.4rem 0 1rem;
   padding: 1.15rem 1.1rem 1.2rem;
-  background: rgba(255, 255, 255, 0.025);
+  background: hsl(var(--foreground) / 0.025);
   border: 1px solid var(--dz-line-strong);
   border-radius: var(--radius);
 }
@@ -1530,7 +1530,7 @@ textarea.dz-input {
   font-family: var(--mono);
   font-size: 0.76rem;
   color: var(--brand-bright);
-  background: rgba(255, 255, 255, 0.07);
+  background: hsl(var(--foreground) / 0.07);
   border-radius: 0.25rem;
   padding: 0.05rem 0.35rem;
 }
@@ -1545,7 +1545,7 @@ textarea.dz-input {
   padding: 0.7rem 1.1rem;
   font-size: 0.84rem;
   color: var(--fg);
-  background: #26262c;
+  background: hsl(var(--surface-3));
   border: 1px solid var(--brand-dim);
   border-radius: var(--radius);
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
@@ -1799,12 +1799,12 @@ textarea.dz-input {
 
 .dz-kindnav a:hover {
   color: var(--fg);
-  background: rgba(255, 255, 255, 0.04);
+  background: hsl(var(--foreground) / 0.04);
 }
 
 .dz-kindnav a.is-on {
   color: var(--brand-bright);
-  background: rgba(202, 216, 110, 0.1);
+  background: hsl(var(--primary) / 0.1);
 }
 
 @media (max-width: 1180px) {
@@ -1849,15 +1849,15 @@ textarea.dz-input {
   /* the site bar's real height: its 3rem tap targets plus its padding */
   top: calc(5.1rem + env(safe-area-inset-top));
   background: transparent;
-  --dz-panel: rgba(19, 19, 23, 0.82);
+  --dz-panel: hsl(var(--background) / 0.82);
   --dz-line: var(--brand-faint);
   --dz-line-strong: var(--brand-dim);
   --dz-text-2: var(--fg-dim);
-  --dz-field: rgba(255, 255, 255, 0.04);
+  --dz-field: hsl(var(--foreground) / 0.04);
 }
 
 .dz-dialog {
-  --dz-panel: rgba(19, 19, 23, 0.96);
+  --dz-panel: hsl(var(--background) / 0.96);
   --dz-line: var(--brand-faint);
   --dz-line-strong: var(--brand-dim);
   --dz-text-2: var(--fg-dim);
@@ -1865,7 +1865,7 @@ textarea.dz-input {
 
 .dz-page .dz-top {
   padding-top: 0.55rem;
-  background: rgba(19, 19, 23, 0.72);
+  background: hsl(var(--background) / 0.72);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -1883,7 +1883,7 @@ textarea.dz-input {
 }
 
 .dz-page .dz-stage {
-  background: rgba(23, 23, 27, 0.6);
+  background: hsl(var(--background) / 0.6);
 }
 
 /* headings: the landing's kickers */
@@ -1928,26 +1928,26 @@ textarea.dz-input {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--brand);
-  background: rgba(25, 25, 29, 0.55);
+  background: hsl(var(--background) / 0.55);
   border-color: var(--brand-dim);
 }
 
 .dz-page .dz-btn:hover:not(:disabled),
 .dz-dialog .dz-btn:hover:not(:disabled) {
   color: var(--brand-bright);
-  background: rgba(202, 216, 110, 0.1);
+  background: hsl(var(--primary) / 0.1);
   border-color: var(--brand);
 }
 
 .dz-page .dz-btn-primary,
 .dz-dialog .dz-btn-primary {
   color: var(--brand-bright) !important;
-  background: rgba(25, 25, 29, 0.55);
+  background: hsl(var(--background) / 0.55);
   border-color: var(--brand);
-  text-shadow: 0 0 10px rgba(238, 247, 180, 0.5);
+  text-shadow: 0 0 10px hsl(var(--brand-bright-hsl) / 0.5);
   box-shadow:
-    0 0 20px rgba(202, 216, 110, 0.28),
-    inset 0 0 18px rgba(202, 216, 110, 0.08);
+    0 0 20px hsl(var(--primary) / 0.28),
+    inset 0 0 18px hsl(var(--primary) / 0.08);
 }
 
 .dz-page .dz-btn-primary .dz-glyph,
@@ -1957,26 +1957,26 @@ textarea.dz-input {
 
 .dz-page .dz-btn-primary:hover:not(:disabled),
 .dz-dialog .dz-btn-primary:hover:not(:disabled) {
-  background: rgba(202, 216, 110, 0.16);
+  background: hsl(var(--primary) / 0.16);
   border-color: var(--brand-bright);
 }
 
 .dz-page .dz-glass,
 .dz-page .dz-seg {
-  background: rgba(19, 19, 23, 0.85);
+  background: hsl(var(--background) / 0.85);
 }
 
 /* chips, pills and tabs: the solutions' chips */
 .dz-page .dz-filter.is-on,
 .dz-page .dz-seg button.is-on {
   color: var(--brand-bright);
-  background: rgba(202, 216, 110, 0.14);
+  background: hsl(var(--primary) / 0.14);
   border-color: var(--brand);
   box-shadow: inset 0 0 0 1px var(--brand);
 }
 
 .dz-page .dz-lib-btn {
-  background: rgba(202, 216, 110, 0.04);
+  background: hsl(var(--primary) / 0.04);
 }
 
 .dz-page .dz-tab.is-active {
@@ -1984,7 +1984,7 @@ textarea.dz-input {
 }
 
 .dz-page .dz-kindnav {
-  background: rgba(19, 19, 23, 0.55);
+  background: hsl(var(--background) / 0.55);
 }
 
 @media (max-width: 720px) {
@@ -2001,11 +2001,11 @@ textarea.dz-input {
    its gradient here, so nothing reads as a different app */
 .dz-page .site-bar,
 .dz-page .dz-top {
-  background: var(--dz-panel, rgba(19, 19, 23, 0.82));
+  background: var(--dz-panel, hsl(var(--background) / 0.82));
 }
 
 .dz-page .site-bar {
-  --dz-panel: rgba(19, 19, 23, 0.82);
+  --dz-panel: hsl(var(--background) / 0.82);
   border-bottom: 1px solid var(--brand-faint);
 }
 
@@ -2045,7 +2045,7 @@ textarea.dz-input {
   /* vaul translates from the drawer's natural place, so it must be exactly the
      viewport tall: a shorter drawer would start its snap points too low */
   height: 100dvh;
-  background: var(--dz-panel, rgba(19, 19, 23, 0.9));
+  background: var(--dz-panel, hsl(var(--background) / 0.9));
   border-top: 1px solid var(--brand-dim);
   border-radius: 14px 14px 0 0;
   backdrop-filter: blur(16px);
@@ -2126,12 +2126,12 @@ textarea.dz-input {
 /* the drawer lives outside .dz (a portal into the page shell): it carries the
    register's tokens and the tool's base rules itself */
 .dz-drawer {
-  --dz-panel: rgba(19, 19, 23, 0.9);
+  --dz-panel: hsl(var(--background) / 0.9);
   --dz-line: var(--brand-faint);
   --dz-line-strong: var(--brand-dim);
   --dz-text-2: var(--fg-dim);
-  --dz-field: rgba(255, 255, 255, 0.04);
-  --dz-danger: #f0a57e;
+  --dz-field: hsl(var(--foreground) / 0.04);
+  --dz-danger: hsl(var(--destructive));
 }
 
 .dz-drawer button {

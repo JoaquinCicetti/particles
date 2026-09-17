@@ -74,7 +74,7 @@ export default function Workspace() {
   const mode: ViewMode = narrow && viewMode === 'split' ? '3d' : viewMode
 
   return (
-    <div className="dz dark" data-mtab={mtab}>
+    <div className="dz" data-mtab={mtab}>
       <TopBar />
 
       {!narrow && (

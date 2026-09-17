@@ -30,9 +30,11 @@ export function registerPlan(fn: () => SVGSVGElement | null) {
   }
 }
 
-const BG = '#17171b'
-const FG = '#f2f2f6'
-const DIM = 'rgba(242, 242, 246, 0.62)'
+/** the sheet's grounds and inks, by the theme at the moment of export (lib/theme) */
+const tone = () => {
+  const dark = document.documentElement.classList.contains('dark')
+  return { bg: dark ? '#17171b' : '#ebebe7', fg: dark ? '#f2f2f6' : '#09090b', dim: dark ? 'rgba(242, 242, 246, 0.62)' : 'rgba(9, 9, 11, 0.62)' }
+}
 const BRAND = '#cad86e'
 const FONT = 'Aeonik, system-ui, sans-serif'
 /** header band, CSS px */
@@ -116,24 +118,24 @@ async function compose(head: Header): Promise<HTMLCanvasElement | null> {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   ctx.scale(SCALE, SCALE)
-  ctx.fillStyle = BG
+  ctx.fillStyle = tone().bg
   ctx.fillRect(0, 0, W, H + HEADER)
   for (const p of parts) ctx.drawImage(p.source, p.rect.left - left, HEADER + p.rect.top - top, p.rect.width, p.rect.height)
 
   await document.fonts.ready
   ctx.fillStyle = 'rgba(242, 242, 246, 0.1)'
   ctx.fillRect(0, HEADER - 1, W, 1)
-  ctx.fillStyle = FG
+  ctx.fillStyle = tone().fg
   ctx.font = `500 18px ${FONT}`
   ctx.fillText(head.title, 20, 30)
-  ctx.fillStyle = DIM
+  ctx.fillStyle = tone().dim
   ctx.font = `400 12px ${FONT}`
   ctx.fillText(head.line, 20, 49)
   ctx.textAlign = 'right'
   ctx.fillStyle = BRAND
   ctx.font = `500 12px ${FONT}`
   ctx.fillText('GROWCAST', W - 20, 30)
-  ctx.fillStyle = DIM
+  ctx.fillStyle = tone().dim
   ctx.font = `400 12px ${FONT}`
   ctx.fillText(head.stamp, W - 20, 49)
   return canvas

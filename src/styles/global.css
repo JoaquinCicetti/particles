@@ -6,8 +6,8 @@
    the two repos lands on identical values: :root is the app's light theme,
    `.dark` its dark one. The site is dark by default (<html class="dark">,
    see index.html) and the header's ThemeToggle (lib/theme) removes the class
-   for the light theme. The designer stays `.dark` whatever the choice; the
-   3D story follows the theme (scene/theme). */
+   for the light theme. The 3D story and the designer follow it too
+   (scene/theme). */
 @layer base {
   :root {
     color-scheme: light;
@@ -182,7 +182,7 @@
 }
 
 /* on :root AND on every `.dark` element: a custom property resolves its var()s
-   where it is declared, so a forced-dark island (the designer) needs these
+   where it is declared, so an island that carries `.dark` itself gets these
    re-derived from its own triplets, not :root's */
 :root,
 .dark {
