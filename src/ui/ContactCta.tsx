@@ -12,9 +12,9 @@ type Props = {
  * ends at the same WhatsApp line, so they share a single label (`cta.contact`)
  * — the header form is uppercased by CSS, not by a separate string.
  *
- * The header form carries BOTH a calendar glyph and the label, and CSS shows
- * one or the other: on a phone the sentence ("Coordinar una reunión") is wider
- * than the room left beside the mark and the menu, so only the glyph shows. The `aria-label` keeps the full name either way.
+ * The header form is a small lime pill: the calendar glyph and the short
+ * word ("Reunión"); on a phone only the glyph shows. The `aria-label` keeps
+ * the full name either way.
  */
 export default function ContactCta({ onClick, variant = 'block' }: Props) {
   const intl = useIntl()
@@ -28,7 +28,7 @@ export default function ContactCta({ onClick, variant = 'block' }: Props) {
           <path d="M5.6 9.4 H7 M9 9.4 H10.4 M5.6 11.6 H7 M9 11.6 H10.4" />
         </svg>
         <span className="nav-cta-label">
-          <FormattedMessage {...M.ctaContact} />
+          <FormattedMessage {...M.ctaContactShort} />
         </span>
       </button>
     )

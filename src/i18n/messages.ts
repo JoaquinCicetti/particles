@@ -13,6 +13,8 @@ export const M = defineMessages({
   // one label for every contact CTA — header, finale, contact section and the
   // dialog's own aria-label; the header form is uppercased in CSS
   ctaContact: { id: 'cta.contact', defaultMessage: 'Coordinar una reunión' },
+  /** the header's short form of the same call, beside its calendar glyph */
+  ctaContactShort: { id: 'cta.contact.short', defaultMessage: 'Reunión' },
   brandAria: { id: 'nav.brandAria', defaultMessage: 'Growcast — inicio' },
   navBrand: { id: 'nav.brand', defaultMessage: 'GROWCAST' },
 
