@@ -99,8 +99,10 @@ export default function SiteMenu({ open, onClose }: { open: boolean; onClose: ()
           </div>
         </nav>
         <LegalLinks className="sheet-legal" />
+        <div className="sheet-theme">
+          <ThemeToggle withLabel />
+        </div>
         <div className="sheet-lang">
-          <ThemeToggle />
           <LangPicker />
         </div>
         <button type="button" className="sheet-close" onClick={onClose}>

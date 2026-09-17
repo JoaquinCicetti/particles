@@ -1013,6 +1013,30 @@ body {
   border-top: 1px solid var(--brand-faint);
 }
 
+/* the theme, its own row above the languages, the toggle with its label */
+.sheet-theme {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--brand-faint);
+}
+
+.theme-toggle.with-label {
+  width: auto;
+  height: 2.6rem;
+  gap: 0.55rem;
+  padding: 0 1rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand);
+  border: 1px solid var(--brand-faint);
+  border-radius: 999px;
+}
+
 .sheet-link {
   display: flex;
   align-items: baseline;
@@ -1625,8 +1649,21 @@ body {
     bottom: calc(clamp(7.4rem, 20vh, 10rem) + env(safe-area-inset-bottom));
   }
 
+  /* the collapsed header: the menu and the calendar as bare lime glyphs, no
+     outline; the theme toggle leaves the row for the menu sheet, where it
+     carries its label */
   .nav-menu {
     display: flex;
+    border: 0;
+    color: var(--brand);
+  }
+
+  .nav-cta {
+    color: var(--brand);
+  }
+
+  .site-nav .theme-toggle {
+    display: none;
   }
 
   .solutions {
@@ -2209,7 +2246,7 @@ body {
 
   .nav-menu {
     gap: 0.45rem;
-    padding: 0 0.7rem;
+    padding: 0 0.3rem;
     font-size: 0.7rem;
     letter-spacing: 0.02em;
   }
