@@ -5,6 +5,7 @@ import { bakeCurveTexture, CURVE_COUNT, CURVE_SAMPLES, ELEVATOR, FEED_COUNT } fr
 import { fillFromPads, LANE_COUNT, LANE_HALF, LANE_STEP, logoPads, squarePads } from './logoPads'
 import { rasterizeSvg, rasterSilhouette, sampleRasterPoints } from './svgSampler'
 import { createRandom } from '../../lib/random'
+import { useSceneTheme } from '../theme'
 import { scrollState } from '../../lib/scroll'
 
 const IS_MOBILE =
@@ -32,6 +33,7 @@ const LOGO_HEIGHT = 3.2
  */
 const vertexShader = /* glsl */ `
 uniform float uTime;
+uniform float uDark;
 uniform float uProgress;
 uniform float uPixelRatio;
 uniform float uFocus;
@@ -178,9 +180,11 @@ void main() {
   float size = (1.2 + aRand.y * 1.6) * (1.0 - wFlow * 0.42 + inLogo * 0.35 + pulse * 1.4);
   gl_PointSize = size * uPixelRatio * (9.0 / dist) * (1.0 + blur * 0.8);
 
-  vec3 deep   = vec3(0.26, 0.31, 0.11);
-  vec3 bright = vec3(0.79, 0.85, 0.43);
-  vec3 white  = vec3(0.96, 1.0, 0.86);
+  // the palette by theme (uDark 1 → 0): added limes over a dark ground,
+  // deeper inks over a light one, where the pulse is the darkest, not white
+  vec3 deep   = mix(vec3(0.24, 0.29, 0.07), vec3(0.26, 0.31, 0.11), uDark);
+  vec3 bright = mix(vec3(0.40, 0.48, 0.12), vec3(0.79, 0.85, 0.43), uDark);
+  vec3 white  = mix(vec3(0.13, 0.16, 0.03), vec3(0.96, 1.0, 0.86), uDark);
   float shimmer = 0.5 + 0.5 * sin(uTime * 0.9 + aRand.x * 6.28318);
   float m = clamp(aRand.y * 0.65 + shimmer * 0.35, 0.0, 1.0);
   vColor = mix(deep, bright, m) * (0.8 + wTun * (0.15 + core * 0.5) + rising * 0.25);
@@ -273,6 +277,7 @@ export default function ParticleEngine() {
       blending: THREE.AdditiveBlending,
       uniforms: {
         uTime: { value: 0 },
+        uDark: { value: 1 },
         uProgress: { value: 0 },
         uPixelRatio: { value: 1 },
         uFocus: { value: 10 },
@@ -284,6 +289,17 @@ export default function ParticleEngine() {
       },
     })
   }, [])
+
+  // the theme: the palette through uDark, and the blending — added light
+  // over the dark ground, normal over the light one (scene/theme)
+  const { dark, blending } = useSceneTheme()
+  useEffect(() => {
+    material.uniforms.uDark.value = dark ? 1 : 0
+    if (material.blending !== blending) {
+      material.blending = blending
+      material.needsUpdate = true
+    }
+  }, [material, dark, blending])
 
   // swap the halo placeholder for the sampled Growcast leaf mark, and the
   // square package for connectors on its outline (async)

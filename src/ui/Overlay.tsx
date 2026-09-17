@@ -276,9 +276,6 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
       const p = scrollState.smooth
       // story chrome fades as the solutions slide over the finale
       const stay = 1 - smoothstep(0.05, 0.4, over)
-      // the chrome is dark over the story (the scene is), and the reader's
-      // theme once the in-flow sections take over under it (lib/theme)
-      el.classList.toggle('dark', stay > 0.5)
 
       if (hero) {
         const o = 1 - smoothstep(0.05, 0.13, p)
@@ -348,7 +345,7 @@ export default function Overlay({ onContact, onMenu, menuOpen }: Props) {
   }, [])
 
   return (
-    <div className="overlay dark" ref={root}>
+    <div className="overlay" ref={root}>
       <SiteNav home onContact={onContact} onMenu={onMenu} menuOpen={menuOpen} />
 
       <header className="hero" data-hero>

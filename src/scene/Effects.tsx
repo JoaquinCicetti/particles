@@ -1,6 +1,7 @@
 import { useThree } from '@react-three/fiber'
 import { EffectComposer, Bloom, Vignette, Noise } from '@react-three/postprocessing'
 import { HalfFloatType, UnsignedByteType } from 'three'
+import { useSceneTheme } from './theme'
 
 /**
  * Bloom carries the holographic glow; vignette + noise add the cinematic
@@ -17,11 +18,14 @@ export default function Effects() {
   const floatBuffers = useThree(
     (s) => s.gl.extensions.has('EXT_color_buffer_half_float') || s.gl.extensions.has('EXT_color_buffer_float'),
   )
+  // over the light ground there is no glow to bloom (the ground itself would),
+  // and the vignette and grain go lighter (scene/theme)
+  const { dark } = useSceneTheme()
   return (
     <EffectComposer multisampling={0} frameBufferType={floatBuffers ? HalfFloatType : UnsignedByteType}>
-      <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.45} luminanceSmoothing={0.2} />
-      <Noise premultiply opacity={0.35} />
-      <Vignette offset={0.3} darkness={0.6} />
+      {dark ? <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.45} luminanceSmoothing={0.2} /> : <></>}
+      <Noise premultiply opacity={dark ? 0.35 : 0.18} />
+      <Vignette offset={0.3} darkness={dark ? 0.6 : 0.22} />
     </EffectComposer>
   )
 }

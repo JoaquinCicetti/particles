@@ -6,8 +6,8 @@
    the two repos lands on identical values: :root is the app's light theme,
    `.dark` its dark one. The site is dark by default (<html class="dark">,
    see index.html) and the header's ThemeToggle (lib/theme) removes the class
-   for the light theme. The 3D story's chrome and the designer stay `.dark`
-   whatever the choice: both are built on a dark scene. */
+   for the light theme. The designer stays `.dark` whatever the choice; the
+   3D story follows the theme (scene/theme). */
 @layer base {
   :root {
     color-scheme: light;
@@ -182,8 +182,8 @@
 }
 
 /* on :root AND on every `.dark` element: a custom property resolves its var()s
-   where it is declared, so a forced-dark island (the 3D story's chrome, the
-   designer) needs these re-derived from its own triplets, not :root's */
+   where it is declared, so a forced-dark island (the designer) needs these
+   re-derived from its own triplets, not :root's */
 :root,
 .dark {
   --bg: hsl(var(--background));
@@ -279,8 +279,6 @@ body {
   inset: 0;
   pointer-events: none;
   z-index: 10;
-  /* its own colour, not the body's: the overlay is a forced-dark island over
-     the story (see Overlay), and the theme's text colour must not leak in */
   color: var(--fg);
 }
 
