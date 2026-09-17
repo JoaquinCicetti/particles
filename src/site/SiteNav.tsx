@@ -102,8 +102,9 @@ export default function SiteNav({ onContact, onMenu, menuOpen, home }: Props) {
       )}
 
       <div className="nav-right">
-        <ThemeToggle />
+        {/* the flags first, then the two round actions: theme, then the calendar nearest the menu */}
         <LangPicker />
+        <ThemeToggle />
         <ContactCta variant="nav" onClick={onContact} />
         <button
           type="button"
