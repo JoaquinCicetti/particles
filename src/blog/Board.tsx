@@ -23,7 +23,7 @@ export default function BoardFigure({ board, caption, note }: { board: Board; ca
     <figure className="blog-fig blog-board">
       <div className="sw blog-app">
         <SoftwareIntl>
-          <div className="dz sw-app sw-app-col" ref={ref}>
+          <div className="sw-dz sw-app sw-app-col" ref={ref}>
             <header className="sw-bar">
               <span className="sw-bar-title">{board.name}</span>
               <Badge variant="outline" className="sw-badge-select">

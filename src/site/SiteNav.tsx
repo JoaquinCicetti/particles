@@ -6,7 +6,6 @@ import ContactCta from '../ui/ContactCta'
 import LangPicker from '../ui/LangPicker'
 import ThemeToggle from '../ui/ThemeToggle'
 import { CONTACT_LINK, SITE_GROUPS, groupAt } from './sitemap'
-import './site.css'
 
 type Props = {
   onContact: () => void

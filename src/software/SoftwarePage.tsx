@@ -99,7 +99,7 @@ function SoftwarePage() {
       <section className="hw-section sw-section-tint" id="panels">
         <div className="hw-wrap sw-wrap-wide">
           <Head kicker={S.panelsKicker} title={S.panelsTitle} lede={S.panelsLede} />
-          <div data-reveal>
+          <div data-reveal inert className="sw-still">
             <DashboardMock />
           </div>
           <span className="metric-note sw-mock-note">{t(S.mockNote)}</span>
@@ -109,7 +109,7 @@ function SoftwarePage() {
       <section className="hw-section" id="planning">
         <div className="hw-wrap sw-wrap-wide">
           <Head kicker={S.planKicker} title={S.planTitle} lede={S.planLede} />
-          <div data-reveal>
+          <div data-reveal inert className="sw-still">
             <PlanningMock />
           </div>
         </div>
@@ -118,7 +118,7 @@ function SoftwarePage() {
       <section className="hw-section sw-section-tint" id="analytics">
         <div className="hw-wrap sw-wrap-wide">
           <Head kicker={S.anaKicker} title={S.anaTitle} lede={S.anaLede} />
-          <div data-reveal>
+          <div data-reveal inert className="sw-still">
             <AnalyticsMock />
           </div>
         </div>
@@ -141,7 +141,7 @@ function SoftwarePage() {
               ))}
             </ul>
           </div>
-          <div data-reveal>
+          <div data-reveal inert className="sw-still">
             <RuleEditorMock />
           </div>
         </div>
@@ -150,7 +150,7 @@ function SoftwarePage() {
       <section className="hw-section sw-section-tint" id="traceability">
         <div className="hw-wrap sw-wrap-wide">
           <Head kicker={S.traceKicker} title={S.traceTitle} lede={S.traceLede} />
-          <div data-reveal>
+          <div data-reveal inert className="sw-still">
             <TraceMock />
           </div>
           <ul className="sol-chips sw-chips">
@@ -178,7 +178,7 @@ function SoftwarePage() {
               </span>
             </div>
           </div>
-          <div data-reveal>
+          <div data-reveal inert className="sw-still">
             <McpChat />
           </div>
         </div>

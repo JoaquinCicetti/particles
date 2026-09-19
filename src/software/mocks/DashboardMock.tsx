@@ -97,7 +97,7 @@ export default function DashboardMock() {
   }, [near, reduced])
 
   return (
-    <div className="dz sw-app" ref={ref}>
+    <div className="sw-dz sw-app" ref={ref}>
       <aside className="sw-rail" aria-hidden>
         <span className="sw-rail-mark" />
         <LayoutDashboard className="is-active" />

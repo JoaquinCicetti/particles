@@ -30,7 +30,11 @@
   --dz-field: hsl(var(--foreground) / 0.05);
   --dz-danger: hsl(var(--destructive));
 }
-.sw .dz {
+/* The app frames. Not `.dz`: that is the designer's root (`position: fixed;
+   inset: 0`, an opaque background), and its stylesheet reaches this page as
+   soon as the designer's chunk is prefetched — every mock then became a
+   full-screen panel over the page, which read as the page going blank. */
+.sw .sw-dz {
   font-size: 14px;
   color: var(--fg);
 }
@@ -2583,4 +2587,34 @@
   .sw-chain {
     grid-template-columns: auto 1fr auto 1fr auto 1fr auto;
   }
+}
+
+/* ── no entry animations on /software ──
+   The sections below the stage are heavy subtrees (echarts canvases, a React
+   Flow viewport, the dashboard grid). Fading each one in on a transform +
+   opacity transition promotes it to its own compositor layer mid-scroll, and
+   this is the one page that blanked while scrolling. The copy is simply there. */
+.sw [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* ── the mocks are pictures ──
+   Every app screen on this page is an illustration: nothing in it answers a
+   pointer, takes focus, selects, or scrolls on its own. `inert` on the wrapper
+   keeps the keyboard and assistive tech out; these rules keep the pointer out
+   (no hover states, no cursor changes) and leave the wheel to the page. */
+.sw-still,
+.sw-still * {
+  pointer-events: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default !important;
+  touch-action: pan-y;
+  scroll-snap-type: none !important;
+}
+.sw-still .sw-lots,
+.sw-still .sw-pills {
+  overflow: clip;
 }

@@ -11,7 +11,6 @@ import { useSections } from '../ui/useSections'
 import HardwareFigure from './HardwareFigure'
 import SoftwareFigure from './SoftwareFigure'
 import SiteFooter, { MailIcon, WhatsAppIcon } from '../site/SiteFooter'
-import '../site/site.css'
 
 /**
  * What follows the 3D story on the home: one hook per part of the site —

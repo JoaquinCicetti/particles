@@ -71,7 +71,7 @@ export default function RuleEditorMock() {
   const editor = phase === 'editor'
 
   return (
-    <div className="dz sw-app sw-app-col" ref={ref}>
+    <div className="sw-dz sw-app sw-app-col" ref={ref}>
       <Tabs value={editor ? 'editor' : 'agent'} className="sw-tabs">
         <TabsList className="sw-tabs-list">
           <TabsTrigger value="agent" tabIndex={-1}>

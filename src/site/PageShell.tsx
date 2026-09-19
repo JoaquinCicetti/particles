@@ -5,10 +5,6 @@ import SiteFooter from './SiteFooter'
 import SiteMenu from './SiteMenu'
 import SiteNav from './SiteNav'
 import { ContactCtx, useDocMeta } from './shell'
-// the product pages' register — type, sections, panels, the dot grid — is
-// every page's register: one stylesheet shared between chunks
-import '../hardware/hardware.css'
-import './site.css'
 
 type Props = {
   title: string

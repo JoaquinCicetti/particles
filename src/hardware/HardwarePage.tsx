@@ -37,7 +37,6 @@ import controlWebm from './media/control.webm'
 import controlHevc from './media/control.mp4'
 import controlPoster from './media/control.webp'
 import controlSheet from './media/control-sheet.webp'
-import './hardware.css'
 
 // the turntables, keyed off their ground so the module floats in the glass:
 // a video scrubbed by scroll on the wide layout, a sheet of 36 stills on the

@@ -65,7 +65,7 @@ export default function PlanningMock() {
   ]
 
   return (
-    <div className="dz sw-app" ref={ref}>
+    <div className="sw-dz sw-app" ref={ref}>
       <aside className="sw-rail" aria-hidden>
         <span className="sw-rail-mark" />
         <LayoutDashboard />

@@ -115,7 +115,7 @@ export default function FlyingCards({ reduced, children }: Props) {
     <section className={`hw-stage sw-stage${reduced ? ' is-static' : ''}${onScreen ? '' : ' is-off'}`} ref={stage} aria-label={t(S.beat1Kicker)}>
       <div className="hw-pin sw-pin">
         <div className="sw-glow" aria-hidden />
-        <div className="sw-scene" ref={scene} aria-hidden>
+        <div className="sw-scene sw-still" ref={scene} aria-hidden inert>
           <div className="sw-cards">
             {/* the app window: the picture of the platform */}
             <div className="sw-fc sw-fc-window is-front" data-card="window">

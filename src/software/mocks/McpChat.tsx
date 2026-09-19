@@ -36,7 +36,7 @@ export default function McpChat() {
         <div className="sw-msg sw-msg-user">{t(S.mcpU2)}</div>
         <div className="sw-msg sw-msg-agent">
           <FormattedMessage {...S.mcpA2} values={{ accent: (c) => <span className="sw-accent">{c}</span> }} />
-          <div className="sw-chat-actions dz">
+          <div className="sw-chat-actions sw-dz">
             <Button size="sm" className="sw-btn sw-btn-primary" tabIndex={-1}>
               {t(S.mcpReview)}
             </Button>

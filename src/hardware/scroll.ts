@@ -232,15 +232,31 @@ export function useOnScreen(ref: RefObject<HTMLElement | null>, margin = '0px'):
   return on
 }
 
+/** How long the reveal animation gets to play before the copy is shown regardless. */
+const SETTLE = 2000
+
 /**
  * Adds `is-in` to every `[data-reveal]` under `root` the first time it scrolls
  * into view, including the ones rendered later (a route change inside the same
- * shell, a lazy section).
+ * shell, a lazy section). After `SETTLE` the rest are shown unconditionally:
+ * the reveal is decoration, and it must never be what decides whether the page
+ * has content on it.
  */
 export function useReveal(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current
     if (!el) return
+    // The copy starts at `opacity: 0` and only this observer brings it back, so
+    // anything that keeps the observer from firing — a frozen background tab, a
+    // scroll that outruns it, a browser that never reports the intersection —
+    // leaves the page empty for good. The animation is worth a rough edge, an
+    // unreadable page is not: after `SETTLE` everything still dark is shown,
+    // whatever the observer did or did not see.
+    const settle = window.setTimeout(() => {
+      el.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-in)').forEach((i) => i.classList.add('is-in'))
+      mo.disconnect()
+      io.disconnect()
+    }, SETTLE)
     const io = new IntersectionObserver(
       (es) => {
         for (const e of es) {
@@ -264,6 +280,7 @@ export function useReveal(root: RefObject<HTMLElement | null>) {
     })
     mo.observe(el, { childList: true, subtree: true })
     return () => {
+      window.clearTimeout(settle)
       mo.disconnect()
       io.disconnect()
     }

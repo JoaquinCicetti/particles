@@ -120,7 +120,7 @@ export default function AnalyticsMock() {
   const tipRight = cursor !== null && cursor > 12.6
 
   return (
-    <div className="dz sw-app sw-app-col" ref={ref}>
+    <div className="sw-dz sw-app sw-app-col" ref={ref}>
       <header className="sw-bar">
         <span className="sw-bar-title">{t(S.anaName)}</span>
         <small className="sw-sub">{t(S.anaPath)}</small>
