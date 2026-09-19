@@ -1210,6 +1210,11 @@
   opacity: 0.85;
 }
 
+.blog-chart .ch-out-mark {
+  fill: hsl(var(--destructive));
+  opacity: 1;
+}
+
 .blog-chart .ch-mark {
   stroke: hsl(var(--destructive));
   stroke-width: 1.2;

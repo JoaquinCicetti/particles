@@ -44,7 +44,7 @@ const path = (pts: [number, number][], max: number, min: number, top: number) =>
   pts.map(([px, py], i) => `${i ? 'L' : 'M'}${x(px, max).toFixed(1)} ${y(py, min, top).toFixed(1)}`).join(' ')
 
 /** On/off runs of a boolean series as one row of bars under the plot. */
-function Strip({ on, max, label, row }: { on: [number, number][]; max: number; label: string; row: number }) {
+function Strip({ on, max, label, row, mark }: { on: [number, number][]; max: number; label: string; row: number; mark?: boolean }) {
   const yy = STRIP0 + row * STRIP_H + 10
   return (
     <g>
@@ -53,7 +53,7 @@ function Strip({ on, max, label, row }: { on: [number, number][]; max: number; l
       </text>
       <rect x={PAD.l} y={yy} width={PW} height="7" className="ch-track" />
       {on.map(([a, b], i) => (
-        <rect key={i} x={x(a, max)} y={yy} width={Math.max(1.2, x(b, max) - x(a, max))} height="7" className="ch-out" />
+        <rect key={i} x={x(a, max)} y={yy} width={Math.max(1.2, x(b, max) - x(a, max))} height="7" className={mark ? 'ch-out ch-out-mark' : 'ch-out'} />
       ))}
     </g>
   )
@@ -250,12 +250,130 @@ function Night({ labels }: { labels: string[] }) {
   )
 }
 
+/** Overrange: one day of a temperature, its range band (seen on screen) and the threshold beyond it (the one that rings). */
+function Overrange({ labels }: { labels: string[] }) {
+  const [yl, band, thr, seen, rings] = labels
+  const MAX = 24
+  const LO = 22
+  const HI = 27
+  const RING = 30
+  const pts: [number, number][] = []
+  // a day that leaves the top of its range three times by a little and once, mid afternoon, for real
+  const bumps = [
+    [5.5, 3.7, 0.9],
+    [10.5, 3, 0.8],
+    [15.8, 6.2, 1.1],
+    [21, 3.4, 0.9],
+  ]
+  for (let i = 0; i <= MAX * 10; i++) {
+    const h = i / 10
+    const base = 24.5 + Math.sin(((h - 9) / 24) * Math.PI * 2) * 0.9 + Math.sin(h * 2.3) * 0.3
+    pts.push([h, bumps.reduce((v, [c, a, w]) => v + a * Math.exp(-(((h - c) / w) ** 2)), base)])
+  }
+  const runs = (rule: (v: number) => boolean): [number, number][] => {
+    const out: [number, number][] = []
+    let start: number | null = null
+    pts.forEach(([h, v]) => {
+      if (rule(v) && start === null) start = h
+      if (!rule(v) && start !== null) {
+        out.push([start, h])
+        start = null
+      }
+    })
+    if (start !== null) out.push([start, MAX])
+    return out
+  }
+  const min = 20
+  const max = 32
+  return (
+    <svg viewBox={`0 0 ${W} ${svgHeight(2)}`} className="blog-chart" role="img" aria-label={yl}>
+      <rect x={PAD.l} y={y(HI, min, max)} width={PW} height={y(LO, min, max) - y(HI, min, max)} className="ch-band" />
+      <text x={PAD.l + 6} y={y(LO, min, max) - 5} className="ch-text ch-text-brand">
+        {band}
+      </text>
+      <line x1={PAD.l} x2={W - PAD.r} y1={y(RING, min, max)} y2={y(RING, min, max)} className="ch-mark" />
+      <text x={PAD.l + 6} y={y(RING, min, max) - 4} className="ch-text ch-text-mark">
+        {thr}
+      </text>
+      <path d={path(pts, MAX, min, max)} className="ch-line" />
+      {[0, 6, 12, 18, 24].map((h) => (
+        <text key={h} x={x(h, MAX)} y={AXIS_Y} textAnchor={h === 0 ? 'start' : h === MAX ? 'end' : 'middle'} className="ch-text">
+          {`${String(h % 24).padStart(2, '0')}:00`}
+        </text>
+      ))}
+      {[20, 24, 28, 32].map((v) => (
+        <text key={v} x={PAD.l - 6} y={y(v, min, max) + 3} textAnchor="end" className="ch-text">
+          {v}
+        </text>
+      ))}
+      <text x={2} y={PAD.t - 8} className="ch-text">
+        {yl}
+      </text>
+      <Strip on={runs((v) => v < LO || v > HI)} max={MAX} label={seen} row={0} />
+      <Strip on={runs((v) => v >= RING)} max={MAX} label={rings} row={1} mark />
+    </svg>
+  )
+}
+
+/** Blink: an hour of a link that flickers and then really falls, and the notices it sends with no delay and with five minutes of it. */
+function Blink({ labels }: { labels: string[] }) {
+  const [online, offline, bare, delayed, unit] = labels
+  const MAX = 60
+  const DELAY = 5
+  // [from, to] minutes without connection: four flickers and one real cut
+  const cuts: [number, number][] = [
+    [8, 8.8],
+    [15, 15.6],
+    [17.2, 18.4],
+    [31, 32.1],
+    [42, MAX],
+  ]
+  const min = 0
+  const max = 1
+  const UP = 0.78
+  const DOWN = 0.22
+  const step: [number, number][] = [[0, UP]]
+  cuts.forEach(([a, b]) => {
+    step.push([a, UP], [a, DOWN], [b, DOWN])
+    if (b < MAX) step.push([b, UP])
+  })
+  const tick = (m: number): [number, number] => [m, m + 0.45]
+  // with no delay every change of state is a notice; with a delay only a cut that is still a cut after the wait
+  const bareTicks = cuts.flatMap(([a, b]) => (b < MAX ? [tick(a), tick(b)] : [tick(a)]))
+  const delayedTicks = cuts.filter(([a, b]) => b - a >= DELAY).map(([a]) => tick(a + DELAY))
+  const [lastCut] = cuts[cuts.length - 1]
+  return (
+    <svg viewBox={`0 0 ${W} ${svgHeight(2)}`} className="blog-chart" role="img" aria-label={online}>
+      <rect x={x(lastCut, MAX)} y={PAD.t} width={x(lastCut + DELAY, MAX) - x(lastCut, MAX)} height={PH} className="ch-band" />
+      <text x={x(lastCut + DELAY, MAX) + 5} y={PAD.t + 10} className="ch-text ch-text-brand">
+        {`${DELAY} ${unit}`}
+      </text>
+      <path d={path(step, MAX, min, max)} className="ch-line" />
+      <text x={PAD.l + 6} y={y(UP, min, max) - 6} className="ch-text">
+        {online}
+      </text>
+      <text x={PAD.l + 6} y={y(DOWN, min, max) + 13} className="ch-text">
+        {offline}
+      </text>
+      {[0, 15, 30, 45, 60].map((m) => (
+        <text key={m} x={x(m, MAX)} y={AXIS_Y} textAnchor={m === 0 ? 'start' : m === MAX ? 'end' : 'middle'} className="ch-text">
+          {`${m} ${unit}`}
+        </text>
+      ))}
+      <Strip on={bareTicks} max={MAX} label={bare} row={0} mark />
+      <Strip on={delayedTicks} max={MAX} label={delayed} row={1} mark />
+    </svg>
+  )
+}
+
 export function ChartFigure({ kind, labels, caption }: { kind: ChartKind; labels: string[]; caption: string }) {
   return (
     <figure className="blog-fig blog-chartfig">
       {kind === 'hysteresis' && <Hysteresis labels={labels} />}
       {kind === 'cropsteer' && <CropSteer labels={labels} />}
       {kind === 'night' && <Night labels={labels} />}
+      {kind === 'overrange' && <Overrange labels={labels} />}
+      {kind === 'blink' && <Blink labels={labels} />}
       <figcaption>{caption}</figcaption>
     </figure>
   )

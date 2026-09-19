@@ -4,10 +4,11 @@ import type { WidgetId } from '../software/mocks/widgets'
 import type { TreeNode } from '../ui/automation/tree'
 
 /**
- * The blog: three notes on how the platform is built and used, written from
+ * The blog: notes on how the platform is built and used, written from
  * the product wiki and the app itself — the hardware and its three layers,
- * the advanced automation builder with crop steering read as a tree, and
- * the panels a team builds from three perspectives. The copy is agnostic to
+ * the advanced automation builder with crop steering read as a tree, the
+ * panels a team builds from three perspectives, and alarms, events and who
+ * gets notified of what. The copy is agnostic to
  * the rubro (ambientes, sectores, lotes, ciclos); crop steering is the one
  * named industry case. Spanish is the source; en and pt are literal.
  * Figures are data here: trees (the automation editor's canvas, from
@@ -55,7 +56,7 @@ export type CycleTemplate = {
   }
 }
 
-export type ChartKind = 'hysteresis' | 'cropsteer' | 'night'
+export type ChartKind = 'hysteresis' | 'cropsteer' | 'night' | 'overrange' | 'blink'
 
 export type FigureNames = { illustrative: string }
 
@@ -93,6 +94,7 @@ const SLUG = {
   hardware: 'own-hardware-data-and-action',
   automations: 'advanced-automations-crop-steering',
   panels: 'panels-three-perspectives',
+  alarms: 'alarms-ranges-thresholds-notifications',
 } as const
 
 const FIRMWARE = ['2.4.1', '2.4.2', '2.5.1', '2.5.2', '2.5.4']
@@ -122,6 +124,17 @@ const BOARD_CYCLES: Board['widgets'] = [
   { id: 'tasks' },
   { id: 'cycleMonitor2' },
   { id: 'calendar', span: 2 },
+]
+
+/** The board of the alarms note: whatever the panel asks, the alarms and the hardware sit on top. */
+const BOARD_WATCH: Board['widgets'] = [
+  { id: 'alarms' },
+  { id: 'hardware' },
+  { id: 'analogHum' },
+  { id: 'analogTemp' },
+  { id: 'dynamics', span: 2 },
+  { id: 'digitalVent' },
+  { id: 'digitalDehum' },
 ]
 
 // ── the Temporizador cíclico example, from the template catalogue: air injection 30 min on and 10 off, from 08:00, 15 times a day ──
@@ -716,6 +729,146 @@ const ES: Post[] = [
       { cta: { to: SOFTWARE_PATH, label: 'Ver la plataforma' } },
     ],
   },
+  {
+    slug: SLUG.alarms,
+    level: 'intermediate',
+    date: '2026-09-18',
+    minutes: 9,
+    title: 'Alarmas que se escuchan: rangos, umbrales y avisos que no cansan',
+    lede: 'Cómo combinar rango y umbral para que la pantalla avise primero y el teléfono suene solo ante un sobrerrango, por qué nadie recibe aviso de su propia acción, y qué hacer con los agentes y con las conexiones que parpadean.',
+    body: [
+      {
+        p: 'Una alarma que suena todo el día deja de ser una alarma. El manual lo dice sin vueltas: demasiadas alarmas son peor que ninguna, porque el equipo se insensibiliza y deja pasar las importantes. Si todo es crítico, nada es crítico.',
+      },
+      {
+        p: 'Esta nota trata sobre el tiempo real de una operación: qué se mide, qué se dispara, qué queda registrado y, sobre todo, qué llega al teléfono de quién. Son cuatro decisiones: en qué valores poner las alarmas, cuáles se ven y cuáles suenan, quién recibe qué, y cuánto esperar antes de avisar.',
+      },
+      { h: 'Evento, alarma y notificación no son lo mismo' },
+      {
+        p: 'Conviene separar tres cosas que suelen tratarse como una sola.',
+      },
+      {
+        ul: [
+          'Un evento es algo que pasó y quedó registrado: un equipo se conectó, alguien pasó una salida a manual, se aplicó una automatización, se completó una tarea. Todo va a Actividad, una sola lista cronológica con qué fue, cuándo y quién lo hizo.',
+          'Una alarma vigila una variable contra un valor. Si la condición se cumple, se dispara, queda registrada y espera a que alguien la reconozca. Reconocer deja constancia de que alguien la leyó; no soluciona la causa.',
+          'Una notificación es el aviso que sale de la plataforma hacia una persona, por correo, Telegram o push. Cada usuario elige sus canales y de qué eventos quiere enterarse.',
+        ],
+      },
+      {
+        p: 'El error habitual es crear una alarma y asumir que tiene que sonar. No tiene por qué. Una alarma puede existir solo para verse, y esa distinción es la que permite armar un sistema de avisos que no canse.',
+      },
+      { h: 'Los valores correctos' },
+      {
+        p: 'Una alarma analógica puede ser de tres tipos: por encima de un umbral, por debajo de un umbral o fuera de un rango. Para las variables digitales se define por el estado esperado: si la salida debería estar Encendida y aparece Apagada, la alarma se dispara, o al revés.',
+      },
+      {
+        p: 'El valor de una alarma no es el valor de trabajo. Una alarma puesta sobre la consigna se dispara con cada oscilación normal del control, varias veces por hora, y en una semana nadie la mira. El valor correcto sale del historial: la dinámica de la variable durante una semana buena muestra hasta dónde llega sola, y la alarma va por fuera de eso. Las alarmas configuradas se dibujan sobre las gráficas de la variable, en su valor de activación, así que alcanza con mirar la curva para saber cuántas veces la habría cruzado.',
+      },
+      {
+        p: 'El manual suma dos criterios: umbrales por ambiente y no globales, y pocas alarmas bien elegidas. Y una señal de diagnóstico: reconocer varias veces la misma alarma indica que el umbral está mal calibrado o que el problema es estructural.',
+      },
+      { h: 'Rango más umbral: el sobrerrango' },
+      {
+        p: 'Un solo valor obliga a elegir entre enterarse tarde y enterarse demasiado. La salida es usar dos alarmas sobre la misma variable, una de cada tipo, y darles destinos distintos.',
+      },
+      {
+        steps: [
+          { k: '01', title: 'Rango', text: 'Fuera de 22 – 27 °C. Es la banda donde la variable debería vivir. Salir de ella es una desviación: conviene verla, no hace falta que despierte a nadie.' },
+          { k: '02', title: 'Umbral', text: 'Por encima de 30 °C, más allá del rango. Eso es un sobrerrango: el control ya no alcanza y alguien tiene que actuar.' },
+          { k: '03', title: 'Notificaciones', text: 'En Mi cuenta > Notificaciones, dentro de Alarmas, se desmarca «fuera de rango» y se dejan marcados los umbrales. El rango sigue existiendo; solo deja de sonar.' },
+        ],
+      },
+      {
+        chart: 'overrange',
+        labels: ['Temperatura · °C', 'Rango 22 – 27 °C', 'Umbral 30 °C', 'Fuera de rango · se ve en pantalla', 'Sobrerrango · suena el teléfono'],
+        caption: 'Un día con tres salidas de rango y un sobrerrango. La pantalla marcó las cuatro; el teléfono sonó una vez.',
+      },
+      {
+        p: 'El resultado son dos niveles. La salida de rango es una alerta visual: aparece en el widget de alarmas del panel, sobre la curva del indicador, en Actividad y en la insignia del menú. El sobrerrango es el que hace sonar el teléfono. Y como suena poco, cuando suena se lo atiende.',
+      },
+      {
+        p: 'Si los dos extremos son críticos, el esquema es el mismo con dos umbrales: uno por encima y otro por debajo, los dos por fuera del rango.',
+      },
+      {
+        p: 'El filtro es de cada usuario, no de la organización. Quien está en planta puede querer también los rangos en el teléfono; quien supervisa varias plantas, solo los sobrerrangos. La alarma es la misma y cada uno decide cuánto quiere escuchar. Si alguien apaga todos los canales no le llega nada, pero las alarmas se siguen registrando en Actividad.',
+      },
+      { h: 'Nadie recibe aviso de lo que hizo' },
+      {
+        p: 'Las autonotificaciones están desactivadas por diseño. Si alguien pasa una salida a manual y la enciende, el resto del equipo suscripto a ese evento recibe el aviso. Esa persona no: lo acaba de hacer, ya lo sabe, y un teléfono que suena por las acciones propias enseña a ignorarlo.',
+      },
+      {
+        p: 'La regla vale para los eventos que tienen autor: comandar una salida, aplicar una automatización, crear, editar o borrar una alarma, agregar un equipo. Las alarmas y los eventos de conexión no tienen autor, así que les llegan a todos los que los tengan marcados.',
+      },
+      {
+        table: {
+          head: ['Qué pasó', 'Quién lo hizo', 'A quién le llega'],
+          rows: [
+            ['Una salida pasó a manual, Encendida', 'Una persona del equipo', 'Al resto del equipo'],
+            ['Se aplicó una automatización', 'Un asistente con la cuenta de esa persona', 'Al resto del equipo; a esa persona no'],
+            ['Se aplicó una automatización', 'Un asistente con su propia cuenta', 'A todo el equipo'],
+            ['Se disparó una alarma', 'Nadie: no tiene autor', 'A todos los que tengan marcado ese tipo'],
+            ['Se desconectó un equipo', 'Nadie: no tiene autor', 'A todos, después de la demora de cada uno'],
+          ],
+        },
+      },
+      { h: 'Los agentes, con cuenta propia' },
+      {
+        p: 'La segunda y la tercera fila de la tabla son la razón de este apartado. Growcast expone un servidor MCP, así que un asistente de IA puede leer lo mismo que se ve en la app y también actuar: crear tareas, crear alarmas, comandar salidas, aplicar automatizaciones. Si ese asistente se conecta con la cuenta de una persona, para la plataforma es esa persona. Lo que haga por su cuenta no le avisa a su dueño, porque nadie recibe aviso de sus propias acciones, y en Actividad no se distingue qué hizo cada uno.',
+      },
+      {
+        p: 'El manual recomienda lo contrario: crearle al asistente su propia cuenta de Growcast e invitarla a la organización. Desde ahí cada cosa que haga queda a nombre de esa cuenta, en Actividad, en las tareas y en cada registro. Y como es otro usuario, todo el equipo recibe el aviso cuando actúa, incluido quien lo configuró. Un agente que trabaja solo tiene que poder ser escuchado.',
+      },
+      {
+        p: 'La cuenta propia también resuelve los permisos. El asistente trabaja con el rol de su cuenta: si esa cuenta no puede crear un lote, el asistente tampoco, y conviene invitarla con el rol mínimo que necesite. No elimina nada ni administra usuarios, y las acciones sobre el hardware van marcadas para que pida confirmación antes de ejecutarlas. Si algo sale mal, alcanza con quitarle el acceso a esa cuenta.',
+      },
+      { h: 'Conexiones que parpadean' },
+      {
+        p: 'Un enlace de internet inestable produce el peor ruido de todos: desconectado, conectado, desconectado, conectado. Cada parpadeo dura segundos, no afecta nada, porque las reglas corren en el equipo y siguen funcionando sin internet, y aun así cada uno puede ser un aviso en el teléfono.',
+      },
+      {
+        p: 'Para eso existe la demora de desconexión: en las notificaciones de conexión, cada usuario fija cuántos minutos esperar antes de recibir el aviso, entre cero y quince. Cuando el plazo se cumple, la plataforma vuelve a mirar el estado: si el equipo ya volvió, no envía nada. Solo avisa una desconexión que sigue siendo una desconexión.',
+      },
+      {
+        chart: 'blink',
+        labels: ['En línea', 'Sin conexión', 'Sin demora · 9 avisos', 'Demora de 5 min · 1 aviso', 'min'],
+        caption: 'Una hora de un enlace inestable: cuatro parpadeos y un corte real. Sin demora son nueve avisos; con cinco minutos de demora, uno, y es el que importa.',
+      },
+      {
+        p: 'El valor de la demora se elige por cuánto tiempo puede la operación quedar sin ser vista, no por cuánto molesta el aviso. Mientras tanto el estado en vivo no se pierde: el widget de estado del hardware muestra por sí solo cuando un dispositivo o un módulo se desconecta.',
+      },
+      { h: 'Las alarmas, siempre a la vista' },
+      {
+        p: 'Todo lo anterior saca ruido del teléfono y lo pasa a la pantalla. Para que funcione, la pantalla tiene que mostrarlo: cualquier panel, responda la pregunta que responda, lleva las alarmas a la vista.',
+      },
+      {
+        board: { name: 'Ambiente 3', range: 'En vivo', edit: 'Editar', widgets: BOARD_WATCH },
+        caption: 'Las alarmas y el estado del hardware arriba, en todo panel. Los indicadores dibujan la línea de alarma donde dispara.',
+      },
+      {
+        ul: [
+          'El widget de alarmas activas, filtrado al ambiente del panel, con el botón de reconocer. Su estado normal es una tarjeta vacía, y por eso una tarjeta con texto se lee desde lejos.',
+          'El estado del hardware al lado. Si un módulo está caído, ninguno de los números del panel vale, y eso se tiene que ver antes que los números.',
+          'Indicadores analógicos con la línea de alarma dibujada sobre la curva. Se ve qué tan cerca está la variable del valor que dispara, antes de que dispare.',
+          'La insignia de Actividad en el menú, que suma las alarmas y los eventos sin reconocer, las órdenes en curso y las tareas pendientes. Cuando llega a cero, no hay nada esperando.',
+        ],
+      },
+      {
+        p: 'Los valores en vivo llegan al navegador por MQTT, sin sondeo: un indicador cambia cuando cambia la variable y una alarma aparece en el panel cuando se dispara. La alerta visual no es un aviso de segunda: es el primero en llegar.',
+      },
+      { h: 'Cierre' },
+      {
+        ul: [
+          'Valores sacados del historial, por fuera de la oscilación normal, por ambiente.',
+          'Rango para ver, umbral para sonar: el rango queda fuera de las notificaciones y el sobrerrango llega al teléfono.',
+          'Nadie recibe aviso de lo propio; por eso cada agente trabaja con su cuenta y con el rol mínimo.',
+          'Una demora de desconexión acorde al enlace, para que un parpadeo no sea una noticia.',
+          'Alarmas y estado del hardware visibles en todos los paneles.',
+        ],
+      },
+      { quote: 'La pantalla avisa primero. El teléfono suena solo cuando hace falta, y por eso se lo atiende.' },
+      { cta: { to: SOFTWARE_PATH, label: 'Ver la plataforma' } },
+    ],
+  },
 ]
 
 // ═══════════════════════════════════════════════════════════════ EN ═══
@@ -1208,6 +1361,146 @@ const EN: Post[] = [
       { cta: { to: SOFTWARE_PATH, label: 'See the platform' } },
     ],
   },
+  {
+    slug: SLUG.alarms,
+    level: 'intermediate',
+    date: '2026-09-18',
+    minutes: 9,
+    title: 'Alarms worth hearing: ranges, thresholds and notices that do not tire',
+    lede: 'How to combine a range and a threshold so the screen warns first and the phone rings only on an overrange, why nobody is notified of their own action, and what to do about agents and connections that flicker.',
+    body: [
+      {
+        p: 'An alarm that rings all day stops being an alarm. The manual says it plainly: too many alarms are worse than none, because the team grows numb and lets the important ones through. If everything is critical, nothing is.',
+      },
+      {
+        p: 'This note is about the real time of an operation: what is measured, what fires, what is recorded and, above all, what reaches whose phone. It comes down to four decisions: which values the alarms sit on, which ones are seen and which ones ring, who receives what, and how long to wait before telling anyone.',
+      },
+      { h: 'Event, alarm and notification are not the same thing' },
+      {
+        p: 'Three things are usually treated as one, and it helps to pull them apart.',
+      },
+      {
+        ul: [
+          'An event is something that happened and was recorded: a device connected, someone set an output to manual, an automation was applied, a task was completed. All of it goes to Activity, a single chronological list of what it was, when, and who did it.',
+          'An alarm watches a variable against a value. When the condition holds it fires, it is recorded, and it waits for someone to acknowledge it. Acknowledging leaves a record that someone read it; it does not fix the cause.',
+          'A notification is the notice that leaves the platform towards a person, by e-mail, Telegram or push. Each user picks their channels and the events they want to hear about.',
+        ],
+      },
+      {
+        p: 'The usual mistake is to create an alarm and assume it has to ring. It does not. An alarm can exist only to be seen, and that distinction is what makes a notice system that does not wear people down.',
+      },
+      { h: 'The right values' },
+      {
+        p: 'An analog alarm comes in three types: above a threshold, below a threshold, or out of a range. For digital variables it is defined by the expected state: if the output should be On and shows Off, the alarm fires, or the other way round.',
+      },
+      {
+        p: 'An alarm value is not the working value. An alarm set on the setpoint fires with every normal swing of the control, several times an hour, and within a week nobody looks at it. The right value comes from the history: the dynamics of the variable over a good week show how far it goes on its own, and the alarm sits outside that. Configured alarms are drawn on the variable’s charts at their trigger value, so a look at the curve tells how many times it would have crossed.',
+      },
+      {
+        p: 'The manual adds two criteria: thresholds per environment rather than global ones, and few, well chosen alarms. And one diagnostic sign: acknowledging the same alarm again and again means the threshold is badly calibrated or the problem is structural.',
+      },
+      { h: 'Range plus threshold: the overrange' },
+      {
+        p: 'A single value forces a choice between hearing too late and hearing too much. The way out is two alarms on the same variable, one of each type, sent to different places.',
+      },
+      {
+        steps: [
+          { k: '01', title: 'Range', text: 'Outside 22 – 27 °C. This is the band the variable should live in. Leaving it is a deviation: worth seeing, not worth waking anyone.' },
+          { k: '02', title: 'Threshold', text: 'Above 30 °C, beyond the range. That is an overrange: the control is no longer enough and someone has to act.' },
+          { k: '03', title: 'Notifications', text: 'In My account > Notifications, under Alarms, "out of range" is unchecked and the thresholds stay checked. The range still exists; it just stops ringing.' },
+        ],
+      },
+      {
+        chart: 'overrange',
+        labels: ['Temperature · °C', 'Range 22 – 27 °C', 'Threshold 30 °C', 'Out of range · seen on screen', 'Overrange · the phone rings'],
+        caption: 'One day with three range exits and one overrange. The screen flagged all four; the phone rang once.',
+      },
+      {
+        p: 'The result is two levels. Leaving the range is a visual alert: it shows in the panel’s alarms widget, on the indicator’s curve, in Activity and on the menu badge. The overrange is what makes the phone ring. And because it rings rarely, when it rings it gets answered.',
+      },
+      {
+        p: 'When both ends are critical the scheme is the same with two thresholds: one above and one below, both outside the range.',
+      },
+      {
+        p: 'The filter belongs to each user, not to the organization. Someone on the floor may want ranges on the phone as well; someone overseeing several plants, only overranges. The alarm is the same and each person decides how much to hear. With every channel off nothing arrives, but alarms keep being recorded in Activity.',
+      },
+      { h: 'Nobody is notified of what they did' },
+      {
+        p: 'Self-notifications are off by design. When someone sets an output to manual and turns it on, the rest of the team subscribed to that event gets the notice. That person does not: they just did it, they know, and a phone that rings for one’s own actions teaches its owner to ignore it.',
+      },
+      {
+        p: 'The rule covers events that have an author: commanding an output, applying an automation, creating, editing or deleting an alarm, adding a device. Alarms and connection events have no author, so they reach everyone who has them checked.',
+      },
+      {
+        table: {
+          head: ['What happened', 'Who did it', 'Who is notified'],
+          rows: [
+            ['An output went to manual, On', 'A person on the team', 'The rest of the team'],
+            ['An automation was applied', 'An assistant on that person’s account', 'The rest of the team; not that person'],
+            ['An automation was applied', 'An assistant on its own account', 'The whole team'],
+            ['An alarm fired', 'Nobody: it has no author', 'Everyone with that type checked'],
+            ['A device disconnected', 'Nobody: it has no author', 'Everyone, after each one’s delay'],
+          ],
+        },
+      },
+      { h: 'Agents, on their own account' },
+      {
+        p: 'The second and third rows of the table are the reason for this section. Growcast exposes an MCP server, so an AI assistant can read what the app shows and also act: create tasks, create alarms, command outputs, apply automations. If that assistant connects with a person’s account, to the platform it is that person. Whatever it does on its own does not notify its owner, because nobody is notified of their own actions, and Activity cannot tell the two apart.',
+      },
+      {
+        p: 'The manual recommends the opposite: give the assistant its own Growcast account and invite it to the organization. From then on everything it does is under that account’s name, in Activity, in tasks and in every record. And since it is another user, the whole team is notified when it acts, including whoever set it up. An agent that works alone has to be heard.',
+      },
+      {
+        p: 'Its own account also settles permissions. The assistant works with its account’s role: if that account cannot create a lot, neither can the assistant, and it is best invited with the minimum role it needs. It deletes nothing and manages no users, and hardware actions are flagged so it asks for confirmation before running them. If something goes wrong, removing that account’s access is enough.',
+      },
+      { h: 'Connections that flicker' },
+      {
+        p: 'An unstable internet link makes the worst noise of all: disconnected, connected, disconnected, connected. Each flicker lasts seconds and affects nothing, because rules run on the device and keep working without internet, and yet each one can be a notice on the phone.',
+      },
+      {
+        p: 'That is what the disconnection delay is for: in the connection notifications, each user sets how many minutes to wait before being told, from zero to fifteen. When the time is up the platform looks at the state again: if the device is back, nothing is sent. It only reports a disconnection that is still a disconnection.',
+      },
+      {
+        chart: 'blink',
+        labels: ['Online', 'Offline', 'No delay · 9 notices', '5 min delay · 1 notice', 'min'],
+        caption: 'An hour of an unstable link: four flickers and one real cut. With no delay that is nine notices; with five minutes of delay, one, and it is the one that matters.',
+      },
+      {
+        p: 'The delay is chosen by how long the operation can go unseen, not by how annoying the notice is. Meanwhile the live state is not lost: the hardware status widget shows on its own when a device or a module disconnects.',
+      },
+      { h: 'Alarms, always in sight' },
+      {
+        p: 'All of the above takes noise off the phone and puts it on the screen. For that to work the screen has to show it: every panel, whatever question it answers, keeps the alarms in sight.',
+      },
+      {
+        board: { name: 'Environment 3', range: 'Live', edit: 'Edit', widgets: BOARD_WATCH },
+        caption: 'Alarms and hardware status at the top, on every panel. The indicators draw the alarm line where it fires.',
+      },
+      {
+        ul: [
+          'The active alarms widget, filtered to the panel’s environment, with its acknowledge button. Its normal state is an empty card, which is why a card with text can be read from across the room.',
+          'Hardware status next to it. If a module is down none of the numbers on the panel hold, and that has to be seen before the numbers.',
+          'Analog indicators with the alarm line drawn on the curve. It shows how close the variable is to the trigger value before it triggers.',
+          'The Activity badge in the menu, which adds up unacknowledged alarms and events, orders in progress and pending tasks. When it reaches zero, nothing is waiting.',
+        ],
+      },
+      {
+        p: 'Live values reach the browser over MQTT, with no polling: an indicator changes when the variable changes and an alarm shows on the panel when it fires. The visual alert is not a second-class notice: it is the first to arrive.',
+      },
+      { h: 'Closing' },
+      {
+        ul: [
+          'Values taken from the history, outside the normal swing, per environment.',
+          'Range to see, threshold to ring: the range stays out of notifications and the overrange reaches the phone.',
+          'Nobody is notified of their own action; that is why each agent works on its own account, with the minimum role.',
+          'A disconnection delay that fits the link, so a flicker is not news.',
+          'Alarms and hardware status visible on every panel.',
+        ],
+      },
+      { quote: 'The screen warns first. The phone rings only when it has to, and that is why it gets answered.' },
+      { cta: { to: SOFTWARE_PATH, label: 'See the platform' } },
+    ],
+  },
 ]
 
 // ═══════════════════════════════════════════════════════════════ PT ═══
@@ -1697,6 +1990,146 @@ const PT: Post[] = [
         p: 'Um painel com vinte widgets não responde nenhuma pergunta rápido. Três painéis com seis ou sete cada um respondem três. Quem está na planta abre o seu e sabe se há algo errado. O dono abre o seu de manhã e sabe quanto custou o dia. O responsável de produção abre o seu e sabe se este ciclo se parece com o bom.',
       },
       { quote: 'Os dados são os mesmos. O que muda é a pergunta, e o painel é a forma da pergunta.' },
+      { cta: { to: SOFTWARE_PATH, label: 'Ver a plataforma' } },
+    ],
+  },
+  {
+    slug: SLUG.alarms,
+    level: 'intermediate',
+    date: '2026-09-18',
+    minutes: 9,
+    title: 'Alarmes que se escutam: faixas, limiares e avisos que não cansam',
+    lede: 'Como combinar faixa e limiar para que a tela avise primeiro e o telefone toque só diante de uma sobrefaixa, por que ninguém recebe aviso da própria ação, e o que fazer com os agentes e com as conexões que piscam.',
+    body: [
+      {
+        p: 'Um alarme que toca o dia inteiro deixa de ser um alarme. O manual diz sem rodeios: alarmes demais são piores que nenhum, porque a equipe se dessensibiliza e deixa passar os importantes. Se tudo é crítico, nada é crítico.',
+      },
+      {
+        p: 'Esta nota trata do tempo real de uma operação: o que se mede, o que dispara, o que fica registrado e, sobretudo, o que chega ao telefone de quem. São quatro decisões: em que valores colocar os alarmes, quais se veem e quais tocam, quem recebe o quê, e quanto esperar antes de avisar.',
+      },
+      { h: 'Evento, alarme e notificação não são a mesma coisa' },
+      {
+        p: 'Convém separar três coisas que costumam ser tratadas como uma só.',
+      },
+      {
+        ul: [
+          'Um evento é algo que aconteceu e ficou registrado: um equipamento se conectou, alguém passou uma saída para manual, uma automação foi aplicada, uma tarefa foi concluída. Tudo vai para Atividade, uma única lista cronológica com o que foi, quando e quem fez.',
+          'Um alarme vigia uma variável contra um valor. Se a condição se cumpre, ele dispara, fica registrado e espera que alguém o reconheça. Reconhecer deixa registrado que alguém leu; não resolve a causa.',
+          'Uma notificação é o aviso que sai da plataforma para uma pessoa, por e-mail, Telegram ou push. Cada usuário escolhe seus canais e de quais eventos quer saber.',
+        ],
+      },
+      {
+        p: 'O erro habitual é criar um alarme e supor que ele tem de tocar. Não tem. Um alarme pode existir só para ser visto, e essa distinção é o que permite montar um sistema de avisos que não canse.',
+      },
+      { h: 'Os valores corretos' },
+      {
+        p: 'Um alarme analógico pode ser de três tipos: acima de um limiar, abaixo de um limiar ou fora de uma faixa. Para as variáveis digitais ele se define pelo estado esperado: se a saída deveria estar Ligada e aparece Desligada, o alarme dispara, ou o contrário.',
+      },
+      {
+        p: 'O valor de um alarme não é o valor de trabalho. Um alarme colocado sobre o setpoint dispara a cada oscilação normal do controle, várias vezes por hora, e em uma semana ninguém olha mais. O valor correto sai do histórico: a dinâmica da variável durante uma semana boa mostra até onde ela vai sozinha, e o alarme fica por fora disso. Os alarmes configurados são desenhados sobre os gráficos da variável, no seu valor de ativação, então basta olhar a curva para saber quantas vezes ela o teria cruzado.',
+      },
+      {
+        p: 'O manual soma dois critérios: limiares por ambiente e não globais, e poucos alarmes bem escolhidos. E um sinal de diagnóstico: reconhecer várias vezes o mesmo alarme indica que o limiar está mal calibrado ou que o problema é estrutural.',
+      },
+      { h: 'Faixa mais limiar: a sobrefaixa' },
+      {
+        p: 'Um único valor obriga a escolher entre saber tarde e saber demais. A saída é usar dois alarmes sobre a mesma variável, um de cada tipo, com destinos diferentes.',
+      },
+      {
+        steps: [
+          { k: '01', title: 'Faixa', text: 'Fora de 22 – 27 °C. É a banda onde a variável deveria viver. Sair dela é um desvio: convém ver, não precisa acordar ninguém.' },
+          { k: '02', title: 'Limiar', text: 'Acima de 30 °C, além da faixa. Isso é uma sobrefaixa: o controle já não dá conta e alguém tem de agir.' },
+          { k: '03', title: 'Notificações', text: 'Em Minha conta > Notificações, dentro de Alarmes, desmarca-se «fora da faixa» e os limiares ficam marcados. A faixa continua existindo; só deixa de tocar.' },
+        ],
+      },
+      {
+        chart: 'overrange',
+        labels: ['Temperatura · °C', 'Faixa 22 – 27 °C', 'Limiar 30 °C', 'Fora da faixa · vê-se na tela', 'Sobrefaixa · o telefone toca'],
+        caption: 'Um dia com três saídas da faixa e uma sobrefaixa. A tela marcou as quatro; o telefone tocou uma vez.',
+      },
+      {
+        p: 'O resultado são dois níveis. A saída da faixa é um alerta visual: aparece no widget de alarmes do painel, sobre a curva do indicador, em Atividade e no contador do menu. A sobrefaixa é a que faz o telefone tocar. E como toca pouco, quando toca é atendido.',
+      },
+      {
+        p: 'Se os dois extremos são críticos, o esquema é o mesmo com dois limiares: um acima e outro abaixo, os dois por fora da faixa.',
+      },
+      {
+        p: 'O filtro é de cada usuário, não da organização. Quem está na planta pode querer também as faixas no telefone; quem supervisiona várias plantas, só as sobrefaixas. O alarme é o mesmo e cada um decide quanto quer ouvir. Se alguém desliga todos os canais não chega nada, mas os alarmes continuam sendo registrados em Atividade.',
+      },
+      { h: 'Ninguém recebe aviso do que fez' },
+      {
+        p: 'As autonotificações estão desativadas por design. Se alguém passa uma saída para manual e a liga, o resto da equipe inscrita nesse evento recebe o aviso. Essa pessoa não: acabou de fazer, já sabe, e um telefone que toca pelas próprias ações ensina a ignorá-lo.',
+      },
+      {
+        p: 'A regra vale para os eventos que têm autor: comandar uma saída, aplicar uma automação, criar, editar ou apagar um alarme, adicionar um equipamento. Os alarmes e os eventos de conexão não têm autor, então chegam a todos que os tenham marcados.',
+      },
+      {
+        table: {
+          head: ['O que aconteceu', 'Quem fez', 'A quem chega'],
+          rows: [
+            ['Uma saída passou para manual, Ligada', 'Uma pessoa da equipe', 'Ao resto da equipe'],
+            ['Uma automação foi aplicada', 'Um assistente com a conta dessa pessoa', 'Ao resto da equipe; a essa pessoa não'],
+            ['Uma automação foi aplicada', 'Um assistente com conta própria', 'A toda a equipe'],
+            ['Um alarme disparou', 'Ninguém: não tem autor', 'A todos que tenham esse tipo marcado'],
+            ['Um equipamento se desconectou', 'Ninguém: não tem autor', 'A todos, depois da espera de cada um'],
+          ],
+        },
+      },
+      { h: 'Os agentes, com conta própria' },
+      {
+        p: 'A segunda e a terceira linha da tabela são a razão desta seção. A Growcast expõe um servidor MCP, então um assistente de IA pode ler o mesmo que se vê no app e também agir: criar tarefas, criar alarmes, comandar saídas, aplicar automações. Se esse assistente se conecta com a conta de uma pessoa, para a plataforma ele é essa pessoa. O que fizer por conta própria não avisa o seu dono, porque ninguém recebe aviso das próprias ações, e em Atividade não se distingue o que cada um fez.',
+      },
+      {
+        p: 'O manual recomenda o contrário: criar para o assistente a sua própria conta da Growcast e convidá-la para a organização. A partir daí tudo o que ele fizer fica em nome dessa conta, em Atividade, nas tarefas e em cada registro. E como é outro usuário, toda a equipe recebe o aviso quando ele age, inclusive quem o configurou. Um agente que trabalha sozinho tem de poder ser ouvido.',
+      },
+      {
+        p: 'A conta própria também resolve as permissões. O assistente trabalha com o papel da sua conta: se essa conta não pode criar um lote, o assistente também não, e convém convidá-la com o papel mínimo de que precise. Ele não elimina nada nem administra usuários, e as ações sobre o hardware vão marcadas para que peça confirmação antes de executá-las. Se algo der errado, basta tirar o acesso dessa conta.',
+      },
+      { h: 'Conexões que piscam' },
+      {
+        p: 'Um link de internet instável produz o pior ruído de todos: desconectado, conectado, desconectado, conectado. Cada piscada dura segundos, não afeta nada, porque as regras rodam no equipamento e continuam funcionando sem internet, e ainda assim cada uma pode ser um aviso no telefone.',
+      },
+      {
+        p: 'Para isso existe a espera de desconexão: nas notificações de conexão, cada usuário define quantos minutos esperar antes de receber o aviso, entre zero e quinze. Quando o prazo se cumpre, a plataforma olha o estado de novo: se o equipamento já voltou, não envia nada. Só avisa uma desconexão que continua sendo uma desconexão.',
+      },
+      {
+        chart: 'blink',
+        labels: ['Online', 'Sem conexão', 'Sem espera · 9 avisos', 'Espera de 5 min · 1 aviso', 'min'],
+        caption: 'Uma hora de um link instável: quatro piscadas e um corte real. Sem espera são nove avisos; com cinco minutos de espera, um, e é o que importa.',
+      },
+      {
+        p: 'O valor da espera se escolhe por quanto tempo a operação pode ficar sem ser vista, não por quanto o aviso incomoda. Enquanto isso o estado ao vivo não se perde: o widget de estado do hardware mostra sozinho quando um dispositivo ou um módulo se desconecta.',
+      },
+      { h: 'Os alarmes, sempre à vista' },
+      {
+        p: 'Tudo o que foi dito tira ruído do telefone e o passa para a tela. Para funcionar, a tela tem de mostrá-lo: qualquer painel, responda a pergunta que responder, leva os alarmes à vista.',
+      },
+      {
+        board: { name: 'Ambiente 3', range: 'Ao vivo', edit: 'Editar', widgets: BOARD_WATCH },
+        caption: 'Os alarmes e o estado do hardware em cima, em todo painel. Os indicadores desenham a linha de alarme onde ele dispara.',
+      },
+      {
+        ul: [
+          'O widget de alarmes ativos, filtrado ao ambiente do painel, com o botão de reconhecer. Seu estado normal é um cartão vazio, e por isso um cartão com texto se lê de longe.',
+          'O estado do hardware ao lado. Se um módulo está fora, nenhum dos números do painel vale, e isso tem de ser visto antes dos números.',
+          'Indicadores analógicos com a linha de alarme desenhada sobre a curva. Vê-se quão perto a variável está do valor que dispara, antes que dispare.',
+          'O contador de Atividade no menu, que soma os alarmes e os eventos sem reconhecer, as ordens em curso e as tarefas pendentes. Quando chega a zero, não há nada esperando.',
+        ],
+      },
+      {
+        p: 'Os valores ao vivo chegam ao navegador por MQTT, sem sondagem: um indicador muda quando a variável muda e um alarme aparece no painel quando dispara. O alerta visual não é um aviso de segunda: é o primeiro a chegar.',
+      },
+      { h: 'Fechamento' },
+      {
+        ul: [
+          'Valores tirados do histórico, por fora da oscilação normal, por ambiente.',
+          'Faixa para ver, limiar para tocar: a faixa fica fora das notificações e a sobrefaixa chega ao telefone.',
+          'Ninguém recebe aviso do que é seu; por isso cada agente trabalha com a sua conta e com o papel mínimo.',
+          'Uma espera de desconexão de acordo com o link, para que uma piscada não seja notícia.',
+          'Alarmes e estado do hardware visíveis em todos os painéis.',
+        ],
+      },
+      { quote: 'A tela avisa primeiro. O telefone toca só quando é preciso, e por isso é atendido.' },
       { cta: { to: SOFTWARE_PATH, label: 'Ver a plataforma' } },
     ],
   },

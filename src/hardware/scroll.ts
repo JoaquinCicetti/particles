@@ -252,9 +252,13 @@ export function useReveal(root: RefObject<HTMLElement | null>) {
     // leaves the page empty for good. The animation is worth a rough edge, an
     // unreadable page is not: after `SETTLE` everything still dark is shown,
     // whatever the observer did or did not see.
+    // Past that point the mutation observer stays: what is rendered later (a
+    // filtered list putting its cards back) is shown at once, with no reveal.
+    let settled = false
+    const show = (scope: ParentNode) => scope.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-in)').forEach((i) => i.classList.add('is-in'))
     const settle = window.setTimeout(() => {
-      el.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-in)').forEach((i) => i.classList.add('is-in'))
-      mo.disconnect()
+      settled = true
+      show(el)
       io.disconnect()
     }, SETTLE)
     const io = new IntersectionObserver(
@@ -274,6 +278,11 @@ export function useReveal(root: RefObject<HTMLElement | null>) {
       for (const r of records)
         r.addedNodes.forEach((n) => {
           if (!(n instanceof HTMLElement)) return
+          if (settled) {
+            if (n.matches('[data-reveal]')) n.classList.add('is-in')
+            show(n)
+            return
+          }
           if (n.matches('[data-reveal]:not(.is-in)')) io.observe(n)
           watch(n)
         })
