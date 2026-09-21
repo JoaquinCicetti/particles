@@ -2127,6 +2127,21 @@ body {
   padding: 1rem 2.1rem;
 }
 
+/* the contact call reads the same everywhere: one line, never squeezed by the
+   row it sits in (next to a hint, a link, a heading) */
+.cta:not(.dialog-send) {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* the narrowest phones: tighter tracking so the one line still fits */
+@media (max-width: 380px) {
+  .cta:not(.dialog-send) {
+    letter-spacing: 0.08em;
+    padding: 1rem 1.4rem;
+  }
+}
+
 .nav-menu {
   width: auto;
   flex-direction: row;
@@ -2239,7 +2254,8 @@ body {
      with the mark and the menu — show the calendar glyph instead,
      with the sentence kept as the button's accessible name */
   .nav-cta {
-    padding: 0 0.75rem;
+    width: 2.6rem;
+    padding: 0;
     justify-content: center;
   }
 
@@ -2249,6 +2265,23 @@ body {
     padding: 0 0.3rem;
     font-size: 0.7rem;
     letter-spacing: 0.02em;
+  }
+
+  /* the phone header's two glyphs, big enough to read and to hit */
+  .nav-cta-icon {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    stroke-width: 1.4;
+  }
+
+  .nav-menu i {
+    width: 1.45rem;
+    height: 1.5px;
+  }
+
+  .nav-menu-lines {
+    gap: 0.4rem;
   }
 }
 
