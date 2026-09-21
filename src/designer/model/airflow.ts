@@ -1,5 +1,5 @@
 import { ITEM_SPECS } from './catalog'
-import { apronFor, bodyHeight } from './geometry'
+import { apronFor, bodyHeight, roofRise } from './geometry'
 import { KINDS } from './kinds'
 import type { Design, Item } from './schema'
 
@@ -42,6 +42,8 @@ export type Emitter = {
   free?: boolean
   /** blowing in from outside (an aerator at a silo's base): gone once it reaches the wall */
   intoWall?: boolean
+  /** the plenum: where the aerators' air enters, at the foot of the wall */
+  from?: V3[]
 }
 
 export type Sink = { at: V3; radius: number; strength: number; kill: number }
@@ -88,7 +90,8 @@ export function airflowField(d: Design): Field {
     })
   }
 
-  let aerators = 0
+  const entries: V3[] = []
+  let roofExtractors = 0
   for (const it of d.items) {
     const { width: w, depth: dep } = it
     const H = bodyHeight(it, room)
@@ -122,6 +125,7 @@ export function airflowField(d: Design): Field {
         // on a silo's roof it draws the air up and out; on a wall, in at its
         // front and out through the back
         const onRoof = KINDS[d.roomKind].onTop && (it.y ?? 0) >= room.height - 0.01
+        if (onRoof) roofExtractors += 1
         const at = toWorld(it, onRoof ? [0, H / 2, 0] : [0, H / 2, dep / 2])
         sinks.push({ at, radius: Math.max(3, span * 0.45), strength: 1.6, kill: Math.max(0.35, Math.min(w, H) * 0.5) })
         if (onRoof) jet(it, { at: [0, H, 0], to: UP, u: [w * 0.3, 0, 0], v: [0, 0, dep * 0.3], speed: 3, life: 1.4, lift: 1, flow: 'air', weight: 0.3, free: true })
@@ -129,7 +133,6 @@ export function airflowField(d: Design): Field {
         break
       }
       case 'aerator': {
-        aerators += 1
         const spec = ITEM_SPECS.aerator
         const k = Math.min(w / spec.width, dep / spec.depth, H / spec.height)
         const plinth = H - spec.height * k
@@ -149,18 +152,36 @@ export function airflowField(d: Design): Field {
           weight: 0.5,
           intoWall: outside,
         })
+        // where that air meets the wall (or the outlet itself, for one inside)
+        const mouth = toWorld(it, [0, 0.1, 0.52 * k])
+        const dir = dirWorld(it, [0, 0, 1])
+        let at: V3 = [mouth[0], 0.1, mouth[2]]
+        if (outside) {
+          for (let t = 0; t < 4; t += 0.05) {
+            const x = mouth[0] + dir[0] * t
+            const z = mouth[2] + dir[2] * t
+            const inside = room.shape === 'round' ? Math.hypot(x, z) < room.width / 2 : Math.abs(x) < room.width / 2 && Math.abs(z) < room.length / 2
+            if (inside) {
+              at = [x + dir[0] * 0.15, 0.1, z + dir[2] * 0.15]
+              break
+            }
+          }
+        }
+        entries.push(at)
         break
       }
     }
   }
 
-  // forced air under the grain climbs through the whole silo
-  if (d.roomKind === 'silo' && aerators > 0) {
-    const climb = Math.max(0.6, room.height / 12)
+  // forced air: in at the foot of the wall, spread under the grain, then up
+  // through the whole mass and out at the top
+  if (d.roomKind === 'silo' && entries.length > 0) {
+    const climb = Math.max(0.5, room.height / 16)
     emitters.push({
       kind: 'plenum',
       flow: 'grain',
-      weight: 1.6 * Math.min(aerators, 2),
+      weight: 1.2 * Math.min(entries.length, 2),
+      from: entries,
       origin: [0, 0.05, 0],
       dir: UP,
       spreadU: [0, 0, 0],
@@ -169,13 +190,29 @@ export function airflowField(d: Design): Field {
       life: (room.height + 3) / climb,
       lift: climb,
     })
+    // no extractor on the roof: the air still has to leave — through the vent at the peak
+    if (!roofExtractors && room.shape === 'round') {
+      emitters.push({
+        kind: 'jet',
+        flow: 'air',
+        weight: 0.35,
+        origin: [0, room.height + roofRise(room) + 0.05, 0],
+        dir: UP,
+        spreadU: [0.25, 0, 0],
+        spreadV: [0, 0, 0.25],
+        speed: 1.2,
+        life: 1.6,
+        lift: 0.8,
+        free: true,
+      })
+    }
   }
   return { emitters, sinks }
 }
 
 /** Particles per emitter: a few hundred each (a silo's whole volume more), the whole scene under `max`. */
 export function particleCounts(emitters: readonly Emitter[], max = 3000) {
-  const raw = emitters.map((e) => (e.kind === 'plenum' ? 1400 : Math.min(600, Math.round(e.weight * 320))))
+  const raw = emitters.map((e) => (e.kind === 'plenum' ? 450 * Math.min(e.from?.length ?? 1, 2) : Math.min(600, Math.round(e.weight * 320))))
   const sum = raw.reduce((a, b) => a + b, 0)
   const k = sum > max ? max / sum : 1
   return raw.map((n) => Math.max(12, Math.floor(n * k)))

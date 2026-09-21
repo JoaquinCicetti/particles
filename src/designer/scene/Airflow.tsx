@@ -80,20 +80,40 @@ export default function Airflow({ design }: { design: Design }) {
     const v = sim.vel
     const j = i * 3
     if (e.kind === 'plenum') {
-      // anywhere on the floor
+      // a point on the floor this parcel of air is headed for
+      let tx: number
+      let tz: number
       if (room.shape === 'round') {
         const r = (room.width / 2 - 0.1) * Math.sqrt(Math.random())
         const a = Math.random() * Math.PI * 2
-        p[j] = Math.cos(a) * r
-        p[j + 2] = Math.sin(a) * r
+        tx = Math.cos(a) * r
+        tz = Math.sin(a) * r
       } else {
-        p[j] = rand(-room.width / 2, room.width / 2) * 0.97
-        p[j + 2] = rand(-room.length / 2, room.length / 2) * 0.97
+        tx = rand(-room.width / 2, room.width / 2) * 0.97
+        tz = rand(-room.length / 2, room.length / 2) * 0.97
       }
-      p[j + 1] = 0.05
-      v[j] = 0
-      v[j + 1] = e.speed * rand(0.5, 1)
-      v[j + 2] = 0
+      if (fresh) {
+        // the first batch is already on its way up, anywhere in the mass
+        p[j] = tx
+        p[j + 1] = Math.random() * room.height
+        p[j + 2] = tz
+        v[j] = 0
+        v[j + 1] = e.speed
+        v[j + 2] = 0
+      } else {
+        // in where an aerator blows, then spread across the floor under the grain
+        const from = e.from?.[Math.floor(Math.random() * e.from.length)] ?? [tx, 0.1, tz]
+        p[j] = from[0]
+        p[j + 1] = 0.1
+        p[j + 2] = from[2]
+        const dx = tx - from[0]
+        const dz = tz - from[2]
+        const n = Math.hypot(dx, dz) || 1
+        const s = rand(0.8, 1.3) * Math.min(1.8, n * 0.45)
+        v[j] = (dx / n) * s
+        v[j + 1] = 0
+        v[j + 2] = (dz / n) * s
+      }
     } else {
       const a = rand(-1, 1)
       const b = rand(-1, 1)
@@ -105,7 +125,6 @@ export default function Airflow({ design }: { design: Design }) {
     sim.life[i] = e.life * rand(0.7, 1.3)
     // the first batch starts part-way through its life, so the flow doesn't pulse
     sim.age[i] = fresh ? Math.random() * sim.life[i] : 0
-    if (fresh && e.kind === 'plenum') p[j + 1] = Math.random() * room.height
   }
 
   // hand the particles out to the emitters (again on every edit)
@@ -145,7 +164,9 @@ export default function Airflow({ design }: { design: Design }) {
       let z = p[j + 2]
       // still air with a little turbulence, the unit's own lift, the extractors' pull
       let tx = 0.18 * Math.sin(1.7 * y + 1.3 * z + t * 0.9)
-      let ty = e.lift + 0.1 * Math.sin(1.1 * x + 1.9 * z + t * 0.7)
+      // the plenum's air spreads along the floor first, then climbs
+      const lift = e.kind === 'plenum' ? e.lift * Math.min(1, Math.max(0, (age[i] - 0.8) / 1.5)) : e.lift
+      let ty = lift + 0.1 * Math.sin(1.1 * x + 1.9 * z + t * 0.7)
       let tz = 0.18 * Math.sin(1.5 * x + 1.2 * y + t * 1.1)
       let dead = false
       if (!e.free) {
@@ -163,7 +184,7 @@ export default function Airflow({ design }: { design: Design }) {
           }
         }
       }
-      const drag = Math.min(1, dt * (e.kind === 'plenum' ? 1.2 : 0.7))
+      const drag = Math.min(1, dt * (e.kind === 'plenum' ? 0.45 : 0.7))
       v[j] += (tx - v[j]) * drag
       v[j + 1] += (ty - v[j + 1]) * drag
       v[j + 2] += (tz - v[j + 2]) * drag
@@ -224,8 +245,8 @@ export default function Airflow({ design }: { design: Design }) {
             v[j + 1] -= ny * vn
             v[j + 2] -= nz * vn
           }
-          // out through the vent at the peak
-          if (round && r < 0.4) dead = true
+          // out through the vent at the peak; a flat-roofed cell lets it out anywhere
+          if (round ? r < 0.4 : e.kind === 'plenum') dead = true
         }
       }
       p[j] = x
@@ -236,7 +257,7 @@ export default function Airflow({ design }: { design: Design }) {
       // a streak: bright head, transparent tail, trailing the velocity
       const speed = Math.hypot(v[j], v[j + 1], v[j + 2])
       // the plenum's slow climb gets long streaks, or it reads as dust
-      const tail = e.kind === 'plenum' ? 0.9 : 0.12 + 0.35 / (1 + speed * 2)
+      const tail = e.kind === 'plenum' ? 0.6 : 0.12 + 0.35 / (1 + speed * 2)
       const a = Math.min(1, age[i] / 0.4, Math.max(0, (life[i] - age[i]) / 0.8)) * (dark ? 0.7 : 0.8)
       const k = i * 6
       P[k] = p[j]
