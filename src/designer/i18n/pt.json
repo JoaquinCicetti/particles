@@ -230,5 +230,7 @@
   "dz.flow.warm": "Ar quente",
   "dz.flow.air": "Ar em movimento",
   "dz.flow.mist": "Umidade",
-  "dz.flow.grain": "Aeração do grão"
+  "dz.flow.grain": "Aeração do grão",
+  "dz.flow.power": "Potência",
+  "dz.flow.spread": "Dispersão"
 }

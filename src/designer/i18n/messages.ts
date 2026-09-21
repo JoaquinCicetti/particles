@@ -267,6 +267,8 @@ export const D = defineMessages({
   flowAir: { id: 'dz.flow.air', defaultMessage: 'Aire en movimiento' },
   flowMist: { id: 'dz.flow.mist', defaultMessage: 'Humedad' },
   flowGrain: { id: 'dz.flow.grain', defaultMessage: 'Aireación del grano' },
+  airPower: { id: 'dz.flow.power', defaultMessage: 'Potencia' },
+  airSpread: { id: 'dz.flow.spread', defaultMessage: 'Dispersión' },
   hintPlan: { id: 'dz.view.hintPlan', defaultMessage: 'Arrastrá los elementos · Rueda para zoom · Arrastrá el fondo para desplazar' },
 
   // import errors

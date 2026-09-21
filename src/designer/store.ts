@@ -125,6 +125,8 @@ type State = {
   multi: boolean
   /** the 3D view shows the illustrative airflow */
   airflow: boolean
+  /** its knobs, 1 = as drawn: how hard the units blow, how wide the air spreads */
+  airTune: { power: number; spread: number }
   history: Record<string, History>
   /** bumped to ask the views to re-frame the room */
   frameNonce: number
@@ -169,6 +171,7 @@ type State = {
   selectAll: () => void
   setMulti: (multi: boolean) => void
   setAirflow: (airflow: boolean) => void
+  setAirTune: (patch: Partial<{ power: number; spread: number }>) => void
   setViewMode: (m: ViewMode) => void
   frame: () => void
 }
@@ -245,6 +248,7 @@ export const useDesigner = create<State>()(
         selectedIds: NONE,
         multi: false,
         airflow: false,
+        airTune: { power: 1, spread: 1 },
         history: {},
         frameNonce: 0,
 
@@ -441,6 +445,7 @@ export const useDesigner = create<State>()(
         selectAll: () => set((s) => ({ selectedIds: activeTab(s).design.items.map((i) => i.id) })),
         setMulti: (multi) => set({ multi }),
         setAirflow: (airflow) => set({ airflow }),
+        setAirTune: (patch) => set((s) => ({ airTune: { ...s.airTune, ...patch } })),
         setViewMode: (viewMode) => set({ viewMode }),
         frame: () => set((s) => ({ frameNonce: s.frameNonce + 1 })),
       }

@@ -1066,6 +1066,34 @@ textarea.dz-input {
   margin: 0;
 }
 
+/* the knobs take pointer events; the rest of the legend lets the view through */
+.dz-flow-tune {
+  display: grid;
+  gap: 0.2rem;
+  pointer-events: auto;
+}
+
+.dz-flow-tune label {
+  display: grid;
+  grid-template-columns: 5.5rem 7rem 2.6rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+}
+
+.dz-flow-tune input[type='range'] {
+  width: 100%;
+  height: 0.9rem;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.dz-flow-tune output {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-align: right;
+}
+
 .dz-flow-legend .dz-flow-note {
   font-family: var(--mono);
   font-size: 0.58rem;

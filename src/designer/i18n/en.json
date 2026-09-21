@@ -230,5 +230,7 @@
   "dz.flow.warm": "Warm air",
   "dz.flow.air": "Moving air",
   "dz.flow.mist": "Humidity",
-  "dz.flow.grain": "Grain aeration"
+  "dz.flow.grain": "Grain aeration",
+  "dz.flow.power": "Power",
+  "dz.flow.spread": "Spread"
 }

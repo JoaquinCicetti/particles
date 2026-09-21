@@ -5,6 +5,7 @@ import { useSceneTheme } from '../../scene/theme'
 import { FLOW_COLORS, airflowField, particleCounts, type Emitter, type Flow } from '../model/airflow'
 import { SILO_ROOF_SLOPE, topAt } from '../model/geometry'
 import type { Design } from '../model/schema'
+import { useDesigner } from '../store'
 import { noRaycast } from './materials'
 
 /**
@@ -75,7 +76,12 @@ export default function Airflow({ design }: { design: Design }) {
     ) as Record<Flow, [number, number, number]>
   }, [theme])
 
+  // the knobs are read each frame and at each spawn, never re-seeding the flow
+  const tune = useRef(useDesigner.getState().airTune)
+  useEffect(() => useDesigner.subscribe((s) => void (tune.current = s.airTune)), [])
+
   const spawn = (i: number, e: Emitter, fresh: boolean) => {
+    const { power, spread } = tune.current
     const p = sim.pos
     const v = sim.vel
     const j = i * 3
@@ -98,7 +104,7 @@ export default function Airflow({ design }: { design: Design }) {
         p[j + 1] = Math.random() * room.height
         p[j + 2] = tz
         v[j] = 0
-        v[j + 1] = e.speed
+        v[j + 1] = e.speed * power
         v[j + 2] = 0
       } else {
         // in where an aerator blows, at its outlet's height, then spread under the grain
@@ -106,10 +112,11 @@ export default function Airflow({ design }: { design: Design }) {
         p[j] = from[0]
         p[j + 1] = from[1]
         p[j + 2] = from[2]
-        const dx = tx - from[0]
-        const dz = tz - from[2]
+        // less spread: it heads for a spot nearer the inlet before it climbs
+        const dx = (tx - from[0]) * Math.min(1, spread)
+        const dz = (tz - from[2]) * Math.min(1, spread)
         const n = Math.hypot(dx, dz) || 1
-        const s = rand(0.8, 1.3) * Math.min(1.8, n * 0.45)
+        const s = rand(0.8, 1.3) * Math.min(1.8, n * 0.45) * power
         v[j] = (dx / n) * s
         v[j + 1] = 0
         v[j + 2] = (dz / n) * s
@@ -119,7 +126,7 @@ export default function Airflow({ design }: { design: Design }) {
       const b = rand(-1, 1)
       for (let k = 0; k < 3; k++) {
         p[j + k] = e.origin[k] + e.spreadU[k] * a + e.spreadV[k] * b
-        v[j + k] = (e.dir[k] + rand(-0.12, 0.12)) * e.speed * rand(0.75, 1.1)
+        v[j + k] = (e.dir[k] + rand(-0.12, 0.12) * spread) * e.speed * power * rand(0.75, 1.1)
       }
     }
     sim.life[i] = e.life * rand(0.7, 1.3)
@@ -146,6 +153,7 @@ export default function Airflow({ design }: { design: Design }) {
   useFrame((state, delta) => {
     const dt = Math.min(0.05, delta)
     const t = state.clock.elapsedTime
+    const { power, spread } = tune.current
     const { pos: p, vel: v, age, life, owner } = sim
     const R = room.width / 2
     const hx = room.width / 2
@@ -163,11 +171,12 @@ export default function Airflow({ design }: { design: Design }) {
       let y = p[j + 1]
       let z = p[j + 2]
       // still air with a little turbulence, the unit's own lift, the extractors' pull
-      let tx = 0.18 * Math.sin(1.7 * y + 1.3 * z + t * 0.9)
       // the plenum's air spreads along the floor first, then climbs
-      const lift = e.kind === 'plenum' ? e.lift * Math.min(1, Math.max(0, (age[i] - 0.8) / 1.5)) : e.lift
-      let ty = lift + 0.1 * Math.sin(1.1 * x + 1.9 * z + t * 0.7)
-      let tz = 0.18 * Math.sin(1.5 * x + 1.2 * y + t * 1.1)
+      const lift = e.kind === 'plenum' ? e.lift * power * Math.min(1, Math.max(0, (age[i] - 0.8 * spread) / 1.5)) : e.lift
+      // turbulence follows the spread knob
+      let tx = 0.18 * spread * Math.sin(1.7 * y + 1.3 * z + t * 0.9)
+      let ty = lift + 0.1 * spread * Math.sin(1.1 * x + 1.9 * z + t * 0.7)
+      let tz = 0.18 * spread * Math.sin(1.5 * x + 1.2 * y + t * 1.1)
       let dead = false
       if (!e.free) {
         for (const s of field.sinks) {

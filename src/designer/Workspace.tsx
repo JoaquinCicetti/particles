@@ -251,7 +251,38 @@ function AirflowLegend() {
       ) : (
         <p>{t(D.airflowNone)}</p>
       )}
+      {flows.length > 0 && <AirTune />}
       <p className="dz-flow-note">{t(D.airflowNote)}</p>
+    </div>
+  )
+}
+
+/** Two small knobs on the airflow: how hard it blows, how wide it spreads (×0.25–×2.5). */
+function AirTune() {
+  const t = useIntl().formatMessage
+  const tune = useDesigner((s) => s.airTune)
+  const setTune = useDesigner((s) => s.setAirTune)
+  const knobs = [
+    { key: 'power', label: t(D.airPower) },
+    { key: 'spread', label: t(D.airSpread) },
+  ] as const
+  return (
+    <div className="dz-flow-tune">
+      {knobs.map(({ key, label }) => (
+        <label key={key}>
+          <span>{label}</span>
+          <input
+            type="range"
+            min={0.25}
+            max={2.5}
+            step={0.05}
+            value={tune[key]}
+            onChange={(e) => setTune({ [key]: Number(e.target.value) })}
+            onDoubleClick={() => setTune({ [key]: 1 })}
+          />
+          <output>×{tune[key].toFixed(2)}</output>
+        </label>
+      ))}
     </div>
   )
 }
