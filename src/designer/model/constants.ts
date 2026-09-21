@@ -19,6 +19,9 @@ export const ITEM_TYPES = [
   'climate',
   'fan',
   'humidifier',
+  'tank',
+  'pump',
+  'pipe',
   // silo
   'aerator',
   // curing room
@@ -61,7 +64,7 @@ export type SensorKind = (typeof SENSOR_KINDS)[number]
 export const GROWCAST_TYPES = ['growcast_plus', 'growcast_industria', 'control_module', 'expander'] as const
 export type GrowcastType = (typeof GROWCAST_TYPES)[number]
 
-export const STRUCTURE_TYPES = ['rack', 'table', 'cheese_rack', 'hanger', 'pallet', 'trolley'] as const
+export const STRUCTURE_TYPES = ['rack', 'table', 'tank', 'pipe', 'cheese_rack', 'hanger', 'pallet', 'trolley'] as const
 export type StructureType = (typeof STRUCTURE_TYPES)[number]
 
 export const CONTROLLABLE_TYPES = [
@@ -69,6 +72,7 @@ export const CONTROLLABLE_TYPES = [
   'climate',
   'fan',
   'humidifier',
+  'pump',
   'aerator',
   'extractor',
   'cooler',
@@ -83,6 +87,7 @@ export const MOUNTED_TYPES = [
   'light',
   'climate',
   'fan',
+  'pipe',
   'sensor',
   'extractor',
   'cooler',

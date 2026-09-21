@@ -2,17 +2,20 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useIntl, type MessageDescriptor } from 'react-intl'
 import { D } from '../i18n/messages'
 import { ITEM_SPECS, SENSOR_SPECS } from '../model/catalog'
-import { bodyHeight, footprint, maxMountY, topAt } from '../model/geometry'
+import { bodyHeight, maxMountY, reachOf, restHeight, topAt } from '../model/geometry'
 import { KINDS, type MountPreset } from '../model/kinds'
 import { isControllable, type Item } from '../model/schema'
 import { MOD_KEY, glyphOf, itemTitle } from '../labels'
-import { useActiveDesign, useDesigner } from '../store'
+import { useActiveDesign, useDesigner, useSelectedIds } from '../store'
 import Glyph from '../ui/Glyph'
 import NumberField from '../ui/NumberField'
 import Segmented from '../ui/Segmented'
 import Stepper from '../ui/Stepper'
 
-const KEYS: Array<[string[], MessageDescriptor]> = [
+const KEYS: Array<[Array<string | MessageDescriptor>, MessageDescriptor]> = [
+  [['⇧', D.clickKey], D.kbAddSelect],
+  [['⇧', D.dragKey], D.kbMarquee],
+  [[MOD_KEY, 'A'], D.kbSelectAll],
   [['←', '↑', '→', '↓'], D.kbMove],
   [['R'], D.kbRotate],
   [[MOD_KEY, 'D'], D.kbDuplicate],
@@ -42,8 +45,10 @@ export default function Inspector() {
   const intl = useIntl()
   const t = intl.formatMessage
   const d = useActiveDesign()
-  const selectedId = useDesigner((s) => s.selectedId)
-  const it = d.items.find((i) => i.id === selectedId)
+  const selectedIds = useSelectedIds()
+  const it = selectedIds.length === 1 ? d.items.find((i) => i.id === selectedIds[0]) : undefined
+
+  if (selectedIds.length > 1) return <MultiInspector ids={selectedIds} />
 
   if (!it) {
     return (
@@ -58,7 +63,8 @@ export default function Inspector() {
   const spec = ITEM_SPECS[it.type]
   const kind = KINDS[d.roomKind]
   const room = d.room
-  const { w, d: dep } = footprint(it)
+  // inside the walls — or, for a silo's board, on the ground around it
+  const reach = reachOf(it, room, d.roomKind)
   // under the ceiling — or, in a silo, up to the roof over this spot
   const maxY = maxMountY(it, room, d.roomKind)
   const up = (patch: Partial<Item>) => s.updateItem(it.id, patch)
@@ -111,15 +117,31 @@ export default function Inspector() {
 
       <Group label={t(D.position)}>
         <div className="dz-grid2">
-          <NumberField label="X" value={it.x} min={-(room.width - w) / 2} max={(room.width - w) / 2} onChange={(x) => up({ x })} />
-          <NumberField label="Z" value={it.z} min={-(room.length - dep) / 2} max={(room.length - dep) / 2} onChange={(z) => up({ z })} />
+          <NumberField label="X" value={it.x} min={-reach.hx} max={reach.hx} onChange={(x) => up({ x })} />
+          <NumberField label="Z" value={it.z} min={-reach.hz} max={reach.hz} onChange={(z) => up({ z })} />
         </div>
       </Group>
 
       {/* every dimension is editable — sensors get placed against racks and
           pallets, so their real size matters. The sensor itself is the one
           fixed product. */}
-      {it.type !== 'sensor' && (
+      {/* a pipe is a length and a diameter */}
+      {it.type === 'pipe' && (
+        <Group label={t(D.size)}>
+          <div className="dz-grid2">
+            <NumberField label={t(D.length)} value={it.width} min={0.1} max={maxSide} onChange={(width) => up({ width })} />
+            <NumberField
+              label={t(D.diameter)}
+              value={it.depth}
+              min={0.01}
+              max={1}
+              onChange={(v) => up({ depth: v, height: v })}
+            />
+          </div>
+        </Group>
+      )}
+
+      {it.type !== 'sensor' && it.type !== 'pipe' && (
         <Group label={t(D.size)}>
           <div className="dz-grid3">
             <NumberField label={t(D.width)} value={it.width} min={0.1} max={maxSide} onChange={(width) => up({ width })} />
@@ -140,7 +162,7 @@ export default function Inspector() {
           <button
             type="button"
             className="dz-btn dz-icon-btn"
-            onClick={() => s.rotateItem(it.id, -1)}
+            onClick={() => s.rotateItems([it.id], -1)}
             aria-label={t(D.rotLeft)}
             title={t(D.rotLeft)}
           >
@@ -152,7 +174,7 @@ export default function Inspector() {
           <button
             type="button"
             className="dz-btn dz-icon-btn"
-            onClick={() => s.rotateItem(it.id, 1)}
+            onClick={() => s.rotateItems([it.id], 1)}
             aria-label={t(D.rotRight)}
             title={t(D.rotRight)}
           >
@@ -175,6 +197,17 @@ export default function Inspector() {
         </Group>
       )}
 
+      {/* a floor item can stand on a table, a shelf or another unit */}
+      {spec.mount === 'floor' && (
+        <Group label={t(D.elevation)}>
+          <NumberField label="Y" value={y} min={0} max={maxY} onChange={(v) => up({ y: v })} />
+          <button type="button" className="dz-btn" onClick={() => s.restOnBelow(it.id)} disabled={restHeight(d, it) === y}>
+            {t(D.restOnBelow)}
+          </button>
+          <p className="dz-hint dz-hint-sm">{t(D.elevationHint)}</p>
+        </Group>
+      )}
+
       {isControllable(it.type) && (
         <Group label={t(D.outputs)}>
           <Stepper value={it.outputs ?? 0} min={0} max={64} label={t(D.outputs)} onChange={(outputs) => up({ outputs })} />
@@ -183,11 +216,57 @@ export default function Inspector() {
       )}
 
       <div className="dz-insp-actions">
-        <button type="button" className="dz-btn" onClick={() => s.duplicateItem(it.id)}>
+        <button type="button" className="dz-btn" onClick={() => s.duplicateItems([it.id])}>
           <Glyph name="copy" />
           {t(D.duplicate)}
         </button>
-        <button type="button" className="dz-btn dz-btn-danger" onClick={() => s.removeItem(it.id)}>
+        <button type="button" className="dz-btn dz-btn-danger" onClick={() => s.removeItems([it.id])}>
+          <Glyph name="trash" />
+          {t(D.delete)}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/** Several items picked: what applies to all of them — rotate, duplicate, delete; dragging any moves the group. */
+function MultiInspector({ ids }: { ids: string[] }) {
+  const intl = useIntl()
+  const t = intl.formatMessage
+  const d = useActiveDesign()
+  const s = useDesigner.getState()
+  const items = d.items.filter((i) => ids.includes(i.id))
+  return (
+    <section className="dz-insp">
+      <header className="dz-insp-head">
+        <Glyph name="multi" className="dz-glyph dz-insp-icon" />
+        <h3 className="dz-insp-title">{t(D.multiTitle, { n: items.length })}</h3>
+      </header>
+      <p className="dz-hint dz-hint-sm">{t(D.multiHint)}</p>
+      <ul className="dz-multi-list">
+        {items.map((it) => (
+          <li key={it.id}>
+            <Glyph name={glyphOf(it)} />
+            <span>{itemTitle(intl, it, d.items)}</span>
+          </li>
+        ))}
+      </ul>
+      <Group label={t(D.rotation)}>
+        <div className="dz-rot">
+          <button type="button" className="dz-btn dz-icon-btn" onClick={() => s.rotateItems(ids, -1)} aria-label={t(D.rotLeft)} title={t(D.rotLeft)}>
+            <Glyph name="rotL" />
+          </button>
+          <button type="button" className="dz-btn dz-icon-btn" onClick={() => s.rotateItems(ids, 1)} aria-label={t(D.rotRight)} title={t(D.rotRight)}>
+            <Glyph name="rotR" />
+          </button>
+        </div>
+      </Group>
+      <div className="dz-insp-actions">
+        <button type="button" className="dz-btn" onClick={() => s.duplicateItems(ids)}>
+          <Glyph name="copy" />
+          {t(D.duplicate)}
+        </button>
+        <button type="button" className="dz-btn dz-btn-danger" onClick={() => s.removeItems(ids)}>
           <Glyph name="trash" />
           {t(D.delete)}
         </button>
@@ -207,7 +286,7 @@ function Shortcuts() {
           <div key={msg.id}>
             <dt>
               {keys.map((k) => (
-                <kbd key={k}>{k}</kbd>
+                <kbd key={typeof k === 'string' ? k : k.id}>{typeof k === 'string' ? k : t(k)}</kbd>
               ))}
             </dt>
             <dd>{t(msg)}</dd>

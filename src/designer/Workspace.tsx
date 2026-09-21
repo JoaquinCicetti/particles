@@ -64,11 +64,13 @@ export default function Workspace() {
     }
   }, [t, kind])
 
-  // on phones, picking something brings its inspector up
+  // on phones, picking something brings its inspector up — while picking
+  // several, only the first pick does, so the drawer doesn't cover the view
   useEffect(
     () =>
       useDesigner.subscribe((s, p) => {
-        if (s.selectedId && s.selectedId !== p.selectedId && window.matchMedia(NARROW).matches) {
+        const picked = s.selectedIds.length > 0 && s.selectedIds !== p.selectedIds
+        if (picked && (!s.multi || !p.selectedIds.length) && window.matchMedia(NARROW).matches) {
           setMtab('item')
           setSnap(OPEN)
         }
@@ -227,6 +229,8 @@ function ViewBar({ mode, narrow, leftOpen, onLeft }: { mode: ViewMode; narrow: b
   const t = intl.formatMessage
   const setViewMode = useDesigner((s) => s.setViewMode)
   const frame = useDesigner((s) => s.frame)
+  const multi = useDesigner((s) => s.multi)
+  const setMulti = useDesigner((s) => s.setMulti)
   const snapshot = useSnapshotPdf()
   const options = [
     { value: '3d' as const, label: <><Glyph name="cube" />{t(D.view3d)}</> },
@@ -249,6 +253,17 @@ function ViewBar({ mode, narrow, leftOpen, onLeft }: { mode: ViewMode; narrow: b
       )}
       <Segmented label={t(D.viewAria)} value={mode} options={options} onChange={setViewMode} />
       <div className="dz-viewbar-tools">
+        {/* taps add to the selection: the phone's shift key */}
+        <button
+          type="button"
+          className={`dz-btn dz-icon-btn dz-glass${multi ? ' is-on' : ''}`}
+          onClick={() => setMulti(!multi)}
+          aria-pressed={multi}
+          aria-label={t(D.multiToggle)}
+          title={t(D.multiToggle)}
+        >
+          <Glyph name="multi" />
+        </button>
         <button
           type="button"
           className="dz-btn dz-icon-btn dz-glass"

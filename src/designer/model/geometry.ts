@@ -1,4 +1,5 @@
 import { ITEM_SPECS } from './catalog'
+import { isGrowcast } from './constants'
 import { KINDS } from './kinds'
 import type { Design, DesignKind, Item, Room } from './schema'
 
@@ -44,9 +45,28 @@ export function bodyHeight(it: Pick<Item, 'type' | 'height'>, room: Room) {
   return spec.shrink ? Math.max(0.6, Math.min(spec.height, room.height - 0.2)) : spec.height
 }
 
-/** Highest mount height for an item: under the ceiling, or — where the kind allows — on the roof. */
+/** Ground outside the walls this item may stand on: Growcast devices and aerators around a silo. */
+export const apronFor = (type: Item['type'], kind: DesignKind) =>
+  isGrowcast(type) || KINDS[kind].outsideTypes?.includes(type) ? (KINDS[kind].apron ?? 0) : 0
+
+/** Where an item's centre may go: half-sides of a box zone, radius of a round one — plus its apron. */
+export function reachOf(it: Pick<Item, 'type' | 'width' | 'depth' | 'rotation'>, room: Room, kind: DesignKind) {
+  const a = apronFor(it.type, kind)
+  const { w, d } = footprint(it)
+  return {
+    hx: Math.max(0, room.width / 2 + a - w / 2),
+    hz: Math.max(0, room.length / 2 + a - d / 2),
+    r: Math.max(0, room.width / 2 + a - Math.hypot(w, d) / 2),
+  }
+}
+
+/**
+ * Highest mount height for an item: under the ceiling, or — where the kind
+ * allows — on the roof. Outside the walls, up the outer wall.
+ */
 export function maxMountY(it: Item, room: Room, kind: DesignKind) {
   const top = topAt(room, it.x, it.z)
+  if (ITEM_SPECS[it.type].mount === 'floor') return Math.max(0, top - bodyHeight(it, room))
   return Math.max(0, KINDS[kind].onTop ? top : top - bodyHeight(it, room))
 }
 
@@ -56,9 +76,8 @@ export function clampItem(it: Item, room: Room, kind: DesignKind): Item {
   if (room.shape === 'round') {
     const width = r3(clamp(it.width, 0.05, room.width))
     const depth = r3(clamp(it.depth, 0.05, room.width))
-    const { w, d } = footprint({ width, depth, rotation: it.rotation })
     // keep the item's corners inside the circle, not just its centre
-    const reach = Math.max(0, room.width / 2 - Math.hypot(w, d) / 2)
+    const { r: reach } = reachOf({ ...it, width, depth }, room, kind)
     const dist = Math.hypot(it.x, it.z)
     const k = dist > reach ? reach / dist : 1
     next = { ...it, width, depth, x: r3(it.x * k), z: r3(it.z * k) }
@@ -66,17 +85,40 @@ export function clampItem(it: Item, room: Room, kind: DesignKind): Item {
     const odd = it.rotation % 2 === 1
     const width = r3(clamp(it.width, 0.05, odd ? room.length : room.width))
     const depth = r3(clamp(it.depth, 0.05, odd ? room.width : room.length))
-    const { w, d } = footprint({ width, depth, rotation: it.rotation })
-    const hx = Math.max(0, room.width / 2 - w / 2)
-    const hz = Math.max(0, room.length / 2 - d / 2)
+    const { hx, hz } = reachOf({ ...it, width, depth }, room, kind)
     next = { ...it, width, depth, x: r3(clamp(it.x, -hx, hx)), z: r3(clamp(it.z, -hz, hz)) }
   }
   // no taller than the zone over it; a hung item then drops to fit below the top
   if (next.height !== undefined) next.height = r3(clamp(next.height, 0.05, topAt(room, next.x, next.z)))
+  // mounted items always have a height; a floor item only when it stands on
+  // something (a table, a shelf) — at 0 it is on the floor and carries none
   if (ITEM_SPECS[it.type].mount === 'mounted') {
     next.y = r3(clamp(it.y ?? 0, 0, maxMountY(next, room, kind)))
+  } else if (it.y !== undefined) {
+    const y = r3(clamp(it.y, 0, maxMountY(next, room, kind)))
+    if (y > 0) next.y = y
+    else delete next.y
   }
   return next
+}
+
+/** Is (x, z) over the item's footprint? */
+export const covers = (it: Item, x: number, z: number) => {
+  const { w, d } = footprint(it)
+  return Math.abs(x - it.x) <= w / 2 + 1e-3 && Math.abs(z - it.z) <= d / 2 + 1e-3
+}
+
+/**
+ * Where a floor item would rest if set down on whatever stands under its
+ * centre — a table, a shelf, a tank: the highest top there, or the floor.
+ */
+export function restHeight(d: Design, it: Item) {
+  let y = 0
+  for (const o of d.items) {
+    if (o.id === it.id || ITEM_SPECS[o.type].mount !== 'floor' || !covers(o, it.x, it.z)) continue
+    y = Math.max(y, (o.y ?? 0) + bodyHeight(o, d.room))
+  }
+  return r3(y)
 }
 
 export function clampAll(d: Design): Design {

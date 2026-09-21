@@ -207,5 +207,20 @@
   "dz.sum.devices": "Equipamentos Growcast",
   "dz.sum.devicesByKind": "Equipamentos Growcast",
   "dz.wa.devices": "Equipamentos Growcast: {n}",
-  "dz.panel.toggle": "Mostrar ou ocultar o painel"
+  "dz.panel.toggle": "Mostrar ou ocultar o painel",
+  "dz.type.tank": "Tanque",
+  "dz.type.pump": "Bomba",
+  "dz.type.pipe": "Tubulação",
+  "dz.insp.elevation": "Elevação",
+  "dz.insp.elevationHint": "Para apoiá-lo sobre uma mesa, uma prateleira ou outro equipamento.",
+  "dz.insp.restOnBelow": "Apoiar no que está embaixo",
+  "dz.insp.multiTitle": "{n} itens",
+  "dz.insp.multiHint": "Arraste qualquer um para mover o grupo. Shift + clique adiciona ou remove itens.",
+  "dz.view.multi": "Seleção múltipla",
+  "dz.room.outside": "Exterior",
+  "dz.kb.addSelect": "Adicionar ou remover da seleção",
+  "dz.kb.selectAll": "Selecionar tudo",
+  "dz.kb.marquee": "Selecionar uma área na planta",
+  "dz.kb.click": "clique",
+  "dz.kb.drag": "arrastar"
 }

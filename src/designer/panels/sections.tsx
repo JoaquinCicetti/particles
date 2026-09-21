@@ -5,7 +5,8 @@ import { EXTRA_SPECS, ITEM_SPECS, SENSOR_SPECS } from '../model/catalog'
 import { KINDS } from '../model/kinds'
 import type { ExtraOutputKind, Item } from '../model/schema'
 import { fmt, glyphOf, itemTitle } from '../labels'
-import { useActiveDesign, useDesigner } from '../store'
+import { isAdditive } from '../selection'
+import { useActiveDesign, useDesigner, useSelectedIds } from '../store'
 import Glyph from '../ui/Glyph'
 import NumberField from '../ui/NumberField'
 import Segmented from '../ui/Segmented'
@@ -106,7 +107,9 @@ export function RoomSection() {
 
 function meta(it: Item) {
   const spec = ITEM_SPECS[it.type]
-  if (it.type === 'light' || (it.type !== 'sensor' && spec.mount === 'floor')) return `${fmt(it.width)}×${fmt(it.depth)}`
+  if (it.type === 'pipe') return `${fmt(it.width)} m · Ø ${fmt(it.depth)}`
+  if (it.type === 'light' || (it.type !== 'sensor' && spec.mount === 'floor'))
+    return `${fmt(it.width)}×${fmt(it.depth)}${it.y ? ` · ↑ ${fmt(it.y)}` : ''}`
   if (it.y !== undefined) return `↕ ${fmt(it.y)} m`
   return ''
 }
@@ -114,7 +117,7 @@ function meta(it: Item) {
 export function ItemList({ filter }: { filter: (it: Item) => boolean }) {
   const intl = useIntl()
   const d = useActiveDesign()
-  const selectedId = useDesigner((s) => s.selectedId)
+  const selectedIds = useSelectedIds()
   const items = d.items.filter(filter)
   if (!items.length) return <p className="dz-empty">{intl.formatMessage(D.empty)}</p>
   return (
@@ -125,10 +128,10 @@ export function ItemList({ filter }: { filter: (it: Item) => boolean }) {
         return (
           <li
             key={it.id}
-            className={`dz-row${it.id === selectedId ? ' is-selected' : ''}`}
+            className={`dz-row${selectedIds.includes(it.id) ? ' is-selected' : ''}`}
             style={tint ? ({ '--tint': tint } as CSSProperties) : undefined}
           >
-            <button type="button" className="dz-row-main" onClick={() => useDesigner.getState().select(it.id)}>
+            <button type="button" className="dz-row-main" onClick={(e) => useDesigner.getState().select(it.id, isAdditive(e))}>
               <Glyph name={glyphOf(it)} />
               <span className="dz-row-name">{title}</span>
               <span className="dz-row-meta">
@@ -141,7 +144,7 @@ export function ItemList({ filter }: { filter: (it: Item) => boolean }) {
               className="dz-row-del"
               aria-label={`${intl.formatMessage(D.delete)} ${title}`}
               title={intl.formatMessage(D.delete)}
-              onClick={() => useDesigner.getState().removeItem(it.id)}
+              onClick={() => useDesigner.getState().removeItems([it.id])}
             >
               <Glyph name="close" />
             </button>

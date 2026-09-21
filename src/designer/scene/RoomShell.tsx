@@ -14,9 +14,50 @@ import { useSceneTheme } from '../../scene/theme'
  * round zone (a silo) gets the same treatment as a cylinder, with rings every
  * 2 m, under a see-through cone roof.
  */
-function RoomShell({ room }: { room: Room }) {
-  return room.shape === 'round' ? <RoundShell room={room} /> : <BoxShell room={room} />
+function RoomShell({ room, apron = 0 }: { room: Room; apron?: number }) {
+  return (
+    <>
+      {room.shape === 'round' ? <RoundShell room={room} /> : <BoxShell room={room} />}
+      {apron > 0 && <Apron room={room} apron={apron} />}
+    </>
+  )
 }
+
+/** The ground around the zone where Growcast's board may stand: a dashed-looking outline on the floor. */
+const Apron = memo(function Apron({ room, apron }: { room: Room; apron: number }) {
+  const pts = useMemo(() => {
+    const p: number[] = []
+    const y = 0.006
+    if (room.shape === 'round') {
+      // every other segment, so it reads as a boundary and not a wall
+      const r = room.width / 2 + apron
+      const n = 96
+      for (let i = 0; i < n; i += 2) {
+        const a = (i / n) * Math.PI * 2
+        const b = ((i + 1) / n) * Math.PI * 2
+        p.push(Math.cos(a) * r, y, Math.sin(a) * r, Math.cos(b) * r, y, Math.sin(b) * r)
+      }
+    } else {
+      const x = room.width / 2 + apron
+      const z = room.length / 2 + apron
+      const dash = 0.5
+      const side = (x0: number, z0: number, x1: number, z1: number) => {
+        const len = Math.hypot(x1 - x0, z1 - z0)
+        for (let t = 0; t < len; t += dash * 2) {
+          const u = t / len
+          const v = Math.min(1, (t + dash) / len)
+          p.push(x0 + (x1 - x0) * u, y, z0 + (z1 - z0) * u, x0 + (x1 - x0) * v, y, z0 + (z1 - z0) * v)
+        }
+      }
+      side(-x, -z, x, -z)
+      side(x, -z, x, z)
+      side(x, z, -x, z)
+      side(-x, z, -x, -z)
+    }
+    return p
+  }, [room.shape, room.width, room.length, apron])
+  return <Lines points={pts} material={LINE.dim} />
+})
 
 /** Grid pitch grows with the space: 10 cm in a room, 1 m across a big zone. */
 const gridCell = (span: number) => (span > 30 ? 1 : 0.1)

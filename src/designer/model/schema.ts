@@ -8,7 +8,7 @@ import {
   isControllable,
   isMounted,
 } from './constants'
-import { clampAll, topAt } from './geometry'
+import { apronFor, clampAll, topAt } from './geometry'
 import { KINDS, allowsExtra, allowsItem } from './kinds'
 
 export * from './constants'
@@ -127,13 +127,15 @@ export const DesignSchema = z
       seen.add(it.id)
       // a grow-room light in a silo file is a wrong file, not something to drop
       if (!allowsItem(kind, it)) add(['items', i, it.type === 'sensor' ? 'sensorKind' : 'type'], 'not_allowed')
-      // an item whose centre is outside the walls is an error, not something
-      // to silently move; small overhangs are trimmed by normalization
+      // an item whose centre is outside the walls (or, for a silo's board,
+      // past the ground around it) is an error, not something to silently
+      // move; small overhangs are trimmed by normalization
+      const a = apronFor(it.type, d.roomKind) + tol
       if (round) {
-        if (Math.hypot(it.x, it.z) > d.room.width / 2 + tol) add(['items', i, 'x'], 'outside')
+        if (Math.hypot(it.x, it.z) > d.room.width / 2 + a) add(['items', i, 'x'], 'outside')
       } else {
-        if (Math.abs(it.x) > d.room.width / 2 + tol) add(['items', i, 'x'], 'outside')
-        if (Math.abs(it.z) > d.room.length / 2 + tol) add(['items', i, 'z'], 'outside')
+        if (Math.abs(it.x) > d.room.width / 2 + a) add(['items', i, 'x'], 'outside')
+        if (Math.abs(it.z) > d.room.length / 2 + a) add(['items', i, 'z'], 'outside')
       }
       if (it.y !== undefined && it.y > topAt(d.room, it.x, it.z) + tol) add(['items', i, 'y'], 'outside')
     })
@@ -180,13 +182,10 @@ function toIssue(i: ZodIssue): ImportIssue {
 
 /** Drop fields that don't apply and trim everything inside the walls. */
 function normalize(d: Design): Design {
+  // a floor item's `y` is how high it stands on something (a table, a shelf);
+  // clampAll drops it when it is 0
   const items = d.items.map((it) => {
     let out: Item = it
-    if (!isMounted(it.type)) {
-      const { y: _y, ...rest } = out
-      void _y
-      out = rest
-    }
     // a sensor is the client's product at its real size: no height of its own
     if (it.type === 'sensor') {
       const { height: _h, ...rest } = out

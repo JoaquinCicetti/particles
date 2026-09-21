@@ -59,6 +59,19 @@ export const ITEM_SPECS: Record<ItemType, ItemSpec> = {
     height: 0.7,
     mount: 'floor',
   },
+  // irrigation: a round tank by default (width = depth is its diameter)
+  tank: { label: D.typeTank, glyph: 'tank', width: 1, depth: 1, height: 1.2, mount: 'floor' },
+  pump: { label: D.typePump, glyph: 'pump', width: 0.4, depth: 0.25, height: 0.3, mount: 'floor' },
+  // a straight run: width is its length, depth and height its diameter
+  pipe: {
+    label: D.typePipe,
+    glyph: 'pipe',
+    width: 2,
+    depth: 0.05,
+    height: 0.05,
+    mount: 'mounted',
+    defaultY: () => 0.1,
+  },
 
   // ── silo (manual §5.1) ──
   aerator: { label: D.typeAerator, glyph: 'aerator', width: 0.9, depth: 1.1, height: 1, mount: 'floor' },

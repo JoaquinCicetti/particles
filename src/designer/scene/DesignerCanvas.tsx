@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { useSceneTheme } from '../../scene/theme'
+import { KINDS } from '../model/kinds'
 import { MAT } from './materials'
 import { registerScene } from '../snapshot'
 import { useActiveDesign, useDesigner } from '../store'
@@ -14,8 +15,8 @@ import RoomShell from './RoomShell'
  * customer's produce keeps its colours). Applied to the shared materials.
  */
 const SURFACES: Record<'dark' | 'light', Partial<Record<keyof typeof MAT, string>>> = {
-  dark: { floor: '#17171a', wall: '#202024', body: '#26262b', shell: '#313138', metal: '#3f3f47', tray: '#2b2b31', pot: '#1f1f23', louver: '#2e2e34', crate: '#3a3a40', glass: '#3a3d33', roof: '#34362e', water: '#1b2a30' },
-  light: { floor: '#d6d6d0', wall: '#e2e2dc', body: '#b4b4ae', shell: '#c6c6c0', metal: '#a4a49e', tray: '#c0c0b9', pot: '#aaaaa4', louver: '#b8b8b2', crate: '#b0b0a9', glass: '#c9ccb9', roof: '#c2c5b2', water: '#a9c4cc' },
+  dark: { floor: '#17171a', wall: '#202024', body: '#303037', shell: '#3d3d45', metal: '#52525b', tray: '#34343b', pot: '#1f1f23', louver: '#44444c', unit: '#6a6c73', tank: '#4d5a60', pipe: '#8c9096', crate: '#3a3a40', glass: '#3a3d33', roof: '#34362e', water: '#1b2a30' },
+  light: { floor: '#d6d6d0', wall: '#e2e2dc', body: '#a2a29c', shell: '#b4b4ad', metal: '#8e8e88', tray: '#b0b0a9', pot: '#aaaaa4', louver: '#a2a29b', unit: '#8a8c90', tank: '#6f8088', pipe: '#77797d', crate: '#b0b0a9', glass: '#c9ccb9', roof: '#c2c5b2', water: '#a9c4cc' },
 }
 
 /** Recolours the shared materials for the theme and asks for a frame (the loop is on demand). */
@@ -54,7 +55,7 @@ export default function DesignerCanvas() {
       <ThemedMaterials theme={theme} />
       <directionalLight position={[4, 10, 6]} intensity={1.5} color="#f7f8f2" />
       <directionalLight position={[-6, 4, -5]} intensity={0.45} color="#cad86e" />
-      <RoomShell room={room} />
+      <RoomShell room={room} apron={KINDS[design.roomKind].apron} />
       {design.items.map((it) => (
         <ItemNode key={it.id} item={it} room={room} />
       ))}

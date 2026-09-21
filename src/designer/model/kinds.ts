@@ -49,6 +49,13 @@ export type KindSpec = {
   mountPresets: readonly MountPreset[]
   /** mounted items may sit on top of the zone — on a silo's roof — not only under its ceiling */
   onTop: boolean
+  /**
+   * Meters of ground around the zone where Growcast's own devices may stand:
+   * a silo's board is mounted outside, at its base, not inside the grain.
+   */
+  apron?: number
+  /** the customer's equipment that may stand on that ground too (Growcast's always may) */
+  outsideTypes?: readonly ItemType[]
   place?: (type: ItemType, sensorKind: SensorKind | undefined, room: Room) => Placement
   text: {
     nav: MessageDescriptor
@@ -74,8 +81,8 @@ export const KINDS: Record<DesignKind, KindSpec> = {
     room: { shape: 'box', width: 6, length: 4, height: 3 },
     firstName: 'Sala 1',
     fileSlug: 'sala',
-    structures: ['rack', 'table'],
-    peripherals: ['light', 'climate', 'fan', 'humidifier', 'appliance'],
+    structures: ['rack', 'table', 'tank', 'pipe'],
+    peripherals: ['light', 'climate', 'fan', 'humidifier', 'dehumidifier', 'pump', 'appliance'],
     // Growcast's sensor line
     sensors: ['air_temp_humidity', 'temp_humidity_co2', 'teros12', 'temp_pressure', 'soil_moisture', 'water_ph_ec'],
     extras: EXTRA_OUTPUT_KINDS,
@@ -109,11 +116,18 @@ export const KINDS: Record<DesignKind, KindSpec> = {
     extras: ['other'],
     mountPresets: ['floor', 'ceiling'],
     onTop: true,
-    // extractors go on the roof; sensors inside at working heights, the CO₂ one
+    apron: 3,
+    // an aeration fan sits outside, at the base, blowing through the wall
+    outsideTypes: ['aerator'],
+    // extractors go on the roof; aerators outside at the base; sensors inside at working heights, the CO₂ one
     // high up; the outdoor one on the roof, off the peak the extractor takes.
-    // An infinite y is clamped to the roof surface over that spot.
+    // An infinite y is clamped to the roof surface over that spot. The board
+    // stands outside, at the base, its door facing away from the wall.
     place: (type, sensorKind, room) => {
       if (type === 'extractor') return { y: Infinity }
+      if (type === 'growcast_industria') return { x: 0, z: room.length / 2 + 0.4, y: 1.2 }
+      // its outlet (+Z) against the wall, on the side opposite the board
+      if (type === 'aerator') return { x: 0, z: -(room.length / 2 + 0.65) }
       if (type !== 'sensor') return {}
       if (sensorKind === 'outdoor_temp_humidity') return { x: room.width * 0.25, z: 0, y: Infinity }
       return { y: room.height * (sensorKind === 'co2' ? 0.85 : 0.5) }

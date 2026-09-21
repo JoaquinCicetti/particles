@@ -207,5 +207,20 @@
   "dz.sum.devices": "Growcast devices",
   "dz.sum.devicesByKind": "Growcast devices",
   "dz.wa.devices": "Growcast devices: {n}",
-  "dz.panel.toggle": "Show or hide the panel"
+  "dz.panel.toggle": "Show or hide the panel",
+  "dz.type.tank": "Tank",
+  "dz.type.pump": "Pump",
+  "dz.type.pipe": "Pipe",
+  "dz.insp.elevation": "Elevation",
+  "dz.insp.elevationHint": "To stand it on a table, a shelf or another unit.",
+  "dz.insp.restOnBelow": "Rest on what is below",
+  "dz.insp.multiTitle": "{n} items",
+  "dz.insp.multiHint": "Drag any of them to move the group. Shift + click adds or removes items.",
+  "dz.view.multi": "Multi-select",
+  "dz.room.outside": "Outside",
+  "dz.kb.addSelect": "Add to or remove from the selection",
+  "dz.kb.selectAll": "Select all",
+  "dz.kb.marquee": "Box-select in the plan",
+  "dz.kb.click": "click",
+  "dz.kb.drag": "drag"
 }

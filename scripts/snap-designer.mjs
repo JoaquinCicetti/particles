@@ -69,8 +69,8 @@ const GROWCAST = ['Growcast+', 'Growcast Industria (tablero)', 'Módulo de contr
 const CATALOGS = {
   '/designer': {
     sensors: 6,
-    outputs: 5,
-    labels: ['Rack', 'Mesa de cultivo', 'TEROS 12', 'Temperatura y presión', 'Humedad de suelo', ...GROWCAST],
+    outputs: 7,
+    labels: ['Rack', 'Mesa de cultivo', 'Tanque', 'Bomba', 'Cañería', 'Deshumidificador', 'TEROS 12', 'Temperatura y presión', 'Humedad de suelo', ...GROWCAST],
   },
   '/designer/silos': {
     sensors: 3,
@@ -123,7 +123,9 @@ await flushed()
     .map(([k]) => k)
   check('silo fit-out: every added item was saved', !missing.length, missing.length ? `missing ${missing.join(', ')}` : '')
   if (!missing.length) {
-    check('every item stays inside the silo', items.every((i) => Math.hypot(i.x, i.z) <= R + 1e-6))
+    // the aerator stands outside, at the base
+    check('every item but the aerator stays inside the silo', items.filter((i) => i.type !== 'aerator').every((i) => Math.hypot(i.x, i.z) <= R + 1e-6))
+    check('aerator stands outside, against the wall', Math.hypot(aer.x, aer.z) > R && Math.hypot(aer.x, aer.z) < R + 1.5, `r=${Math.hypot(aer.x, aer.z).toFixed(2)}`)
     check('extractor sits on the roof', Math.abs(ext.y - topAt(ext.x, ext.z)) < 0.01, `y=${ext.y} roof=${topAt(ext.x, ext.z).toFixed(3)}`)
     check('outdoor sensor sits on the roof', Math.abs(out.y - topAt(out.x, out.z)) < 0.01, `x=${out.x} y=${out.y}`)
     check('interior sensor at mid-height', Math.abs(inT.y - room.height / 2) < 0.01, `y=${inT.y}`)
@@ -139,8 +141,10 @@ await clickText('.dz-lib-panel button', 'Celda / galpón')
 await flushed()
 {
   const { room, items } = await activeSilo()
-  const inside = items.every((i) => Math.abs(i.x) <= room.width / 2 + 1e-6 && Math.abs(i.z) <= room.length / 2 + 1e-6)
-  check('switching the zone to a cell keeps everything inside', room.shape === 'box' && inside, JSON.stringify(room))
+  const inside = items
+    .filter((i) => i.type !== 'aerator')
+    .every((i) => Math.abs(i.x) <= room.width / 2 + 1e-6 && Math.abs(i.z) <= room.length / 2 + 1e-6)
+  check('switching the zone to a cell keeps everything (but the aerator) inside', room.shape === 'box' && inside, JSON.stringify(room))
 }
 await wait(1200)
 await page.screenshot({ path: path.join(TMP, 'dz-silo-cell.png') })
@@ -238,7 +242,7 @@ check(
   ['cultivo:/designer', 'silos:/designer/silos', 'maduracion:/designer/curing'].every((h) => hrefs.includes(h)),
   hrefs.join(' '),
 )
-await land.evaluate(() => document.getElementById('silos').scrollIntoView({ behavior: 'instant' }))
+await land.evaluate(() => document.getElementById('silos')?.scrollIntoView({ behavior: 'instant' }))
 await wait(1400)
 await land.screenshot({ path: path.join(TMP, 'dz-landing-silos-cta.png') })
 
