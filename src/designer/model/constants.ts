@@ -108,6 +108,13 @@ export const EXTRA_OUTPUT_KINDS = [
 ] as const
 export type ExtraOutputKind = (typeof EXTRA_OUTPUT_KINDS)[number]
 
+/** Units the airflow view draws air for; each carries its own power and spread. */
+export const AIR_TYPES = ['climate', 'cooler', 'fan', 'heater', 'dehumidifier', 'humidifier', 'extractor', 'aerator'] as const
+export const movesAir = (t: ItemType) => (AIR_TYPES as readonly string[]).includes(t)
+
+/** Bounds of a unit's airflow knobs; 1 is as drawn. */
+export const AIR_KNOB = [0.25, 2.5] as const
+
 export const isControllable = (t: ItemType): t is ControllableType =>
   (CONTROLLABLE_TYPES as readonly string[]).includes(t)
 export const isStructure = (t: ItemType): t is StructureType => (STRUCTURE_TYPES as readonly string[]).includes(t)

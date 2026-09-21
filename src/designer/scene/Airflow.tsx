@@ -5,7 +5,6 @@ import { useSceneTheme } from '../../scene/theme'
 import { FLOW_COLORS, airflowField, particleCounts, type Emitter, type Flow } from '../model/airflow'
 import { SILO_ROOF_SLOPE, topAt } from '../model/geometry'
 import type { Design } from '../model/schema'
-import { useDesigner } from '../store'
 import { noRaycast } from './materials'
 
 /**
@@ -24,6 +23,9 @@ type Sim = {
   age: Float32Array
   life: Float32Array
   owner: Int16Array
+  /** each particle's unit's knobs (a plenum's particle takes its aerator's) */
+  pw: Float32Array
+  sp: Float32Array
 }
 
 function makeSim(n: number): Sim {
@@ -34,6 +36,8 @@ function makeSim(n: number): Sim {
     age: new Float32Array(n),
     life: new Float32Array(n),
     owner: new Int16Array(n),
+    pw: new Float32Array(n).fill(1),
+    sp: new Float32Array(n).fill(1),
   }
 }
 
@@ -76,12 +80,13 @@ export default function Airflow({ design }: { design: Design }) {
     ) as Record<Flow, [number, number, number]>
   }, [theme])
 
-  // the knobs are read each frame and at each spawn, never re-seeding the flow
-  const tune = useRef(useDesigner.getState().airTune)
-  useEffect(() => useDesigner.subscribe((s) => void (tune.current = s.airTune)), [])
-
   const spawn = (i: number, e: Emitter, fresh: boolean) => {
-    const { power, spread } = tune.current
+    // a plenum parcel belongs to one aerator: its inlet and its knobs
+    const src = e.from?.[Math.floor(Math.random() * e.from.length)]
+    const power = src?.power ?? e.power
+    const spread = src?.spread ?? e.spread
+    sim.pw[i] = power
+    sim.sp[i] = spread
     const p = sim.pos
     const v = sim.vel
     const j = i * 3
@@ -108,7 +113,7 @@ export default function Airflow({ design }: { design: Design }) {
         v[j + 2] = 0
       } else {
         // in where an aerator blows, at its outlet's height, then spread under the grain
-        const from = e.from?.[Math.floor(Math.random() * e.from.length)] ?? [tx, 0.1, tz]
+        const from = src?.at ?? [tx, 0.1, tz]
         p[j] = from[0]
         p[j + 1] = from[1]
         p[j + 2] = from[2]
@@ -153,7 +158,6 @@ export default function Airflow({ design }: { design: Design }) {
   useFrame((state, delta) => {
     const dt = Math.min(0.05, delta)
     const t = state.clock.elapsedTime
-    const { power, spread } = tune.current
     const { pos: p, vel: v, age, life, owner } = sim
     const R = room.width / 2
     const hx = room.width / 2
@@ -164,6 +168,8 @@ export default function Airflow({ design }: { design: Design }) {
     for (let i = 0; i < sim.n; i++) {
       const e = field.emitters[owner[i]]
       if (!e) continue
+      const power = sim.pw[i]
+      const spread = sim.sp[i]
       const j = i * 3
       age[i] += dt
       if (age[i] > life[i]) spawn(i, e, false)

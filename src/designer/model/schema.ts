@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import {
+  AIR_KNOB,
   DESIGN_KINDS,
   EXTRA_OUTPUT_KINDS,
   ITEM_TYPES,
@@ -7,6 +8,7 @@ import {
   SENSOR_KINDS,
   isControllable,
   isMounted,
+  movesAir,
 } from './constants'
 import { apronFor, clampAll, topAt } from './geometry'
 import { KINDS, allowsExtra, allowsItem } from './kinds'
@@ -60,6 +62,9 @@ export const ItemSchema = z
     rotation: z.number().int().min(0).max(3),
     sensorKind: z.enum(SENSOR_KINDS).optional(),
     outputs: z.number().int().min(LIMITS.outputs[0]).max(LIMITS.outputs[1]).optional(),
+    // the airflow view's knobs for a unit that moves air (1 when absent)
+    airPower: num(...AIR_KNOB).optional(),
+    airSpread: num(...AIR_KNOB).optional(),
   })
   .superRefine((it, ctx) => {
     const issue = (path: string, message: 'required' | 'not_allowed') =>
@@ -186,6 +191,12 @@ function normalize(d: Design): Design {
   // clampAll drops it when it is 0
   const items = d.items.map((it) => {
     let out: Item = it
+    if (!movesAir(it.type)) {
+      const { airPower: _p, airSpread: _s, ...rest } = out
+      void _p
+      void _s
+      out = rest
+    }
     // a sensor is the client's product at its real size: no height of its own
     if (it.type === 'sensor') {
       const { height: _h, ...rest } = out

@@ -232,5 +232,7 @@
   "dz.flow.mist": "Humidity",
   "dz.flow.grain": "Grain aeration",
   "dz.flow.power": "Power",
-  "dz.flow.spread": "Spread"
+  "dz.flow.spread": "Spread",
+  "dz.insp.airflow": "Airflow",
+  "dz.flow.tuneHint": "Pick a unit to tune its power and spread."
 }

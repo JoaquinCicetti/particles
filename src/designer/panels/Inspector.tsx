@@ -4,7 +4,8 @@ import { D } from '../i18n/messages'
 import { ITEM_SPECS, SENSOR_SPECS } from '../model/catalog'
 import { bodyHeight, maxMountY, reachOf, restHeight, topAt } from '../model/geometry'
 import { KINDS, type MountPreset } from '../model/kinds'
-import { isControllable, type Item } from '../model/schema'
+import { isControllable, movesAir, type Item } from '../model/schema'
+import AirKnobs from './AirKnobs'
 import { MOD_KEY, glyphOf, itemTitle } from '../labels'
 import { useActiveDesign, useDesigner, useSelectedIds } from '../store'
 import Glyph from '../ui/Glyph'
@@ -208,6 +209,13 @@ export default function Inspector() {
         </Group>
       )}
 
+      {/* how this unit's air is drawn in the airflow view, saved with the design */}
+      {movesAir(it.type) && (
+        <Group label={t(D.airflowGroup)}>
+          <AirKnobs items={[it]} />
+        </Group>
+      )}
+
       {isControllable(it.type) && (
         <Group label={t(D.outputs)}>
           <Stepper value={it.outputs ?? 0} min={0} max={64} label={t(D.outputs)} onChange={(outputs) => up({ outputs })} />
@@ -251,6 +259,12 @@ function MultiInspector({ ids }: { ids: string[] }) {
           </li>
         ))}
       </ul>
+      {/* several units that move air: one pair of knobs for all of them */}
+      {items.some((i) => movesAir(i.type)) && (
+        <Group label={t(D.airflowGroup)}>
+          <AirKnobs items={items.filter((i) => movesAir(i.type))} />
+        </Group>
+      )}
       <Group label={t(D.rotation)}>
         <div className="dz-rot">
           <button type="button" className="dz-btn dz-icon-btn" onClick={() => s.rotateItems(ids, -1)} aria-label={t(D.rotLeft)} title={t(D.rotLeft)}>

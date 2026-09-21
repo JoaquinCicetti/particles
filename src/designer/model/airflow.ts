@@ -42,8 +42,11 @@ export type Emitter = {
   free?: boolean
   /** blowing in from outside (an aerator at a silo's base): gone once it reaches the wall */
   intoWall?: boolean
-  /** the plenum: where the aerators' air enters, at the foot of the wall */
-  from?: V3[]
+  /** the unit's own knobs: how hard it blows, how wide its air spreads (1 = as drawn) */
+  power: number
+  spread: number
+  /** the plenum: where each aerator's air enters, with that aerator's knobs */
+  from?: Array<{ at: V3; power: number; spread: number }>
 }
 
 export type Sink = { at: V3; radius: number; strength: number; kill: number }
@@ -75,7 +78,11 @@ export function airflowField(d: Design): Field {
   const emitters: Emitter[] = []
   const sinks: Sink[] = []
   const span = Math.max(room.width, room.length)
-  const jet = (it: Item, e: Omit<Emitter, 'kind' | 'origin' | 'dir' | 'spreadU' | 'spreadV'> & { at: V3; to: V3; u?: V3; v?: V3 }) => {
+  const knobs = (it: Item) => ({ power: it.airPower ?? 1, spread: it.airSpread ?? 1 })
+  const jet = (
+    it: Item,
+    e: Omit<Emitter, 'kind' | 'origin' | 'dir' | 'spreadU' | 'spreadV' | 'power' | 'spread'> & { at: V3; to: V3; u?: V3; v?: V3 },
+  ) => {
     const { at, to, u = [0, 0, 0], v = [0, 0, 0], ...rest } = e
     const o = toWorld(it, [0, 0, 0])
     const du = toWorld(it, u)
@@ -83,6 +90,7 @@ export function airflowField(d: Design): Field {
     emitters.push({
       kind: 'jet',
       ...rest,
+      ...knobs(it),
       origin: toWorld(it, at),
       dir: dirWorld(it, to),
       spreadU: [du[0] - o[0], du[1] - o[1], du[2] - o[2]],
@@ -90,7 +98,7 @@ export function airflowField(d: Design): Field {
     })
   }
 
-  const entries: V3[] = []
+  const entries: NonNullable<Emitter['from']> = []
   let roofExtractors = 0
   for (const it of d.items) {
     const { width: w, depth: dep } = it
@@ -127,7 +135,7 @@ export function airflowField(d: Design): Field {
         const onRoof = KINDS[d.roomKind].onTop && (it.y ?? 0) >= room.height - 0.01
         if (onRoof) roofExtractors += 1
         const at = toWorld(it, onRoof ? [0, H / 2, 0] : [0, H / 2, dep / 2])
-        sinks.push({ at, radius: Math.max(3, span * 0.45), strength: 1.6, kill: Math.max(0.35, Math.min(w, H) * 0.5) })
+        sinks.push({ at, radius: Math.max(3, span * 0.45), strength: 1.6 * knobs(it).power, kill: Math.max(0.35, Math.min(w, H) * 0.5) })
         if (onRoof) jet(it, { at: [0, H, 0], to: UP, u: [w * 0.3, 0, 0], v: [0, 0, dep * 0.3], speed: 3, life: 1.4, lift: 1, flow: 'air', weight: 0.3, free: true })
         else jet(it, { at: [0, H / 2, -dep / 2], to: [0, 0, -1], u: [w * 0.3, 0, 0], v: [0, H * 0.3, 0], speed: 3, life: 1.2, lift: 0, flow: 'air', weight: 0.3, free: true })
         break
@@ -169,7 +177,7 @@ export function airflowField(d: Design): Field {
             }
           }
         }
-        entries.push(at)
+        entries.push({ at, ...knobs(it) })
         break
       }
     }
@@ -184,6 +192,8 @@ export function airflowField(d: Design): Field {
       flow: 'grain',
       weight: 1.2 * Math.min(entries.length, 2),
       from: entries,
+      power: 1,
+      spread: 1,
       origin: [0, 0.05, 0],
       dir: UP,
       spreadU: [0, 0, 0],
@@ -198,6 +208,8 @@ export function airflowField(d: Design): Field {
         kind: 'jet',
         flow: 'air',
         weight: 0.35,
+        power: 1,
+        spread: 1,
         origin: [0, room.height + roofRise(room) + 0.05, 0],
         dir: UP,
         spreadU: [0.25, 0, 0],

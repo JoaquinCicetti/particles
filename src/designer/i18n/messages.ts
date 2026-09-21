@@ -269,6 +269,8 @@ export const D = defineMessages({
   flowGrain: { id: 'dz.flow.grain', defaultMessage: 'Aireación del grano' },
   airPower: { id: 'dz.flow.power', defaultMessage: 'Potencia' },
   airSpread: { id: 'dz.flow.spread', defaultMessage: 'Dispersión' },
+  airflowGroup: { id: 'dz.insp.airflow', defaultMessage: 'Flujo de aire' },
+  airTuneHint: { id: 'dz.flow.tuneHint', defaultMessage: 'Elegí un equipo para ajustar su potencia y dispersión.' },
   hintPlan: { id: 'dz.view.hintPlan', defaultMessage: 'Arrastrá los elementos · Rueda para zoom · Arrastrá el fondo para desplazar' },
 
   // import errors

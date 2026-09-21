@@ -232,5 +232,7 @@
   "dz.flow.mist": "Umidade",
   "dz.flow.grain": "Aeração do grão",
   "dz.flow.power": "Potência",
-  "dz.flow.spread": "Dispersão"
+  "dz.flow.spread": "Dispersão",
+  "dz.insp.airflow": "Fluxo de ar",
+  "dz.flow.tuneHint": "Escolha um equipamento para ajustar sua potência e dispersão."
 }
