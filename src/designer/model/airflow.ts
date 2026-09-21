@@ -136,12 +136,14 @@ export function airflowField(d: Design): Field {
         const spec = ITEM_SPECS.aerator
         const k = Math.min(w / spec.width, dep / spec.depth, H / spec.height)
         const plinth = H - spec.height * k
+        // the outlet duct's centre on the model (AeratorBody), so the air follows the aerator's height and elevation
+        const outletY = plinth + 0.72 * k
         // standing outside the wall, it blows in through it
         const outside =
           apronFor('aerator', d.roomKind) > 0 &&
           (room.shape === 'round' ? Math.hypot(it.x, it.z) > room.width / 2 : Math.abs(it.x) > room.width / 2 || Math.abs(it.z) > room.length / 2)
         jet(it, {
-          at: [0, plinth + 0.72 * k, 0.52 * k],
+          at: [0, outletY, 0.52 * k],
           to: [0, 0, 1],
           u: [0.12 * k, 0, 0],
           v: [0, 0.12 * k, 0],
@@ -152,17 +154,17 @@ export function airflowField(d: Design): Field {
           weight: 0.5,
           intoWall: outside,
         })
-        // where that air meets the wall (or the outlet itself, for one inside)
-        const mouth = toWorld(it, [0, 0.1, 0.52 * k])
+        // where that air meets the wall (or the outlet itself, for one inside), at the outlet's height
+        const mouth = toWorld(it, [0, outletY, 0.52 * k])
         const dir = dirWorld(it, [0, 0, 1])
-        let at: V3 = [mouth[0], 0.1, mouth[2]]
+        let at: V3 = mouth
         if (outside) {
           for (let t = 0; t < 4; t += 0.05) {
             const x = mouth[0] + dir[0] * t
             const z = mouth[2] + dir[2] * t
             const inside = room.shape === 'round' ? Math.hypot(x, z) < room.width / 2 : Math.abs(x) < room.width / 2 && Math.abs(z) < room.length / 2
             if (inside) {
-              at = [x + dir[0] * 0.15, 0.1, z + dir[2] * 0.15]
+              at = [x + dir[0] * 0.15, mouth[1], z + dir[2] * 0.15]
               break
             }
           }

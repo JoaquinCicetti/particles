@@ -101,10 +101,10 @@ export default function Airflow({ design }: { design: Design }) {
         v[j + 1] = e.speed
         v[j + 2] = 0
       } else {
-        // in where an aerator blows, then spread across the floor under the grain
+        // in where an aerator blows, at its outlet's height, then spread under the grain
         const from = e.from?.[Math.floor(Math.random() * e.from.length)] ?? [tx, 0.1, tz]
         p[j] = from[0]
-        p[j + 1] = 0.1
+        p[j + 1] = from[1]
         p[j + 2] = from[2]
         const dx = tx - from[0]
         const dz = tz - from[2]
