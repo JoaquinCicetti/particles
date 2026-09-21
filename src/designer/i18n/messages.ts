@@ -259,6 +259,14 @@ export const D = defineMessages({
     id: 'dz.view.hint3d',
     defaultMessage: 'Arrastrá un elemento para moverlo · Arrastrá el fondo para girar · Rueda para zoom',
   },
+  airflow: { id: 'dz.view.airflow', defaultMessage: 'Simular el flujo de aire' },
+  airflowNote: { id: 'dz.view.airflowNote', defaultMessage: 'Flujo de aire ilustrativo, no es un cálculo' },
+  airflowNone: { id: 'dz.view.airflowNone', defaultMessage: 'Agregá equipos que muevan aire para ver el flujo' },
+  flowCool: { id: 'dz.flow.cool', defaultMessage: 'Aire frío' },
+  flowWarm: { id: 'dz.flow.warm', defaultMessage: 'Aire caliente' },
+  flowAir: { id: 'dz.flow.air', defaultMessage: 'Aire en movimiento' },
+  flowMist: { id: 'dz.flow.mist', defaultMessage: 'Humedad' },
+  flowGrain: { id: 'dz.flow.grain', defaultMessage: 'Aireación del grano' },
   hintPlan: { id: 'dz.view.hintPlan', defaultMessage: 'Arrastrá los elementos · Rueda para zoom · Arrastrá el fondo para desplazar' },
 
   // import errors

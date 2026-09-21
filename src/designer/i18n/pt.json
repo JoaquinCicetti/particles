@@ -222,5 +222,13 @@
   "dz.kb.selectAll": "Selecionar tudo",
   "dz.kb.marquee": "Selecionar uma área na planta",
   "dz.kb.click": "clique",
-  "dz.kb.drag": "arrastar"
+  "dz.kb.drag": "arrastar",
+  "dz.view.airflow": "Simular o fluxo de ar",
+  "dz.view.airflowNote": "Fluxo de ar ilustrativo, não é um cálculo",
+  "dz.view.airflowNone": "Adicione equipamentos que movem ar para ver o fluxo",
+  "dz.flow.cool": "Ar frio",
+  "dz.flow.warm": "Ar quente",
+  "dz.flow.air": "Ar em movimento",
+  "dz.flow.mist": "Umidade",
+  "dz.flow.grain": "Aeração do grão"
 }

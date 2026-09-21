@@ -123,6 +123,8 @@ type State = {
   selectedIds: string[]
   /** taps add to the selection — phones have no shift key */
   multi: boolean
+  /** the 3D view shows the illustrative airflow */
+  airflow: boolean
   history: Record<string, History>
   /** bumped to ask the views to re-frame the room */
   frameNonce: number
@@ -166,6 +168,7 @@ type State = {
   selectMany: (ids: readonly string[], add?: boolean) => void
   selectAll: () => void
   setMulti: (multi: boolean) => void
+  setAirflow: (airflow: boolean) => void
   setViewMode: (m: ViewMode) => void
   frame: () => void
 }
@@ -241,6 +244,7 @@ export const useDesigner = create<State>()(
         viewMode: 'split',
         selectedIds: NONE,
         multi: false,
+        airflow: false,
         history: {},
         frameNonce: 0,
 
@@ -436,6 +440,7 @@ export const useDesigner = create<State>()(
           set((s) => ({ selectedIds: add ? [...s.selectedIds, ...ids.filter((id) => !s.selectedIds.includes(id))] : [...ids] })),
         selectAll: () => set((s) => ({ selectedIds: activeTab(s).design.items.map((i) => i.id) })),
         setMulti: (multi) => set({ multi }),
+        setAirflow: (airflow) => set({ airflow }),
         setViewMode: (viewMode) => set({ viewMode }),
         frame: () => set((s) => ({ frameNonce: s.frameNonce + 1 })),
       }

@@ -10,10 +10,12 @@ import LibraryPanel from './panels/LibraryPanel'
 import QuoteBar from './panels/QuoteBar'
 import TopBar from './panels/TopBar'
 import PlanView from './plan/PlanView'
+import { useSceneTheme } from '../scene/theme'
+import { FLOW_COLORS, airflowField, type Flow } from './model/airflow'
 import DesignerCanvas from './scene/DesignerCanvas'
 import { useSnapshotPdf } from './snapshot'
 import { KINDS } from './model/kinds'
-import { useDesigner, useKind, type ViewMode } from './store'
+import { useActiveDesign, useDesigner, useKind, type ViewMode } from './store'
 import Glyph from './ui/Glyph'
 import Segmented from './ui/Segmented'
 import Toast from './ui/Toast'
@@ -96,6 +98,7 @@ export default function Workspace() {
           {mode !== 'plan' && (
             <div className="dz-view dz-view-3d">
               <DesignerCanvas />
+              <AirflowLegend />
               <p className="dz-view-hint">{t(D.hint3d)}</p>
             </div>
           )}
@@ -224,6 +227,35 @@ function MobilePanels({
   )
 }
 
+const FLOW_LABEL = { cool: D.flowCool, warm: D.flowWarm, air: D.flowAir, mist: D.flowMist, grain: D.flowGrain } as const
+
+/** While the airflow shows: what each colour is, and that it is an illustration. */
+function AirflowLegend() {
+  const t = useIntl().formatMessage
+  const on = useDesigner((s) => s.airflow)
+  const design = useActiveDesign()
+  const { theme } = useSceneTheme()
+  if (!on) return null
+  const flows = [...new Set(airflowField(design).emitters.map((e) => e.flow))] as Flow[]
+  return (
+    <div className="dz-flow-legend" role="note">
+      {flows.length ? (
+        <ul>
+          {flows.map((f) => (
+            <li key={f}>
+              <i style={{ background: FLOW_COLORS[theme][f] }} />
+              {t(FLOW_LABEL[f])}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>{t(D.airflowNone)}</p>
+      )}
+      <p className="dz-flow-note">{t(D.airflowNote)}</p>
+    </div>
+  )
+}
+
 function ViewBar({ mode, narrow, leftOpen, onLeft }: { mode: ViewMode; narrow: boolean; leftOpen: boolean; onLeft: () => void }) {
   const intl = useIntl()
   const t = intl.formatMessage
@@ -231,6 +263,8 @@ function ViewBar({ mode, narrow, leftOpen, onLeft }: { mode: ViewMode; narrow: b
   const frame = useDesigner((s) => s.frame)
   const multi = useDesigner((s) => s.multi)
   const setMulti = useDesigner((s) => s.setMulti)
+  const airflow = useDesigner((s) => s.airflow)
+  const setAirflow = useDesigner((s) => s.setAirflow)
   const snapshot = useSnapshotPdf()
   const options = [
     { value: '3d' as const, label: <><Glyph name="cube" />{t(D.view3d)}</> },
@@ -253,6 +287,16 @@ function ViewBar({ mode, narrow, leftOpen, onLeft }: { mode: ViewMode; narrow: b
       )}
       <Segmented label={t(D.viewAria)} value={mode} options={options} onChange={setViewMode} />
       <div className="dz-viewbar-tools">
+        <button
+          type="button"
+          className="dz-btn dz-icon-btn dz-glass"
+          onClick={() => setAirflow(!airflow)}
+          aria-pressed={airflow}
+          aria-label={t(D.airflow)}
+          title={t(D.airflow)}
+        >
+          <Glyph name="wind" />
+        </button>
         {/* taps add to the selection: the phone's shift key */}
         <button
           type="button"

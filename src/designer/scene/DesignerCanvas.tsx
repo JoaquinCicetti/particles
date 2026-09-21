@@ -5,6 +5,7 @@ import { KINDS } from '../model/kinds'
 import { MAT } from './materials'
 import { registerScene } from '../snapshot'
 import { useActiveDesign, useDesigner } from '../store'
+import Airflow from './Airflow'
 import CameraRig from './CameraRig'
 import ItemNode from './ItemNode'
 import RoomShell from './RoomShell'
@@ -33,6 +34,7 @@ function ThemedMaterials({ theme }: { theme: 'dark' | 'light' }) {
 export default function DesignerCanvas() {
   const design = useActiveDesign()
   const select = useDesigner((s) => s.select)
+  const airflow = useDesigner((s) => s.airflow)
   const { room } = design
   const span = Math.max(room.width, room.length)
   // the ground and the fog are the page's (scene/theme); the lights' ground
@@ -59,6 +61,7 @@ export default function DesignerCanvas() {
       {design.items.map((it) => (
         <ItemNode key={it.id} item={it} room={room} />
       ))}
+      {airflow && <Airflow design={design} />}
       <CameraRig room={room} />
       <SnapshotSource />
     </Canvas>

@@ -222,5 +222,13 @@
   "dz.kb.selectAll": "Select all",
   "dz.kb.marquee": "Box-select in the plan",
   "dz.kb.click": "click",
-  "dz.kb.drag": "drag"
+  "dz.kb.drag": "drag",
+  "dz.view.airflow": "Simulate the airflow",
+  "dz.view.airflowNote": "Illustrative airflow, not a calculation",
+  "dz.view.airflowNone": "Add units that move air to see the flow",
+  "dz.flow.cool": "Cold air",
+  "dz.flow.warm": "Warm air",
+  "dz.flow.air": "Moving air",
+  "dz.flow.mist": "Humidity",
+  "dz.flow.grain": "Grain aeration"
 }
