@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useIntl } from 'react-intl'
+import { Drawer } from 'vaul'
 import { D } from './i18n/messages'
 import { useFileDrop, useMediaQuery, useShortcuts } from './hooks'
 import FinishDialog from './panels/FinishDialog'
@@ -9,17 +10,40 @@ import LibraryPanel from './panels/LibraryPanel'
 import QuoteBar from './panels/QuoteBar'
 import TopBar from './panels/TopBar'
 import PlanView from './plan/PlanView'
+import { useSceneTheme } from '../scene/theme'
+import { FLOW_COLORS, airflowField, type Flow } from './model/airflow'
 import DesignerCanvas from './scene/DesignerCanvas'
 import { useSnapshotPdf } from './snapshot'
 import { KINDS } from './model/kinds'
-import { useDesigner, useKind, type ViewMode } from './store'
+import { useActiveDesign, useDesigner, useKind, type ViewMode } from './store'
 import Glyph from './ui/Glyph'
 import Segmented from './ui/Segmented'
 import Toast from './ui/Toast'
 
 type MobileTab = 'design' | 'item'
+type Snap = number | string | null
 
 const NARROW = '(max-width: 720px)'
+
+/**
+ * On a phone the panels live in a bottom drawer (vaul) over the viewport
+ * instead of under it, so the 3D view gets the screen. Two positions only:
+ * a peek that shows the handle and the two tabs, and open. A half-way stop
+ * was tried and dropped: vaul only lets the body scroll at the last snap, so
+ * a half-open drawer showed a list that could not be scrolled. A tap on a
+ * tab, a pick in the view or the round button in the corner opens it; the
+ * handle drags it back down.
+ */
+const PEEK = '84px'
+/** the top snap leaves the site header clear; the drawer is 100dvh tall, so the
+ *  10dvh that stay below the fold are padded off inside its body (see .dz-drawer-body) */
+const OPEN = 0.9
+const SNAPS: (number | string)[] = [PEEK, OPEN]
+
+const TABS = [
+  ['design', 'list', D.mDesign],
+  ['item', 'sliders', D.mItem],
+] as const
 
 export default function Workspace() {
   const intl = useIntl()
@@ -28,6 +52,9 @@ export default function Workspace() {
   const kind = useKind()
   const narrow = useMediaQuery(NARROW)
   const [mtab, setMtab] = useState<MobileTab>('design')
+  const [snap, setSnap] = useState<Snap>(PEEK)
+  // the desktop's library panel folds away for a wider view
+  const [leftOpen, setLeftOpen] = useState(true)
   const dropping = useFileDrop(intl)
   useShortcuts()
 
@@ -39,11 +66,16 @@ export default function Workspace() {
     }
   }, [t, kind])
 
-  // on phones, picking something brings its inspector up
+  // on phones, picking something brings its inspector up — while picking
+  // several, only the first pick does, so the drawer doesn't cover the view
   useEffect(
     () =>
       useDesigner.subscribe((s, p) => {
-        if (s.selectedId && s.selectedId !== p.selectedId && window.matchMedia(NARROW).matches) setMtab('item')
+        const picked = s.selectedIds.length > 0 && s.selectedIds !== p.selectedIds
+        if (picked && (!s.multi || !p.selectedIds.length) && window.matchMedia(NARROW).matches) {
+          setMtab('item')
+          setSnap(OPEN)
+        }
       }),
     [],
   )
@@ -51,19 +83,22 @@ export default function Workspace() {
   const mode: ViewMode = narrow && viewMode === 'split' ? '3d' : viewMode
 
   return (
-    <div className="dz" data-mtab={mtab}>
+    <div className={leftOpen || narrow ? 'dz' : 'dz is-left-closed'} data-mtab={mtab}>
       <TopBar />
 
-      <aside className="dz-left" aria-label={t(D.addTitle)}>
-        <LibraryPanel />
-      </aside>
+      {!narrow && leftOpen && (
+        <aside className="dz-left" aria-label={t(D.addTitle)}>
+          <LibraryPanel />
+        </aside>
+      )}
 
       <main className="dz-stage">
-        <ViewBar mode={mode} narrow={narrow} />
+        <ViewBar mode={mode} narrow={narrow} leftOpen={leftOpen} onLeft={() => setLeftOpen((v) => !v)} />
         <div className={`dz-views is-${mode}`}>
           {mode !== 'plan' && (
             <div className="dz-view dz-view-3d">
               <DesignerCanvas />
+              <AirflowLegend />
               <p className="dz-view-hint">{t(D.hint3d)}</p>
             </div>
           )}
@@ -76,31 +111,14 @@ export default function Workspace() {
         </div>
       </main>
 
-      <aside className="dz-right" aria-label={t(D.inspectorEmpty)}>
-        <Inspector />
-        <QuoteBar />
-      </aside>
+      {!narrow && (
+        <aside className="dz-right" aria-label={t(D.inspectorEmpty)}>
+          <Inspector />
+          <QuoteBar />
+        </aside>
+      )}
 
-      <nav className="dz-mtabs" role="tablist">
-        {(
-          [
-            ['design', 'list', D.mDesign],
-            ['item', 'sliders', D.mItem],
-          ] as const
-        ).map(([key, glyph, msg]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={mtab === key}
-            className={mtab === key ? 'is-on' : undefined}
-            onClick={() => setMtab(key)}
-          >
-            <Glyph name={glyph} />
-            {t(msg)}
-          </button>
-        ))}
-      </nav>
+      {narrow && <MobilePanels mtab={mtab} setMtab={setMtab} snap={snap} setSnap={setSnap} />}
 
       <FinishDialog />
       <ImportErrorDialog />
@@ -117,11 +135,137 @@ export default function Workspace() {
   )
 }
 
-function ViewBar({ mode, narrow }: { mode: ViewMode; narrow: boolean }) {
+/** The phone's panels: a bottom drawer that never closes, with the two tabs as its handle row, and a round button in the corner to open it. */
+function MobilePanels({
+  mtab,
+  setMtab,
+  snap,
+  setSnap,
+}: {
+  mtab: MobileTab
+  setMtab: (t: MobileTab) => void
+  snap: Snap
+  setSnap: (s: Snap) => void
+}) {
+  const t = useIntl().formatMessage
+  const open = snap !== PEEK
+  // portal into the page shell (not <body>), so the site register's rules reach
+  // the drawer; the shell is in the DOM only after the first commit
+  const [container, setContainer] = useState<HTMLElement | null>(null)
+  useEffect(() => setContainer(document.querySelector<HTMLElement>('.dz-page')), [])
+  const pick = (key: MobileTab) => {
+    if (key !== mtab) {
+      setMtab(key)
+      if (!open) setSnap(OPEN)
+    } else {
+      // the active tab toggles the drawer between its peek and open
+      setSnap(open ? PEEK : OPEN)
+    }
+  }
+  return (
+    <>
+      {!open && (
+        <button
+          type="button"
+          className="dz-fab"
+          onClick={() => {
+            setMtab('design')
+            setSnap(OPEN)
+          }}
+          aria-label={t(D.addTitle)}
+          title={t(D.addTitle)}
+        >
+          <Glyph name="plus" />
+        </button>
+      )}
+    <Drawer.Root
+      open
+      modal={false}
+      dismissible={false}
+      snapPoints={SNAPS}
+      activeSnapPoint={snap}
+      setActiveSnapPoint={setSnap}
+      shouldScaleBackground={false}
+    >
+      <Drawer.Portal container={container}>
+        <Drawer.Content className="dz-drawer" aria-describedby={undefined}>
+          <Drawer.Title className="sr-only">{mtab === 'design' ? t(D.mDesign) : t(D.mItem)}</Drawer.Title>
+          <Drawer.Handle className="dz-drawer-handle" />
+          <nav className="dz-mtabs" role="tablist">
+            {TABS.map(([key, glyph, msg]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={mtab === key}
+                aria-expanded={mtab === key ? open : undefined}
+                className={mtab === key ? 'is-on' : undefined}
+                onClick={() => pick(key)}
+              >
+                <Glyph name={glyph} />
+                {t(msg)}
+              </button>
+            ))}
+          </nav>
+          {/* open, the body scrolls and is not a drag surface: the handle and the tabs are */}
+          <div className="dz-drawer-body" data-vaul-no-drag={open ? '' : undefined}>
+            {mtab === 'design' ? (
+              <div className="dz-left" aria-label={t(D.addTitle)}>
+                <LibraryPanel />
+              </div>
+            ) : (
+              <div className="dz-right" aria-label={t(D.inspectorEmpty)}>
+                <Inspector />
+                <QuoteBar />
+              </div>
+            )}
+          </div>
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
+    </>
+  )
+}
+
+const FLOW_LABEL = { cool: D.flowCool, warm: D.flowWarm, air: D.flowAir, mist: D.flowMist, grain: D.flowGrain } as const
+
+/** While the airflow shows: what each colour is, and that it is an illustration. */
+function AirflowLegend() {
+  const t = useIntl().formatMessage
+  const on = useDesigner((s) => s.airflow)
+  const design = useActiveDesign()
+  const { theme } = useSceneTheme()
+  if (!on) return null
+  const flows = [...new Set(airflowField(design).emitters.map((e) => e.flow))] as Flow[]
+  return (
+    <div className="dz-flow-legend" role="note">
+      {flows.length ? (
+        <ul>
+          {flows.map((f) => (
+            <li key={f}>
+              <i style={{ background: FLOW_COLORS[theme][f] }} />
+              {t(FLOW_LABEL[f])}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>{t(D.airflowNone)}</p>
+      )}
+      {flows.length > 0 && <p>{t(D.airTuneHint)}</p>}
+      <p className="dz-flow-note">{t(D.airflowNote)}</p>
+    </div>
+  )
+}
+
+function ViewBar({ mode, narrow, leftOpen, onLeft }: { mode: ViewMode; narrow: boolean; leftOpen: boolean; onLeft: () => void }) {
   const intl = useIntl()
   const t = intl.formatMessage
   const setViewMode = useDesigner((s) => s.setViewMode)
   const frame = useDesigner((s) => s.frame)
+  const multi = useDesigner((s) => s.multi)
+  const setMulti = useDesigner((s) => s.setMulti)
+  const airflow = useDesigner((s) => s.airflow)
+  const setAirflow = useDesigner((s) => s.setAirflow)
   const snapshot = useSnapshotPdf()
   const options = [
     { value: '3d' as const, label: <><Glyph name="cube" />{t(D.view3d)}</> },
@@ -130,8 +274,41 @@ function ViewBar({ mode, narrow }: { mode: ViewMode; narrow: boolean }) {
   ]
   return (
     <div className="dz-viewbar">
+      {!narrow && (
+        <button
+          type="button"
+          className="dz-btn dz-icon-btn dz-glass dz-left-toggle"
+          onClick={onLeft}
+          aria-pressed={leftOpen}
+          aria-label={t(D.panelToggle)}
+          title={t(D.panelToggle)}
+        >
+          <Glyph name="list" />
+        </button>
+      )}
       <Segmented label={t(D.viewAria)} value={mode} options={options} onChange={setViewMode} />
       <div className="dz-viewbar-tools">
+        <button
+          type="button"
+          className="dz-btn dz-icon-btn dz-glass"
+          onClick={() => setAirflow(!airflow)}
+          aria-pressed={airflow}
+          aria-label={t(D.airflow)}
+          title={t(D.airflow)}
+        >
+          <Glyph name="wind" />
+        </button>
+        {/* taps add to the selection: the phone's shift key */}
+        <button
+          type="button"
+          className={`dz-btn dz-icon-btn dz-glass${multi ? ' is-on' : ''}`}
+          onClick={() => setMulti(!multi)}
+          aria-pressed={multi}
+          aria-label={t(D.multiToggle)}
+          title={t(D.multiToggle)}
+        >
+          <Glyph name="multi" />
+        </button>
         <button
           type="button"
           className="dz-btn dz-icon-btn dz-glass"

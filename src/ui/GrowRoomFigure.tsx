@@ -10,6 +10,10 @@ import { Fan, GrowcastBoard, PHONE_PORT, PhoneCard, Pulse, SensorNode, UplinkArc
  * right, which commands lights, fan and irrigation; the uplink carries
  * everything to the phone below.
  *
+ * `env` keeps only the place — the room, the lights, the plants, the fan and
+ * the irrigation — for the home's cards: no pods, no board, no phone, no
+ * wires, no labels.
+ *
  * The room lives inside a scaled group; the hardware, the pods and every
  * wire are authored in ROOT coordinates so they keep their true size at the
  * mobile render scale.
@@ -51,10 +55,19 @@ const LAMPS = [
   [160, 200],
 ] as const
 
-export default function GrowRoomFigure() {
+/** the square the room fills, for the environment-only view */
+const ENV_VIEWBOX = '-4.5 6.5 224 224'
+
+export default function GrowRoomFigure({ env = false }: { env?: boolean }) {
   const intl = useIntl()
   return (
-    <svg className="fig" viewBox="0 0 364 272" role="img" aria-label={intl.formatMessage(M.grAria)}>
+    <svg
+      className={`fig${env ? ' fig-env' : ''}`}
+      viewBox={env ? ENV_VIEWBOX : '0 0 364 272'}
+      role={env ? undefined : 'img'}
+      aria-label={env ? undefined : intl.formatMessage(M.grAria)}
+      aria-hidden={env || undefined}
+    >
       <g transform="translate(-4 10) scale(0.9)">
         {/* room: walls + gable roof + floor */}
         <g className="fig-struct">
@@ -86,9 +99,11 @@ export default function GrowRoomFigure() {
             </g>
           )
         })}
-        <text x="124" y="97" textAnchor="middle" className="fig-lbl fig-lbl-accent">
-          {intl.formatMessage(M.grLblLights)}
-        </text>
+        {!env && (
+          <text x="124" y="97" textAnchor="middle" className="fig-lbl fig-lbl-accent">
+            {intl.formatMessage(M.grLblLights)}
+          </text>
+        )}
 
         {/* bench + pots + plants */}
         <g className="fig-struct">
@@ -113,61 +128,69 @@ export default function GrowRoomFigure() {
 
         {/* nutrient tank, pipe to the bench, irrigation pump */}
         <rect x="30" y="178" width="24" height="22" rx="1" className="fig-node" />
-        <text x="42" y="212" textAnchor="middle" className="fig-lbl">
-          {intl.formatMessage(M.grLblEcph)}
-        </text>
+        {!env && (
+          <text x="42" y="212" textAnchor="middle" className="fig-lbl">
+            {intl.formatMessage(M.grLblEcph)}
+          </text>
+        )}
         <path d="M54 190 H66 V156 H196" className="fig-wire" strokeDasharray="3 2" />
         <rect x="196" y="184" width="18" height="14" rx="1" className="fig-node" />
         <path d="M196 190 H66" className="fig-wire" opacity="0.4" />
-        <text x="205" y="212" textAnchor="middle" className="fig-lbl">
-          {intl.formatMessage(M.grLblIrrig)}
-        </text>
+        {!env && (
+          <text x="205" y="212" textAnchor="middle" className="fig-lbl">
+            {intl.formatMessage(M.grLblIrrig)}
+          </text>
+        )}
       </g>
 
-      {/* ── wiring, in root coordinates ── */}
-      <path d={SENSE_CLIMATE} className="fig-wire" />
-      <path d={SENSE_ECPH} className="fig-wire" />
-      <path d={CMD_LIGHTS} className="fig-wire" />
-      <path d={CMD_FAN} className="fig-wire" />
-      <path d={CMD_IRRIG} className="fig-wire" />
-      <path d={UPLINK} className="fig-wire" />
-      <path d={`M${PHONE.x} ${P.uplink.y} V${PHONE.y}`} className="fig-link" />
+      {!env && (
+        <>
+          {/* ── wiring, in root coordinates ── */}
+          <path d={SENSE_CLIMATE} className="fig-wire" />
+          <path d={SENSE_ECPH} className="fig-wire" />
+          <path d={CMD_LIGHTS} className="fig-wire" />
+          <path d={CMD_FAN} className="fig-wire" />
+          <path d={CMD_IRRIG} className="fig-wire" />
+          <path d={UPLINK} className="fig-wire" />
+          <path d={`M${PHONE.x} ${P.uplink.y} V${PHONE.y}`} className="fig-link" />
 
-      {/* climate pod hanging from the roof, EC/pH pod standing in the tank */}
-      <SensorNode x={CLIMATE.x} y={CLIMATE.y} />
-      <text x={CLIMATE.x + 6} y="40" textAnchor="middle" className="fig-lbl" fontSize="6.5">
-        {intl.formatMessage(M.grLblSensor)}
-      </text>
-      <SensorNode x={ECPH.x} y={ECPH.y} />
+          {/* climate pod hanging from the roof, EC/pH pod standing in the tank */}
+          <SensorNode x={CLIMATE.x} y={CLIMATE.y} />
+          <text x={CLIMATE.x + 6} y="40" textAnchor="middle" className="fig-lbl" fontSize="6.5">
+            {intl.formatMessage(M.grLblSensor)}
+          </text>
+          <SensorNode x={ECPH.x} y={ECPH.y} />
 
-      {/* the product: one Growcast control board */}
-      <GrowcastBoard x={STACK_X} y={STACK_Y} />
+          {/* the product: one Growcast control board */}
+          <GrowcastBoard x={STACK_X} y={STACK_Y} />
 
-      {/* live uplink to the phone */}
-      <UplinkArc cx={P.uplink.x} cy={P.uplink.y} />
-      <text x="302" y="121" className="fig-lbl fig-lbl-accent" fontSize="7">
-        {intl.formatMessage(M.figLive)}
-      </text>
-      <PhoneCard x={PHONE_X} y={PHONE_Y} s={PHONE_S} metrics={['temp', 'hum']} />
-      <text x={PHONE.x} y="249" textAnchor="middle" className="fig-lbl" fontSize="7">
-        {intl.formatMessage(M.figPhone)}
-      </text>
-      <text x={PHONE.x} y="258" textAnchor="middle" className="fig-lbl fig-lbl-accent" fontSize="7">
-        {intl.formatMessage(M.figApp)}
-      </text>
+          {/* live uplink to the phone */}
+          <UplinkArc cx={P.uplink.x} cy={P.uplink.y} />
+          <text x="302" y="121" className="fig-lbl fig-lbl-accent" fontSize="7">
+            {intl.formatMessage(M.figLive)}
+          </text>
+          <PhoneCard x={PHONE_X} y={PHONE_Y} s={PHONE_S} metrics={['temp', 'hum']} />
+          <text x={PHONE.x} y="249" textAnchor="middle" className="fig-lbl" fontSize="7">
+            {intl.formatMessage(M.figPhone)}
+          </text>
+          <text x={PHONE.x} y="258" textAnchor="middle" className="fig-lbl fig-lbl-accent" fontSize="7">
+            {intl.formatMessage(M.figApp)}
+          </text>
 
-      <text x="107" y="258" textAnchor="middle" className="fig-lbl">
-        {intl.formatMessage(M.grLblRoom)}
-      </text>
+          <text x="107" y="258" textAnchor="middle" className="fig-lbl">
+            {intl.formatMessage(M.grLblRoom)}
+          </text>
 
-      {/* pulses */}
-      <Pulse path={SENSE_CLIMATE} d="3.6s" delay="0s" />
-      <Pulse path={SENSE_CLIMATE} d="3.6s" delay="-1.8s" />
-      <Pulse path={SENSE_ECPH} d="5s" delay="-2.4s" />
-      <Pulse path={CMD_LIGHTS} d="4s" delay="-1s" cmd />
-      <Pulse path={CMD_FAN} d="2.6s" delay="-0.4s" cmd />
-      <Pulse path={CMD_IRRIG} d="3.4s" delay="-2s" cmd />
-      <Pulse path={UPLINK} d="2s" delay="-0.7s" />
+          {/* pulses */}
+          <Pulse path={SENSE_CLIMATE} d="3.6s" delay="0s" />
+          <Pulse path={SENSE_CLIMATE} d="3.6s" delay="-1.8s" />
+          <Pulse path={SENSE_ECPH} d="5s" delay="-2.4s" />
+          <Pulse path={CMD_LIGHTS} d="4s" delay="-1s" cmd />
+          <Pulse path={CMD_FAN} d="2.6s" delay="-0.4s" cmd />
+          <Pulse path={CMD_IRRIG} d="3.4s" delay="-2s" cmd />
+          <Pulse path={UPLINK} d="2s" delay="-0.7s" />
+        </>
+      )}
     </svg>
   )
 }

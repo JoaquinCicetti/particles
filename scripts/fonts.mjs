@@ -4,7 +4,7 @@
  * files carrying only the glyphs this site renders.
  *
  * The .otf originals stay untracked (see .gitignore); the .woff2 output IS
- * committed, so a Vercel build from Git ships the real typeface instead of
+ * committed, so a build from a fresh clone ships the real typeface instead of
  * silently falling back to system-ui.
  *
  *   pnpm fonts

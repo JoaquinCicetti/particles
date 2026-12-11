@@ -20,15 +20,24 @@
     />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1C1D1F" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#DEDED8" />
-    <!-- Drop any incoming #fragment before the parser finishes, so the browser
-         never acquires a scroll target. Doing this from the app is too late:
-         by the time React mounts, the fragment scroll is already scheduled,
-         and it re-fires as the lazy sections grow the page under it. The story
-         has to start at the top — the loader, the camera rig and the particle
-         windows are all keyed to scroll 0. In-page navigation still writes the
-         hash as you travel (see setSection). -->
+    <!-- On the home, drop any incoming #fragment before the parser finishes,
+         so the browser never acquires a scroll target. Doing this from the app
+         is too late: by the time React mounts, the fragment scroll is already
+         scheduled, and it re-fires as the lazy sections grow the page under
+         it. The story has to start at the top — the loader, the camera rig and
+         the particle windows are all keyed to scroll 0. In-page navigation
+         still writes the hash as you travel (see setSection). Every other page
+         (/solutions#silos, /faq#software) keeps its fragment: the router
+         scrolls to it once the page is in. -->
+    <!-- the theme, before the first paint: dark unless the reader chose light
+         (lib/theme keeps the choice in localStorage) -->
     <script>
-      if (location.hash) {
+      try {
+        if (localStorage.getItem('gc_theme') === 'light') document.documentElement.classList.remove('dark')
+      } catch (e) {}
+    </script>
+    <script>
+      if (location.hash && location.pathname.replace(/\/+$/, '') === '') {
         history.replaceState(null, '', location.pathname + location.search)
       }
       history.scrollRestoration = 'manual'

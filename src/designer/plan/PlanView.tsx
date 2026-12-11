@@ -3,23 +3,28 @@ import { useIntl } from 'react-intl'
 import { D } from '../i18n/messages'
 import { ITEM_SPECS, SENSOR_SPECS } from '../model/catalog'
 import { footprint, snap } from '../model/geometry'
+import { KINDS } from '../model/kinds'
 import { isGrowcast, type Item, type ItemType } from '../model/schema'
 import { glyphOf, itemTitle } from '../labels'
+import { isAdditive, pickForDrag, type DragFrom } from '../selection'
 import { registerPlan } from '../snapshot'
-import { getActiveDesign, useActiveDesign, useDesigner } from '../store'
+import { getActiveDesign, useActiveDesign, useDesigner, useSelectedIds } from '../store'
 import { GLYPHS } from '../ui/glyphs'
 
 /**
  * Top-down plan in meters (SVG user units = m; +x right, +z down, matching
- * the 3D view from the front). Drag items (0.1 m snap), drag the background
- * to pan, wheel / pinch to zoom. A round zone (a silo) is drawn as a circle.
+ * the 3D view from the front). Drag items (0.1 m snap) — a selected one drags
+ * the whole selection — drag the background to pan, shift-drag it to select
+ * an area, wheel / pinch to zoom. A round zone (a silo) is drawn as a circle,
+ * with the ground around it where its board may stand.
  */
 
 type VB = { x: number; y: number; w: number; h: number }
 type Pt = { x: number; y: number }
 type Gesture =
-  | { kind: 'item'; id: string; ox: number; oz: number; moved: boolean }
+  | { kind: 'item'; id: string; ox: number; oz: number; from: DragFrom; moved: boolean; onClick?: () => void }
   | { kind: 'pan'; sx: number; sy: number; vb: VB; moved: boolean }
+  | { kind: 'marquee'; a: Pt; b: Pt; add: boolean }
   | { kind: 'pinch'; dist: number }
 
 function fitBox(W: number, L: number): VB {
@@ -47,22 +52,24 @@ const rulerStep = (span: number) => (span <= 12 ? 1 : span <= 40 ? 5 : 10)
 const rank = (it: Item) => (it.type === 'sensor' ? 2 : ITEM_SPECS[it.type].mount === 'mounted' ? 1 : 0)
 
 /** Types whose top view is drawn in full, so a glyph on top would only clutter it. */
-const DRAWN = new Set<ItemType>(['rack', 'table', 'cheese_rack', 'hanger', 'pallet', 'trolley'])
+const DRAWN = new Set<ItemType>(['rack', 'table', 'tank', 'pipe', 'cheese_rack', 'hanger', 'pallet', 'trolley'])
 
 export default function PlanView() {
   const intl = useIntl()
   const design = useActiveDesign()
   const tabId = useDesigner((s) => s.activeId)
   const nonce = useDesigner((s) => s.frameNonce)
-  const selectedId = useDesigner((s) => s.selectedId)
+  const selectedIds = useSelectedIds()
   const { width: W, length: L } = design.room
   const round = design.room.shape === 'round'
+  const apron = KINDS[design.roomKind].apron ?? 0
   const clipId = `dz-plan-clip-${tabId}`
+  const [marquee, setMarquee] = useState<{ a: Pt; b: Pt } | null>(null)
 
   // a pan/zoom sticks until the tab, the room size or a "frame" request changes
   const fitKey = `${tabId}|${W}|${L}|${nonce}`
   const [view, setView] = useState<{ key: string; vb: VB } | null>(null)
-  const vb = view?.key === fitKey ? view.vb : fitBox(W, L)
+  const vb = view?.key === fitKey ? view.vb : fitBox(W + apron * 2, L + apron * 2)
 
   const svgRef = useRef<SVGSVGElement>(null)
   const gesture = useRef<Gesture | null>(null)
@@ -103,10 +110,10 @@ export default function PlanView() {
     e.stopPropagation()
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     svgRef.current?.setPointerCapture(e.pointerId)
-    useDesigner.getState().select(it.id)
+    const { from, onClick } = pickForDrag(it.id, isAdditive(e))
     const p = toSvg(svgRef.current, e.clientX, e.clientY)
     if (!p) return
-    gesture.current = { kind: 'item', id: it.id, ox: it.x - p.x, oz: it.z - p.y, moved: false }
+    gesture.current = { kind: 'item', id: it.id, ox: it.x - p.x, oz: it.z - p.y, from, moved: false, onClick }
   }
 
   const onDown = (e: ReactPointerEvent<SVGSVGElement>) => {
@@ -116,6 +123,12 @@ export default function PlanView() {
     if (pointers.current.size >= 2) {
       const [a, b] = [...pointers.current.values()]
       gesture.current = { kind: 'pinch', dist: Math.hypot(a.x - b.x, a.y - b.y) }
+      setMarquee(null)
+      return
+    }
+    const p = toSvg(svgRef.current, e.clientX, e.clientY)
+    if (e.button === 0 && e.shiftKey && p) {
+      gesture.current = { kind: 'marquee', a: p, b: p, add: true }
       return
     }
     gesture.current = { kind: 'pan', sx: e.clientX, sy: e.clientY, vb: vbRef.current, moved: false }
@@ -133,12 +146,18 @@ export default function PlanView() {
       const x = snap(p.x + g.ox)
       const z = snap(p.y + g.oz)
       if (x === it.x && z === it.z) return
+      const start = g.from.find((f) => f.id === it.id) ?? it
       const s = useDesigner.getState()
       if (!g.moved) {
         s.checkpoint()
         g.moved = true
       }
-      s.updateItem(g.id, { x, z }, false)
+      s.moveItems(g.from.length ? g.from : [start], x - start.x, z - start.z, false)
+    } else if (g.kind === 'marquee') {
+      const p = toSvg(svgRef.current, e.clientX, e.clientY)
+      if (!p) return
+      g.b = p
+      setMarquee({ a: g.a, b: p })
     } else if (g.kind === 'pan') {
       const scale = svgRef.current?.getScreenCTM()?.a ?? 1
       const dx = e.clientX - g.sx
@@ -158,6 +177,22 @@ export default function PlanView() {
     pointers.current.delete(e.pointerId)
     const g = gesture.current
     if (g?.kind === 'pan' && !g.moved) useDesigner.getState().select(null)
+    if (g?.kind === 'item' && !g.moved) g.onClick?.()
+    if (g?.kind === 'marquee') {
+      // every item whose footprint the box touches
+      const x0 = Math.min(g.a.x, g.b.x)
+      const x1 = Math.max(g.a.x, g.b.x)
+      const z0 = Math.min(g.a.y, g.b.y)
+      const z1 = Math.max(g.a.y, g.b.y)
+      const hit = getActiveDesign()
+        .items.filter((it) => {
+          const f = footprint(it)
+          return it.x + f.w / 2 >= x0 && it.x - f.w / 2 <= x1 && it.z + f.d / 2 >= z0 && it.z - f.d / 2 <= z1
+        })
+        .map((it) => it.id)
+      if (hit.length) useDesigner.getState().selectMany(hit, g.add)
+      setMarquee(null)
+    }
     if (!pointers.current.size || g?.kind === 'pinch') gesture.current = null
   }
 
@@ -199,10 +234,9 @@ export default function PlanView() {
 
   const ordered = useMemo(() => {
     const list = [...design.items].sort((a, b) => rank(a) - rank(b))
-    const i = list.findIndex((it) => it.id === selectedId)
-    if (i >= 0) list.push(list.splice(i, 1)[0])
-    return list
-  }, [design.items, selectedId])
+    // the selection draws last, on top
+    return [...list.filter((it) => !selectedIds.includes(it.id)), ...list.filter((it) => selectedIds.includes(it.id))]
+  }, [design.items, selectedIds])
 
   return (
     <svg
@@ -223,6 +257,25 @@ export default function PlanView() {
             <circle r={W / 2} />
           </clipPath>
         </defs>
+      )}
+      {apron > 0 && (
+        <>
+          {round ? (
+            <circle className="dz-plan-apron" r={W / 2 + apron} />
+          ) : (
+            <rect className="dz-plan-apron" x={-W / 2 - apron} y={-L / 2 - apron} width={W + apron * 2} height={L + apron * 2} />
+          )}
+          {/* in the ring's lower-left, clear of the board and the aerator, which start on the axes */}
+          <text
+            className="dz-plan-text"
+            x={round ? -(W / 2 + apron / 2) * Math.SQRT1_2 : -W / 2 - apron / 2}
+            y={round ? (W / 2 + apron / 2) * Math.SQRT1_2 : L / 2 + apron / 2}
+            fontSize={unit * 1.15}
+            textAnchor="middle"
+          >
+            {intl.formatMessage(D.outside)}
+          </text>
+        </>
       )}
       {round ? (
         <circle className="dz-plan-floor" r={W / 2} />
@@ -264,11 +317,21 @@ export default function PlanView() {
           key={it.id}
           it={it}
           unit={unit}
-          selected={it.id === selectedId}
+          selected={selectedIds.includes(it.id)}
           title={itemTitle(intl, it, design.items)}
           onDown={(e) => onItemDown(e, it)}
         />
       ))}
+
+      {marquee && (
+        <rect
+          className="dz-plan-marquee"
+          x={Math.min(marquee.a.x, marquee.b.x)}
+          y={Math.min(marquee.a.y, marquee.b.y)}
+          width={Math.abs(marquee.b.x - marquee.a.x)}
+          height={Math.abs(marquee.b.y - marquee.a.y)}
+        />
+      )}
     </svg>
   )
 }
@@ -286,7 +349,8 @@ function PlanItem({
   title: string
   onDown: (e: ReactPointerEvent) => void
 }) {
-  const mounted = ITEM_SPECS[it.type].mount === 'mounted'
+  // hung, or standing on something: dashed, like everything off the floor
+  const mounted = ITEM_SPECS[it.type].mount === 'mounted' || !!it.y
   const growcast = it.type === 'sensor' || isGrowcast(it.type)
   const cls = `dz-pi dz-pi-${it.type}${mounted ? ' is-mounted' : ''}${growcast ? ' is-growcast' : ''}${selected ? ' is-selected' : ''}`
 
@@ -366,6 +430,21 @@ function Detail({ it }: { it: Item }) {
         </>
       )
     }
+    case 'tank': {
+      if (Math.abs(w - d) < 0.05) {
+        const r = Math.min(w, d) / 2
+        return (
+          <>
+            <circle className="dz-pi-detail" r={r * 0.96} />
+            <circle className="dz-pi-detail" r={r * 0.4} />
+          </>
+        )
+      }
+      return <path className="dz-pi-detail" d={`${posts(w, d)}M-0.075 -0.075h0.15v0.15h-0.15z`} />
+    }
+    // strokes don't scale here: the body draws the run to size, this line keeps a thin one legible
+    case 'pipe':
+      return <path className="dz-pi-pipe" d={`M${-w / 2} 0H${w / 2}`} />
     case 'cheese_rack': {
       const wheels = dotGrid(w, d, 0.35, 0.36)
       return (
@@ -414,6 +493,7 @@ function Detail({ it }: { it: Item }) {
     case 'cooler':
     case 'extractor':
     case 'aerator':
+    case 'pump':
       return <path className="dz-pi-front" d={`M${-w / 2} ${d / 2}H${w / 2}`} />
     case 'fan': {
       const r = Math.min(w, d) * 0.42

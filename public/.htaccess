@@ -1,5 +1,5 @@
 # Apache (Donweb): single-page app — every path that isn't a real file
-# (/disenador, /disenador/silos, …) is served by index.html
+# (/solutions, /hardware, /blog/…, /designer/silos, …) is served by index.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -9,16 +9,29 @@
   RewriteRule ^ index.html [L]
 </IfModule>
 
+# text assets travel compressed: the JS alone is ~1.4 MB raw, ~400 kB gzipped.
+# Fonts, images, video and the meshopt model are already compressed.
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain text/xml application/javascript application/json image/svg+xml
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json image/svg+xml
+</IfModule>
+
 # hashed build files never change; index.html must always be revalidated
 <IfModule mod_headers.c>
-  <FilesMatch "\.(js|css|glb|woff2)$">
+  <FilesMatch "\.(js|css|glb|woff2|webm|mp4|webp|png|svg|ico)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "^index\.html$">
+  <FilesMatch "^(index\.html|sitemap\.xml|robots\.txt|manifest\.json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
 
 <IfModule mod_mime.c>
   AddType model/gltf-binary .glb
+  AddType font/woff2 .woff2
+  AddType video/webm .webm
+  AddType video/mp4 .mp4
+  AddType image/webp .webp
 </IfModule>

@@ -94,6 +94,10 @@ export const MAT = {
   plant: new THREE.MeshStandardMaterial({ color: '#6d8a42', roughness: 0.85, flatShading: true }),
   pot: new THREE.MeshStandardMaterial({ color: '#1f1f23', roughness: 0.9 }),
   louver: new THREE.MeshStandardMaterial({ color: '#2e2e34', roughness: 0.5, metalness: 0.35 }),
+  /** the customer's equipment housings: a step lighter than the room, so they read */
+  unit: new THREE.MeshStandardMaterial({ color: '#6a6c73', roughness: 0.5, metalness: 0.1 }),
+  tank: new THREE.MeshStandardMaterial({ color: '#4d5a60', roughness: 0.55, metalness: 0.05 }),
+  pipe: new THREE.MeshStandardMaterial({ color: '#8c9096', roughness: 0.4, metalness: 0.2 }),
   led: new THREE.MeshStandardMaterial({ color: '#f4ffd2', emissive: '#e2f09c', emissiveIntensity: 1.5 }),
   // additive + DoubleSide means every face adds twice: keep alpha very low or
   // the volume turns into a grey wall that hides whatever is behind it
@@ -187,7 +191,7 @@ export const GLOW_MAT = new THREE.SpriteMaterial({
 })
 
 export const EDGE: Record<Tone, THREE.LineBasicMaterial> = {
-  idle: new THREE.LineBasicMaterial({ color: '#cad86e', transparent: true, opacity: 0.5 }),
+  idle: new THREE.LineBasicMaterial({ color: '#cad86e', transparent: true, opacity: 0.75 }),
   hover: new THREE.LineBasicMaterial({ color: '#dcea8f', transparent: true, opacity: 0.95 }),
   selected: new THREE.LineBasicMaterial({ color: '#eef7b4' }),
 }

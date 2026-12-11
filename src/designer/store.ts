@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
 import { designerKindAt } from '../lib/route'
 import { createDesign, createItem, newId } from './model/factory'
-import { clampAll, clampItem, findFreeSpot, snap } from './model/geometry'
+import { clampAll, clampItem, findFreeSpot, restHeight, snap } from './model/geometry'
 import { KINDS } from './model/kinds'
 import {
   DESIGN_KINDS,
@@ -119,7 +119,12 @@ type State = {
   activeIds: Record<DesignKind, string>
   activeId: string
   viewMode: ViewMode
-  selectedId: string | null
+  /** the selection, in the order it was picked; the last one is the one the inspector edits alone */
+  selectedIds: string[]
+  /** taps add to the selection — phones have no shift key */
+  multi: boolean
+  /** the 3D view shows the illustrative airflow */
+  airflow: boolean
   history: Record<string, History>
   /** bumped to ask the views to re-frame the room */
   frameNonce: number
@@ -136,10 +141,17 @@ type State = {
   updateRoom: (patch: Partial<Room>) => void
   addItem: (type: ItemType, kind?: SensorKind) => void
   updateItem: (id: string, patch: Partial<Item>, record?: boolean) => void
-  removeItem: (id: string) => void
-  duplicateItem: (id: string) => void
-  rotateItem: (id: string, dir: 1 | -1) => void
-  nudge: (id: string, dx: number, dz: number) => void
+  /**
+   * Set several items to `from` + (dx, dz) at once. Refused as a whole when
+   * any of them would hit a wall, so a group keeps its shape.
+   */
+  moveItems: (from: ReadonlyArray<Pick<Item, 'id' | 'x' | 'z'>>, dx: number, dz: number, record?: boolean) => boolean
+  removeItems: (ids: readonly string[]) => void
+  duplicateItems: (ids: readonly string[]) => void
+  rotateItems: (ids: readonly string[], dir: 1 | -1) => void
+  nudge: (ids: readonly string[], dx: number, dz: number) => void
+  /** set a floor item down on whatever stands under it (a table, a shelf) */
+  restOnBelow: (id: string) => void
   addExtra: (kind: ExtraOutputKind) => void
   updateExtra: (index: number, patch: Partial<ExtraOutput>, record?: boolean) => void
   removeExtra: (index: number) => void
@@ -151,10 +163,17 @@ type State = {
   undo: () => void
   redo: () => void
 
-  select: (id: string | null) => void
+  /** pick one item, or — with `add` — toggle it in the selection */
+  select: (id: string | null, add?: boolean) => void
+  selectMany: (ids: readonly string[], add?: boolean) => void
+  selectAll: () => void
+  setMulti: (multi: boolean) => void
+  setAirflow: (airflow: boolean) => void
   setViewMode: (m: ViewMode) => void
   frame: () => void
 }
+
+const NONE: string[] = []
 
 export const activeTab = (s: Pick<State, 'tabs' | 'activeId' | 'kind'>) =>
   s.tabs.find((t) => t.id === s.activeId) ?? s.tabs.find((t) => t.design.roomKind === s.kind) ?? s.tabs[0]
@@ -209,7 +228,7 @@ export const useDesigner = create<State>()(
       const focusTab = (s: State, tab: Tab, extra: Partial<State> = {}): Partial<State> => {
         const k = tab.design.roomKind
         const activeIds = { ...s.activeIds, [k]: tab.id }
-        return { ...extra, activeIds, ...(k === s.kind ? { activeId: tab.id, selectedId: null } : {}) }
+        return { ...extra, activeIds, ...(k === s.kind ? { activeId: tab.id, selectedIds: NONE } : {}) }
       }
 
       const openTab = (design: Design) => {
@@ -223,11 +242,13 @@ export const useDesigner = create<State>()(
         activeIds: initial.activeIds,
         activeId: initial.activeIds[initialKind],
         viewMode: 'split',
-        selectedId: null,
+        selectedIds: NONE,
+        multi: false,
+        airflow: false,
         history: {},
         frameNonce: 0,
 
-        setKind: (kind) => set((s) => (s.kind === kind ? s : { kind, activeId: s.activeIds[kind], selectedId: null })),
+        setKind: (kind) => set((s) => (s.kind === kind ? s : { kind, activeId: s.activeIds[kind], selectedIds: NONE })),
         newTab: (name) => openTab(createDesign(get().kind, name)),
         importDesign: (d) => openTab(d),
         duplicateTab: (id, name) =>
@@ -270,7 +291,7 @@ export const useDesigner = create<State>()(
               history,
               activeIds,
               activeId: activeIds[s.kind],
-              selectedId: wasActive && k === s.kind ? null : s.selectedId,
+              selectedIds: wasActive && k === s.kind ? NONE : s.selectedIds,
             }
           }),
         setActive: (id) =>
@@ -290,7 +311,7 @@ export const useDesigner = create<State>()(
           const placed = KINDS[d.roomKind].place?.(type, sensorKind, d.room) ?? {}
           const item = clampItem({ ...probe, ...findFreeSpot(d, probe), ...placed }, d.room, d.roomKind)
           commit((dd) => ({ ...dd, items: [...dd.items, item] }))
-          set({ selectedId: item.id })
+          set({ selectedIds: [item.id] })
         },
         updateItem: (id, patch, record = true) =>
           commit((d) => {
@@ -304,25 +325,54 @@ export const useDesigner = create<State>()(
             })
             return changed ? { ...d, items } : d
           }, record),
-        removeItem: (id) => {
-          commit((d) => ({ ...d, items: d.items.filter((i) => i.id !== id) }))
-          set((s) => (s.selectedId === id ? { selectedId: null } : s))
-        },
-        duplicateItem: (id) => {
-          const src = findItem(id)
-          if (!src) return
+        moveItems: (from, dx, dz, record = true) => {
           const d = activeTab(get()).design
-          const copy = clampItem({ ...src, id: newId(), x: snap(src.x + 0.5), z: snap(src.z + 0.5) }, d.room, d.roomKind)
-          commit((dd) => ({ ...dd, items: [...dd.items, copy] }))
-          set({ selectedId: copy.id })
+          const byId = new Map(from.map((f) => [f.id, f]))
+          let blocked = false
+          let changed = false
+          const items = d.items.map((it) => {
+            const f = byId.get(it.id)
+            if (!f) return it
+            const x = snap(f.x + dx)
+            const z = snap(f.z + dz)
+            const next = clampItem({ ...it, x, z }, d.room, d.roomKind)
+            if (Math.abs(next.x - x) > 1e-3 || Math.abs(next.z - z) > 1e-3) blocked = true
+            if (next.x !== it.x || next.z !== it.z) changed = true
+            return next
+          })
+          // a lone item slides along the wall as before; a group stops whole
+          if (blocked && from.length > 1) return false
+          if (changed) commit((dd) => ({ ...dd, items }), record)
+          return true
         },
-        rotateItem: (id, dir) => {
-          const it = findItem(id)
-          if (it) get().updateItem(id, { rotation: (it.rotation + dir + 4) % 4 })
+        removeItems: (ids) => {
+          const gone = new Set(ids)
+          commit((d) => ({ ...d, items: d.items.filter((i) => !gone.has(i.id)) }))
+          set((s) => ({ selectedIds: s.selectedIds.filter((id) => !gone.has(id)) }))
         },
-        nudge: (id, dx, dz) => {
+        duplicateItems: (ids) => {
+          const d = activeTab(get()).design
+          const copies = d.items
+            .filter((i) => ids.includes(i.id))
+            .map((src) => clampItem({ ...src, id: newId(), x: snap(src.x + 0.5), z: snap(src.z + 0.5) }, d.room, d.roomKind))
+          if (!copies.length) return
+          commit((dd) => ({ ...dd, items: [...dd.items, ...copies] }))
+          set({ selectedIds: copies.map((c) => c.id) })
+        },
+        rotateItems: (ids, dir) =>
+          commit((d) => ({
+            ...d,
+            items: d.items.map((it) =>
+              ids.includes(it.id) ? clampItem({ ...it, rotation: (it.rotation + dir + 4) % 4 }, d.room, d.roomKind) : it,
+            ),
+          })),
+        nudge: (ids, dx, dz) => {
+          const from = activeTab(get()).design.items.filter((i) => ids.includes(i.id))
+          if (from.length) get().moveItems(from, dx, dz)
+        },
+        restOnBelow: (id) => {
           const it = findItem(id)
-          if (it) get().updateItem(id, { x: snap(it.x + dx), z: snap(it.z + dz) })
+          if (it) get().updateItem(id, { y: restHeight(activeTab(get()).design, it) })
         },
 
         addExtra: (kind) =>
@@ -363,7 +413,7 @@ export const useDesigner = create<State>()(
             return {
               tabs: s.tabs.map((t) => (t.id === tab.id ? { ...t, design: prev } : t)),
               history: { ...s.history, [tab.id]: { past: h.past.slice(0, -1), future: [tab.design, ...h.future].slice(0, HISTORY_CAP) } },
-              selectedId: prev.items.some((i) => i.id === s.selectedId) ? s.selectedId : null,
+              selectedIds: s.selectedIds.filter((id) => prev.items.some((i) => i.id === id)),
             }
           }),
         redo: () =>
@@ -375,11 +425,23 @@ export const useDesigner = create<State>()(
             return {
               tabs: s.tabs.map((t) => (t.id === tab.id ? { ...t, design: next } : t)),
               history: { ...s.history, [tab.id]: { past: [...h.past, tab.design].slice(-HISTORY_CAP), future: h.future.slice(1) } },
-              selectedId: next.items.some((i) => i.id === s.selectedId) ? s.selectedId : null,
+              selectedIds: s.selectedIds.filter((id) => next.items.some((i) => i.id === id)),
             }
           }),
 
-        select: (id) => set((s) => (s.selectedId === id ? s : { selectedId: id })),
+        select: (id, add = false) =>
+          set((s) => {
+            if (id === null) return s.selectedIds.length ? { selectedIds: NONE } : s
+            if (add || s.multi)
+              return { selectedIds: s.selectedIds.includes(id) ? s.selectedIds.filter((x) => x !== id) : [...s.selectedIds, id] }
+            return s.selectedIds.length === 1 && s.selectedIds[0] === id ? s : { selectedIds: [id] }
+          }),
+        selectMany: (ids, add = false) =>
+          set((s) => ({ selectedIds: add ? [...s.selectedIds, ...ids.filter((id) => !s.selectedIds.includes(id))] : [...ids] })),
+        selectAll: () => set((s) => ({ selectedIds: activeTab(s).design.items.map((i) => i.id) })),
+        setMulti: (multi) => set({ multi }),
+        setAirflow: (airflow) => set({ airflow }),
+
         setViewMode: (viewMode) => set({ viewMode }),
         frame: () => set((s) => ({ frameNonce: s.frameNonce + 1 })),
       }
@@ -417,5 +479,7 @@ export const useDesigner = create<State>()(
 )
 
 export const useActiveDesign = () => useDesigner((s) => activeTab(s).design)
+export const useSelectedIds = () => useDesigner((s) => s.selectedIds)
+export const useIsSelected = (id: string) => useDesigner((s) => s.selectedIds.includes(id))
 export const getActiveDesign = () => activeTab(useDesigner.getState()).design
 export const useKind = () => useDesigner((s) => s.kind)

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { IntlShape } from 'react-intl'
+import { useNavigate } from 'react-router'
 import { openDesignFile } from './actions'
 import { useDesigner } from './store'
 
@@ -36,22 +37,27 @@ export function useShortcuts() {
         s.select(null)
         return
       }
-      const id = s.selectedId
-      if (!id) return
+      if (mod && key === 'a') {
+        e.preventDefault()
+        s.selectAll()
+        return
+      }
+      const ids = s.selectedIds
+      if (!ids.length) return
       if (mod && key === 'd') {
         e.preventDefault()
-        s.duplicateItem(id)
+        s.duplicateItems(ids)
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault()
-        s.removeItem(id)
+        s.removeItems(ids)
       } else if (!mod && key === 'r') {
-        s.rotateItem(id, e.shiftKey ? -1 : 1)
+        s.rotateItems(ids, e.shiftKey ? -1 : 1)
       } else if (e.key.startsWith('Arrow')) {
         e.preventDefault()
         const step = e.shiftKey ? 1 : 0.1
         const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0
         const dz = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0
-        s.nudge(id, dx, dz)
+        s.nudge(ids, dx, dz)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -62,6 +68,7 @@ export function useShortcuts() {
 /** Drop a .json anywhere on the page to open it; returns "a file is over us". */
 export function useFileDrop(intl: IntlShape) {
   const [over, setOver] = useState(false)
+  const navigate = useNavigate()
   useEffect(() => {
     let depth = 0
     const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files')
@@ -85,7 +92,7 @@ export function useFileDrop(intl: IntlShape) {
       depth = 0
       setOver(false)
       const file = e.dataTransfer?.files[0]
-      if (file) void openDesignFile(file, intl)
+      if (file) void openDesignFile(file, intl, navigate)
     }
     window.addEventListener('dragenter', enter)
     window.addEventListener('dragover', dragOver)
@@ -97,6 +104,6 @@ export function useFileDrop(intl: IntlShape) {
       window.removeEventListener('dragleave', leave)
       window.removeEventListener('drop', drop)
     }
-  }, [intl])
+  }, [intl, navigate])
   return over
 }

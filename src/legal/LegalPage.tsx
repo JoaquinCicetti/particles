@@ -1,10 +1,12 @@
-import { Fragment, useEffect, useState, type FormEvent } from 'react'
+import { Fragment, useState, type FormEvent, type ReactNode } from 'react'
 import { FormattedMessage, useIntl } from 'react-intl'
+import { Link, useLocation } from 'react-router'
 import { useLocale } from '../i18n/I18nProvider'
 import { M } from '../i18n/messages'
 import { LEGAL_EMAIL } from '../lib/contact'
-import { onNavClick, type LegalDoc } from '../lib/route'
-import LegalLinks from '../ui/LegalLinks'
+import { legalDocAt, type LegalDoc } from '../lib/route'
+import PageShell from '../site/PageShell'
+import ToTop from '../site/ToTop'
 import {
   COMPANY,
   PRIVACY,
@@ -20,67 +22,75 @@ import './legal.css'
 
 const TITLES: Record<LegalDoc, string> = { terms: TERMS_TITLE, privacy: PRIVACY_TITLE, regret: REGRET_TITLE }
 
+/** Route component: the three legal paths share this chunk and pick their document by path. */
+export function LegalRoute() {
+  const doc = legalDocAt(useLocation().pathname) ?? 'terms'
+  return <LegalPage doc={doc} />
+}
+
+/** Any path no route claims: the legal pages' reading layout, one line and the way home. */
+export function NotFoundRoute() {
+  const t = useIntl().formatMessage
+  const title = t(M.notFoundTitle)
+  return (
+    <LegalShell title={title}>
+      <span className="kicker">404</span>
+      <h1>{title}</h1>
+      <p className="legal-closing">
+        <Link className="legal-back" to="/">
+          <span aria-hidden>←</span> {t(M.legalBack)}
+        </Link>
+      </p>
+    </LegalShell>
+  )
+}
+
 /** Terms, privacy policy and the "botón de arrepentimiento": one reading layout, Spanish copy. */
 export default function LegalPage({ doc }: { doc: LegalDoc }) {
   const intl = useIntl()
   const { locale } = useLocale()
   const title = TITLES[doc]
 
-  useEffect(() => {
-    const prev = document.title
-    document.title = `${title} — Growcast`
-    return () => {
-      document.title = prev
-    }
-  }, [title])
-
   return (
-    <div className="legal">
-      <header className="legal-top">
-        <a className="brand" href="/" onClick={onNavClick} aria-label={intl.formatMessage(M.brandAria)}>
-          <span className="brand-mark" aria-hidden />
-          <span className="wordmark">Growcast</span>
-        </a>
-        <a className="legal-back" href="/" onClick={onNavClick}>
-          <span aria-hidden>←</span> {intl.formatMessage(M.legalBack)}
-        </a>
-      </header>
+    <LegalShell title={title} lang="es">
+      <span className="kicker">{COMPANY}</span>
+      <h1>{title}</h1>
+      {locale !== 'es' && (
+        <p className="legal-note" lang={locale}>
+          {intl.formatMessage(M.legalSpanishOnly)}
+        </p>
+      )}
 
-      <main className="legal-doc" lang="es">
-        <span className="kicker">{COMPANY}</span>
-        <h1>{title}</h1>
-        {locale !== 'es' && (
-          <p className="legal-note" lang={locale}>
-            {intl.formatMessage(M.legalSpanishOnly)}
-          </p>
-        )}
+      {doc === 'terms' && TERMS.map((b, i) => <LegalBlock key={i} block={b} />)}
 
-        {doc === 'terms' && TERMS.map((b, i) => <LegalBlock key={i} block={b} />)}
+      {doc === 'privacy' && (
+        <>
+          {PRIVACY.map((b, i) => (
+            <LegalBlock key={i} block={b} />
+          ))}
+          <p className="legal-closing">{PRIVACY_CLOSING}</p>
+        </>
+      )}
 
-        {doc === 'privacy' && (
-          <>
-            {PRIVACY.map((b, i) => (
-              <LegalBlock key={i} block={b} />
-            ))}
-            <p className="legal-closing">{PRIVACY_CLOSING}</p>
-          </>
-        )}
+      {doc === 'regret' && (
+        <>
+          <LegalBlock block={REGRET} />
+          <RegretForm />
+        </>
+      )}
+    </LegalShell>
+  )
+}
 
-        {doc === 'regret' && (
-          <>
-            <LegalBlock block={REGRET} />
-            <RegretForm />
-          </>
-        )}
-      </main>
-
-      <footer className="legal-foot">
-        <LegalLinks />
-        <span className="finale-fine">
-          <FormattedMessage {...M.finaleFine} />
-        </span>
-      </footer>
-    </div>
+/** The reading column, in the site's shell, with the way back up once the reader is deep in. */
+function LegalShell({ title, lang, children }: { title: string; lang?: string; children: ReactNode }) {
+  return (
+    <PageShell title={`${title} — Growcast`} className="legal">
+      <div className="legal-doc" lang={lang}>
+        {children}
+      </div>
+      <ToTop />
+    </PageShell>
   )
 }
 

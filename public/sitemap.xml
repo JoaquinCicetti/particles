@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://growcast.io/</loc><priority>1.0</priority></url>
+  <url><loc>https://growcast.io/solutions</loc><priority>0.9</priority></url>
+  <url><loc>https://growcast.io/solutions/silos</loc><priority>0.9</priority></url>
+  <url><loc>https://growcast.io/solutions/growing</loc><priority>0.9</priority></url>
+  <url><loc>https://growcast.io/solutions/ripening</loc><priority>0.9</priority></url>
+  <url><loc>https://growcast.io/hardware</loc><priority>0.9</priority></url>
+  <url><loc>https://growcast.io/software</loc><priority>0.9</priority></url>
+  <url><loc>https://growcast.io/designer</loc><priority>0.7</priority></url>
+  <url><loc>https://growcast.io/designer/silos</loc><priority>0.7</priority></url>
+  <url><loc>https://growcast.io/designer/curing</loc><priority>0.7</priority></url>
+  <url><loc>https://growcast.io/resources</loc><priority>0.6</priority></url>
+  <url><loc>https://growcast.io/faq</loc><priority>0.6</priority></url>
+  <url><loc>https://growcast.io/blog</loc><priority>0.6</priority></url>
+  <url><loc>https://growcast.io/blog/how-growcast-works</loc><priority>0.5</priority></url>
+  <url><loc>https://growcast.io/blog/signs-of-opportunity</loc><priority>0.5</priority></url>
+  <url><loc>https://growcast.io/blog/grain-storage-aeration</loc><priority>0.5</priority></url>
+  <url><loc>https://growcast.io/contact</loc><priority>0.8</priority></url>
+  <url><loc>https://growcast.io/terms</loc><priority>0.2</priority></url>
+  <url><loc>https://growcast.io/privacy</loc><priority>0.2</priority></url>
+  <url><loc>https://growcast.io/withdrawal</loc><priority>0.2</priority></url>
+</urlset>

@@ -3,11 +3,14 @@
 @tailwind utilities;
 
 /* The shadcn token contract, copied from the app so a component moved between
-   the two repos lands on identical values. The site runs dark-only: <html> is
-   stamped `class="dark"`, and the :root block is the app's light theme kept
-   verbatim so the contract stays a faithful copy rather than a fork. */
+   the two repos lands on identical values: :root is the app's light theme,
+   `.dark` its dark one. The site is dark by default (<html class="dark">,
+   see index.html) and the header's ThemeToggle (lib/theme) removes the class
+   for the light theme. The 3D story and the designer follow it too
+   (scene/theme). */
 @layer base {
   :root {
+    color-scheme: light;
     --background: 60 6% 88%;
     --foreground: 240 10% 3.9%;
     --card: 60 20% 99%;
@@ -28,15 +31,49 @@
     --warning-foreground: 38 92% 12%;
     --info: 200 75% 42%;
     --info-foreground: 200 75% 12%;
+    --assigned: 270 45% 50%;
+    --assigned-foreground: 270 40% 98%;
     --success: 145 65% 35%;
     --success-foreground: 145 65% 12%;
+    --pro: 192 100% 34%;
+    --pro-foreground: 0 0% 100%;
+    --pro-gradient: linear-gradient(135deg, #00a3c4, #48a2b4, #70b7c5);
+    --overlay: 60 8% 5%;
     --border: 60 6% 70%;
     --input: 60 6% 60%;
     --ring: 74 60% 44%;
     --radius: 0.5rem;
+    --chart-1: 68 58% 56%;
+    --chart-2: 25 95% 53%;
+    --chart-3: 270 60% 60%;
+    --chart-4: 200 80% 50%;
+    --chart-5: 0 70% 55%;
+    --chart-6: 45 95% 55%;
+    --chart-7: 160 60% 45%;
+    --chart-8: 320 60% 55%;
+    --chart-9: 220 55% 55%;
+    --chart-10: 15 70% 50%;
+    --sidebar-background: 60 6% 85%;
+    --sidebar-foreground: 240 6% 28%;
+    --sidebar-primary: 74 60% 44%;
+    --sidebar-primary-foreground: 68 58% 13%;
+    --sidebar-accent: 60 6% 78%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 60 6% 70%;
+    --sidebar-ring: 74 60% 44%;
+    /* the site's own, light: the grounds the mocks and figures sit on (the
+       stage a shade lighter than the page, the panel the card), the lime's
+       bright and hover faces deepened so they hold on a light ground */
+    --surface-0: 60 6% 92%;
+    --surface-1: 60 10% 95%;
+    --surface-2: 60 20% 99%;
+    --surface-3: 60 6% 86%;
+    --brand-bright-hsl: 74 60% 32%;
+    --brand-hover-hsl: 74 60% 38%;
   }
 
   .dark {
+    color-scheme: dark;
     --background: 240 6% 12%;
     --foreground: 0 0% 95%;
     --card: 240 6% 15%;
@@ -57,11 +94,44 @@
     --warning-foreground: 38 92% 12%;
     --info: 200 75% 60%;
     --info-foreground: 200 75% 12%;
+    --assigned: 270 50% 72%;
+    --assigned-foreground: 270 55% 13%;
     --success: 145 60% 55%;
     --success-foreground: 145 65% 12%;
+    --pro: 188 78% 62%;
+    --pro-foreground: 195 100% 10%;
+    --pro-gradient: linear-gradient(135deg, #5bb0bd, #6cb8c4, #9decf9);
+    --overlay: 240 8% 4%;
     --border: 240 6% 20%;
     --input: 240 6% 20%;
     --ring: 68 58% 64%;
+    --chart-1: 68 58% 64%;
+    --chart-2: 25 95% 60%;
+    --chart-3: 270 60% 65%;
+    --chart-4: 200 80% 60%;
+    --chart-5: 0 70% 65%;
+    --chart-6: 45 95% 62%;
+    --chart-7: 160 60% 55%;
+    --chart-8: 320 60% 65%;
+    --chart-9: 220 55% 65%;
+    --chart-10: 15 70% 60%;
+    --sidebar-background: 240 6% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 68 58% 64%;
+    --sidebar-primary-foreground: 68 58% 15%;
+    --sidebar-accent: 240 6% 18%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 6% 18%;
+    --sidebar-ring: 68 58% 64%;
+    /* the site's own, dark: the greys the mocks were drawn on (hsl(var(--surface-0)),
+       hsl(var(--surface-1)), hsl(var(--surface-2)), hsl(var(--surface-3))) and the lime's bright (var(--brand-bright)) and hover
+       (var(--brand-hover)) faces */
+    --surface-0: 240 7% 8%;
+    --surface-1: 240 8% 10%;
+    --surface-2: 240 8% 14%;
+    --surface-3: 240 7% 16%;
+    --brand-bright-hsl: 68 78% 84%;
+    --brand-hover-hsl: 68 50% 55%;
   }
 }
 
@@ -111,16 +181,19 @@
   padding: 0;
 }
 
-:root {
+/* on :root AND on every `.dark` element: a custom property resolves its var()s
+   where it is declared, so an island that carries `.dark` itself gets these
+   re-derived from its own triplets, not :root's */
+:root,
+.dark {
   --bg: hsl(var(--background));
   --fg: hsl(var(--foreground));
-  --fg-dim: rgba(242, 242, 246, 0.86);
+  --fg-dim: hsl(var(--foreground) / 0.86);
   --brand: hsl(var(--primary));
-  --brand-bright: #eef7b4;
-  --brand-hover: #b4c455; /* the brand lime, a touch deeper */
-  --brand-dim: rgba(202, 216, 110, 0.35);
-  --brand-faint: rgba(202, 216, 110, 0.14);
-  --radius: 0.5rem; /* shadcn-style corner radius */
+  --brand-bright: hsl(var(--brand-bright-hsl));
+  --brand-hover: hsl(var(--brand-hover-hsl)); /* the brand lime, a touch deeper */
+  --brand-dim: hsl(var(--primary) / 0.35);
+  --brand-faint: hsl(var(--primary) / 0.14);
   /* horizontal room the side index panel + rail take on the right, so floating
      chrome can stay clear of them at any viewport width */
   --rail-reserve: calc(clamp(1.2rem, 2.6vw, 2.4rem) + 1.6rem + 11.5rem);
@@ -131,16 +204,52 @@
   --body: 'Aeonik', system-ui, sans-serif;
 }
 
+/* The tool register (src/components/tool): the app's dense form screens.
+   Three grounds (screen, card, input well), one hairline, lime only on a
+   selected chip, an ON switch and a focused input. On the tokens, so the
+   screen follows the theme. */
+.tool {
+  --tool-ground: hsl(var(--surface-0));
+  --tool-card: hsl(var(--surface-2));
+  --tool-well: hsl(var(--surface-1));
+  --tool-hover: hsl(var(--surface-3));
+  --tool-line: hsl(var(--foreground) / 0.08);
+  --tool-muted: hsl(var(--foreground) / 0.62);
+  --tool-sep: hsl(var(--foreground) / 0.35);
+  --tool-off: hsl(var(--input));
+  --tool-thumb: hsl(var(--accent));
+  --tool-ink: hsl(var(--primary-foreground));
+  --dur-fast: 0.15s;
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-family: var(--body);
+  color: var(--fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool,
+  .tool * {
+    transition: none !important;
+  }
+}
+
 html {
   scrollbar-width: thin;
   scrollbar-color: var(--brand-dim) transparent;
+  /* no rubber band past the ends: the pages are fixed-bar sites, and the
+     bounce on a phone showed whatever sat above the top (a skip link, once) */
+  overscroll-behavior: none;
 }
 
 body {
   font-family: var(--body);
   background: var(--bg);
   color: var(--fg);
+  /* nothing widens the page — clip, not hidden: hidden can make the body a
+     scroll container (WebKit above all), and every sticky stage then sticks
+     to the wrong thing or not at all; see .solutions for the same lesson */
   overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior: none;
 }
 
 ::selection {
@@ -170,6 +279,7 @@ body {
   inset: 0;
   pointer-events: none;
   z-index: 10;
+  color: var(--fg);
 }
 
 .kicker {
@@ -180,7 +290,7 @@ body {
   letter-spacing: 0.42em;
   color: var(--brand-bright);
   margin-bottom: 1.4rem;
-  text-shadow: 0 1px 3px rgba(28, 28, 32, 0.95);
+  text-shadow: 0 1px 3px hsl(var(--background) / 0.95);
 }
 
 .accent {
@@ -211,7 +321,7 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgba(28, 28, 32, 0.72), rgba(28, 28, 32, 0));
+  background: linear-gradient(to bottom, hsl(var(--background) / 0.72), hsl(var(--background) / 0));
   -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
   mask-image: linear-gradient(to bottom, #000 55%, transparent);
 }
@@ -259,38 +369,31 @@ body {
   gap: 0.85rem;
 }
 
-/* shadcn-style outline button */
+/* the header's call: the calendar glyph as an icon button, one of the row
+   with the theme toggle and the flags — their size, their tone, no pill */
 .nav-cta {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  font-family: var(--body);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--brand);
-  text-decoration: none;
-  white-space: nowrap;
+  justify-content: center;
+  width: 2.3rem;
+  height: 3rem;
+  padding: 0;
+  color: var(--fg-dim);
   background: transparent;
-  border: 1px solid var(--brand-dim);
-  border-radius: var(--radius);
-  padding: 0.55rem 1.05rem;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.2s ease;
 }
 
-.nav-cta:hover {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: var(--bg);
+.nav-cta:hover,
+.nav-cta:focus-visible {
+  color: var(--brand-bright);
+  outline: none;
 }
 
-/* the glyph is the phone-width form of the CTA; see ContactCta */
 .nav-cta-icon {
-  display: none;
+  display: block;
   width: 1.15rem;
   height: 1.15rem;
   fill: none;
@@ -316,8 +419,8 @@ body {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   text-shadow:
-    0 2px 4px rgba(28, 28, 32, 0.92),
-    0 0 10px rgba(28, 28, 32, 0.7);
+    0 2px 4px hsl(var(--background) / 0.92),
+    0 0 10px hsl(var(--background) / 0.7);
 }
 
 .hero p {
@@ -327,7 +430,7 @@ body {
   line-height: 1.65;
   max-width: 30rem;
   color: var(--fg-dim);
-  text-shadow: 0 1px 3px rgba(28, 28, 32, 0.95);
+  text-shadow: 0 1px 3px hsl(var(--background) / 0.95);
 }
 
 /* narrative blocks */
@@ -358,10 +461,10 @@ body {
   pointer-events: none;
   background: radial-gradient(
     ellipse at center,
-    rgba(16, 16, 20, 0.88) 0%,
-    rgba(16, 16, 20, 0.74) 42%,
-    rgba(16, 16, 20, 0.32) 70%,
-    rgba(16, 16, 20, 0) 88%
+    hsl(var(--background) / 0.88) 0%,
+    hsl(var(--background) / 0.74) 42%,
+    hsl(var(--background) / 0.32) 70%,
+    hsl(var(--background) / 0) 88%
   );
 }
 
@@ -374,8 +477,8 @@ body {
   text-transform: uppercase;
   color: var(--fg);
   text-shadow:
-    0 2px 4px rgba(16, 16, 20, 0.95),
-    0 0 14px rgba(16, 16, 20, 0.85);
+    0 2px 4px hsl(var(--background) / 0.95),
+    0 0 14px hsl(var(--background) / 0.85);
 }
 
 .block p {
@@ -385,8 +488,8 @@ body {
   line-height: 1.7;
   color: var(--fg);
   text-shadow:
-    0 1px 3px rgba(16, 16, 20, 0.95),
-    0 0 10px rgba(16, 16, 20, 0.8);
+    0 1px 3px hsl(var(--background) / 0.95),
+    0 0 10px hsl(var(--background) / 0.8);
 }
 
 /* holographic panel — shared by the sensor metric cards and the solution
@@ -394,7 +497,7 @@ body {
    every frame and tanked perf when all 6 cards appeared at once) */
 .panel {
   position: relative;
-  background: rgba(19, 19, 23, 0.82);
+  background: hsl(var(--background) / 0.82);
   border: 1px solid var(--brand-dim);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
 }
@@ -421,19 +524,17 @@ body {
   border-width: 0 1px 1px 0;
 }
 
-/* sensor chips (story) — icon + value + unit, bubbling around the stream */
+/* sensor chips (story) — a ring around the vortex. Overlay measures the cards
+   and places each one with a transform (see metricRing.ts), so the stylesheet
+   only pins them to the corner that transform starts from. */
 .metric {
   position: absolute;
+  left: 0;
+  top: 0;
   opacity: 0;
+  visibility: hidden;
   z-index: 2; /* behind the narrative text */
   will-change: transform, opacity;
-  /* --u / --v are a 0..1 scatter drawn per load in Overlay; this maps them
-     into the band the chips may occupy. The right stop is a hard one: past it
-     a card slides under the section index and the progress rail. */
-  --chip-w: 15rem;
-  --mx-max: calc(100% - var(--rail-reserve) - var(--chip-w));
-  left: clamp(1rem, calc(3% + var(--u, 0.5) * 63%), var(--mx-max));
-  top: calc(14% + var(--v, 0.5) * 62%);
 }
 
 .metric-float {
@@ -443,11 +544,10 @@ body {
   padding: 0.85rem 1.1rem 0.9rem;
   border: 1px solid var(--brand-dim);
   border-radius: calc(var(--radius) + 0.25rem);
-  background: rgba(19, 19, 23, 0.8);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  /* no backdrop-filter, same as .panel: six of them re-blurring the live
+     canvas every frame is what made the chips stutter */
+  background: hsl(var(--background) / 0.88);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
-  animation: chip-float 4.2s ease-in-out infinite;
 }
 
 .metric-head {
@@ -504,16 +604,6 @@ body {
 
 .metric-float .metric-value {
   font-size: 2.7rem;
-}
-
-@keyframes chip-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(calc(var(--bob, 7px) * -1));
-  }
 }
 
 /* visible to screen readers only — the sensor chips show icon + number + unit,
@@ -586,14 +676,14 @@ body {
   text-decoration: none;
   cursor: pointer;
   color: var(--brand-bright);
-  background: rgba(25, 25, 29, 0.55);
+  background: hsl(var(--background) / 0.55);
   border: 1px solid var(--brand);
   border-radius: var(--radius);
   padding: 0.9rem 1.8rem;
-  text-shadow: 0 0 10px rgba(238, 247, 180, 0.5);
+  text-shadow: 0 0 10px hsl(var(--brand-bright-hsl) / 0.5);
   box-shadow:
-    0 0 20px rgba(202, 216, 110, 0.28),
-    inset 0 0 18px rgba(202, 216, 110, 0.08);
+    0 0 20px hsl(var(--primary) / 0.28),
+    inset 0 0 18px hsl(var(--primary) / 0.08);
   transition:
     transform 0.25s ease,
     box-shadow 0.3s ease,
@@ -603,11 +693,11 @@ body {
 
 .cta:hover {
   transform: translateY(-2px);
-  color: #f8fde9;
+  color: var(--brand-bright);
   border-color: var(--brand-bright);
   box-shadow:
-    0 0 34px rgba(226, 240, 150, 0.5),
-    inset 0 0 24px rgba(226, 240, 150, 0.14);
+    0 0 34px hsl(var(--brand-bright-hsl) / 0.5),
+    inset 0 0 24px hsl(var(--brand-bright-hsl) / 0.14);
 }
 
 .cta-arrow {
@@ -755,7 +845,7 @@ body {
   height: 6px;
   border-radius: 50%;
   background: var(--brand-bright);
-  box-shadow: 0 0 10px rgba(238, 247, 180, 0.8);
+  box-shadow: 0 0 10px hsl(var(--brand-bright-hsl) / 0.8);
 }
 
 /* phase indicator */
@@ -771,7 +861,7 @@ body {
 
 /* section index, left of the rail and mirroring its vertical centring. Home
    is the 3D story rather than a section, so it sits apart above the list as a
-   smaller chip. Both carry their own glass surface — they sit over a moving 3D
+   smaller chip. Both are liquid-glass panes — they sit over a moving 3D
    scene, and tracked micro-type alone would not hold contrast. The 1.6rem
    right offset keeps them clear of the .rail beside them. */
 .sidenav {
@@ -786,16 +876,18 @@ body {
   pointer-events: auto;
 }
 
-.sidenav-home,
-.sidenav-panel {
-  background: rgba(28, 28, 32, 0.55);
+/* the glass is ui/glass: it wraps the children in `.ql-content`, so the
+   list's column layout goes on that layer. On iOS the boxes are plain and
+   carry the previous frosted surface. */
+.sidenav-glass.is-plain {
+  background: hsl(var(--background) / 0.55);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--brand-faint);
   border-radius: var(--radius);
 }
 
-.sidenav-panel {
+.sidenav-panel > .ql-content {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
@@ -805,33 +897,20 @@ body {
 .sidenav-home {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: space-between;
+  gap: 1.2rem;
   padding: 0.6rem 1.1rem;
   font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.26em;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
   color: var(--fg-dim);
   text-decoration: none;
-  transition:
-    color 0.25s ease,
-    border-color 0.25s ease;
-}
-
-.sidenav-home svg {
-  width: 0.85rem;
-  height: 0.85rem;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  transition: color 0.25s ease;
 }
 
 .sidenav-home:hover,
 .sidenav-home.is-active {
   color: var(--brand-bright);
-  border-color: var(--brand-dim);
 }
 
 .sidenav-item {
@@ -850,6 +929,7 @@ body {
     color 0.25s ease;
 }
 
+.sidenav-home i,
 .sidenav-item i {
   width: 0.55rem;
   height: 1px;
@@ -863,9 +943,10 @@ body {
   color: var(--brand-bright);
 }
 
+.sidenav-home.is-active i,
 .sidenav-item.is-active i {
   width: 1.1rem;
-  box-shadow: 0 0 8px rgba(238, 247, 180, 0.6);
+  box-shadow: 0 0 8px hsl(var(--brand-bright-hsl) / 0.6);
 }
 
 /* ☰ — mobile only */
@@ -908,14 +989,10 @@ body {
   text-decoration: none;
 }
 
-.sheet-home svg {
-  width: 1rem;
-  height: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.sheet-home i {
+  width: 1.1rem;
+  height: 1px;
+  background: currentColor;
 }
 
 .sheet-home:hover,
@@ -934,6 +1011,30 @@ body {
   margin-top: 1.6rem;
   padding-top: 1.4rem;
   border-top: 1px solid var(--brand-faint);
+}
+
+/* the theme, its own row above the languages, the toggle with its label */
+.sheet-theme {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--brand-faint);
+}
+
+.theme-toggle.with-label {
+  width: auto;
+  height: 2.6rem;
+  gap: 0.55rem;
+  padding: 0 1rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand);
+  border: 1px solid var(--brand-faint);
+  border-radius: 999px;
 }
 
 .sheet-link {
@@ -958,19 +1059,12 @@ body {
   outline: none;
 }
 
-.sheet-num {
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.24em;
-  color: var(--brand);
-}
-
 /* ── solutions (in-flow, after the story) ───────────────────── */
 .solutions {
   position: relative;
   z-index: 5; /* above the canvas, below the fixed overlay chrome */
   /* the logo scene shows through the seam, then the ground goes solid */
-  background: linear-gradient(to bottom, rgba(28, 28, 32, 0) 0, var(--bg) 40vh);
+  background: linear-gradient(to bottom, hsl(var(--background) / 0) 0, var(--bg) 40vh);
   padding-top: 36vh;
   padding-left: calc(clamp(1.5rem, 6vw, 6rem) + env(safe-area-inset-left));
   /* extra room on the right for the fixed side index + rail. the index is a
@@ -995,7 +1089,7 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(rgba(202, 216, 110, 0.22) 1px, transparent 1.4px);
+  background-image: radial-gradient(hsl(var(--primary) / 0.22) 1px, transparent 1.4px);
   background-size: 28px 28px;
   -webkit-mask-image: linear-gradient(to bottom, transparent 30vh, #000 60vh);
   mask-image: linear-gradient(to bottom, transparent 30vh, #000 60vh);
@@ -1016,8 +1110,8 @@ body {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   text-shadow:
-    0 2px 4px rgba(28, 28, 32, 0.92),
-    0 0 10px rgba(28, 28, 32, 0.7);
+    0 2px 4px hsl(var(--background) / 0.92),
+    0 0 10px hsl(var(--background) / 0.7);
 }
 
 .sol-intro p,
@@ -1092,7 +1186,7 @@ body {
   width: 60%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(202, 216, 110, 0.16), rgba(202, 216, 110, 0));
+  background: radial-gradient(closest-side, hsl(var(--primary) / 0.16), hsl(var(--primary) / 0));
   pointer-events: none;
 }
 
@@ -1112,7 +1206,7 @@ body {
   font-size: clamp(9rem, 22vw, 20rem);
   line-height: 1;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(202, 216, 110, 0.13);
+  -webkit-text-stroke: 1px hsl(var(--primary) / 0.13);
   pointer-events: none;
   user-select: none;
 }
@@ -1175,7 +1269,7 @@ body {
   padding: 0.5rem 0.95rem;
   border: 1px solid var(--brand-dim);
   border-radius: 999px;
-  background: rgba(202, 216, 110, 0.08);
+  background: hsl(var(--primary) / 0.08);
 }
 
 .sol-stats {
@@ -1344,7 +1438,7 @@ body {
   color: var(--brand-bright);
   border: 1px solid var(--brand);
   border-radius: 50%;
-  background: rgba(202, 216, 110, 0.1);
+  background: hsl(var(--primary) / 0.1);
 }
 
 .sol-steps strong {
@@ -1442,10 +1536,6 @@ body {
   flex: none;
 }
 
-.sol-contact .finale-fine {
-  margin-top: 3rem;
-}
-
 /* film grain — normal blend (overlay blend forced a full-screen recomposite
    over the live canvas every frame), small overscan, static */
 .grain {
@@ -1525,23 +1615,9 @@ body {
     height: 1.05rem;
   }
 
-  /* out-of-phase bobbing closes the gap between two cards by twice this, and
-     the phone's rows have far less room to give than the desktop's */
-  .metric-float {
-    --bob: 3px;
-  }
-
-  /* no index or rail here, so the only right stop is the card's own width;
-     the band starts lower, under the hero copy */
-  .metric {
-    --chip-w: 12rem;
-    --mx-max: calc(100% - var(--chip-w));
-    left: clamp(0.75rem, calc(3% + var(--u, 0.5) * 58%), var(--mx-max));
-    /* The band stops above the caption rather than routing around it: at this
-       width the copy spans the full column, so there is no "around". Six
-       cards in 52 % of the height is a near-even stack — the scatter shows in
-       the horizontal stagger, and in when each one arrives. */
-    top: calc(10% + var(--v, 0.5) * 52%);
+  /* four chips fit around the vortex on a phone; pH and pressure sit out */
+  .metric-wide {
+    display: none;
   }
 
   .rail,
@@ -1573,8 +1649,21 @@ body {
     bottom: calc(clamp(7.4rem, 20vh, 10rem) + env(safe-area-inset-bottom));
   }
 
+  /* the collapsed header: the menu and the calendar as bare lime glyphs, no
+     outline; the theme toggle leaves the row for the menu sheet, where it
+     carries its label */
   .nav-menu {
     display: flex;
+    border: 0;
+    color: var(--brand);
+  }
+
+  .nav-cta {
+    color: var(--brand);
+  }
+
+  .site-nav .theme-toggle {
+    display: none;
   }
 
   .solutions {
@@ -1610,11 +1699,43 @@ body {
 
 }
 
+/* the narrowest phones: two sensor cards side by side have ~336px between them */
+@media (max-width: 380px) {
+  .metric-float {
+    padding: 0.45rem 0.6rem 0.5rem;
+  }
+
+  .metric-float .metric-value {
+    font-size: 1.45rem;
+  }
+
+  .metric-read {
+    gap: 0.55rem;
+  }
+
+  .metric-spark {
+    width: 2.9rem;
+  }
+}
+
+/* a phone too short for a diamond of full cards above its caption: Overlay
+   adds this, and each card keeps its icon and reading on one line */
+.overlay.metric-compact .metric-float {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.7rem;
+}
+
+.overlay.metric-compact .metric-name,
+.overlay.metric-compact .metric-spark {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .grain,
   .hint-wheel,
-  .hint-chevron,
-  .metric-float {
+  .hint-chevron {
     animation: none;
   }
 
@@ -1629,13 +1750,13 @@ body {
 .dialog-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 90; /* over the fixed site bar (60) and the designer's chrome (≤ 80); only the loader and the skip link sit higher */
   pointer-events: auto; /* re-enable clicks (the overlay is pointer-events:none) */
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: rgba(15, 15, 19, 0.7);
+  background: hsl(var(--background) / 0.7);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   animation: dialog-fade 0.2s ease;
@@ -1644,7 +1765,7 @@ body {
 .dialog {
   position: relative;
   width: min(28rem, 100%);
-  background: #141418;
+  background: hsl(var(--surface-0));
   border: 1px solid var(--brand-dim);
   border-radius: var(--radius);
   padding: 2rem 1.8rem 1.8rem;
@@ -1694,7 +1815,7 @@ body {
   font-family: var(--body);
   font-size: 0.95rem;
   color: var(--fg);
-  background: rgba(255, 255, 255, 0.04);
+  background: hsl(var(--foreground) / 0.04);
   border: 1px solid var(--brand-faint);
   border-radius: calc(var(--radius) - 0.2rem);
   padding: 0.7rem 0.85rem;
@@ -1709,7 +1830,7 @@ body {
 }
 
 .dialog-field input::placeholder {
-  color: rgba(242, 242, 246, 0.35);
+  color: hsl(var(--foreground) / 0.35);
 }
 
 .dialog-send {
@@ -1721,11 +1842,11 @@ body {
 
 .dialog-close {
   position: absolute;
-  top: 0.7rem;
-  right: 0.9rem;
-  width: 1.8rem;
-  height: 1.8rem;
-  font-size: 1.3rem;
+  top: 0.35rem;
+  right: 0.45rem;
+  width: 2.75rem; /* a thumb-sized target */
+  height: 2.75rem;
+  font-size: 1.5rem;
   line-height: 1;
   color: var(--fg-dim);
   background: transparent;
@@ -1804,6 +1925,33 @@ body {
   pointer-events: none;
 }
 
+/* the root error page (see Root.tsx): the loader's ground, a line and a retry */
+.route-error {
+  flex-direction: column;
+  gap: 1.2rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.route-error .splash-logo {
+  animation: none;
+}
+
+.route-error-title {
+  margin: 0.4rem 0 0;
+  font-weight: 300;
+  font-size: 1.1rem;
+  color: var(--fg-dim);
+}
+
+.route-error .metric-note {
+  margin: 0;
+}
+
+.route-error-retry {
+  margin-top: 0.6rem;
+}
+
 /* Animated icon — the flipping logo. CSS-only so it stays smooth while
  * the main thread is busy booting. Shared by the intro <Loader> and the
  * route-level Suspense fallback in Root.
@@ -1873,6 +2021,34 @@ body {
   pointer-events: auto;
 }
 
+/* the theme toggle (ui/ThemeToggle): the language picker's neighbour, in its
+   size; the icon is the theme it would switch to */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 3rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--fg-dim);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.2s ease;
+}
+
+.theme-toggle svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  color: var(--brand-bright);
+  outline: none;
+}
+
 .lang-opt {
   display: inline-flex;
   align-items: center;
@@ -1894,7 +2070,7 @@ body {
   overflow: hidden;
   opacity: 0.5;
   filter: saturate(0.4);
-  box-shadow: 0 0 0 1px rgba(242, 242, 246, 0.2);
+  box-shadow: 0 0 0 1px hsl(var(--foreground) / 0.2);
   transition:
     opacity 0.25s ease,
     filter 0.25s ease,
@@ -1945,15 +2121,25 @@ body {
   min-height: 3rem; /* ≥ 48px tap target */
 }
 
-.nav-cta {
-  font-size: 0.82rem;
-  padding: 0.7rem 1.3rem;
-}
-
 .cta {
   font-size: 0.9rem;
   letter-spacing: 0.16em;
   padding: 1rem 2.1rem;
+}
+
+/* the contact call reads the same everywhere: one line, never squeezed by the
+   row it sits in (next to a hint, a link, a heading) */
+.cta:not(.dialog-send) {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* the narrowest phones: tighter tracking so the one line still fits */
+@media (max-width: 380px) {
+  .cta:not(.dialog-send) {
+    letter-spacing: 0.08em;
+    padding: 1rem 1.4rem;
+  }
 }
 
 .nav-menu {
@@ -2049,7 +2235,7 @@ body {
      fading scrim below was never opaque enough to hold it. Give it a real
      glass bar instead — .overlay is fixed, so this stays pinned. */
   .nav {
-    background: rgba(20, 20, 24, 0.66);
+    background: hsl(var(--background) / 0.66);
     backdrop-filter: blur(14px) saturate(1.3);
     -webkit-backdrop-filter: blur(14px) saturate(1.3);
     border-bottom: 1px solid var(--brand-faint);
@@ -2068,23 +2254,34 @@ body {
      with the mark and the menu — show the calendar glyph instead,
      with the sentence kept as the button's accessible name */
   .nav-cta {
-    padding: 0 0.75rem;
+    width: 2.6rem;
+    padding: 0;
     justify-content: center;
   }
 
-  .nav-cta-label {
-    display: none;
-  }
-
-  .nav-cta-icon {
-    display: block;
-  }
 
   .nav-menu {
     gap: 0.45rem;
-    padding: 0 0.7rem;
+    padding: 0 0.3rem;
     font-size: 0.7rem;
     letter-spacing: 0.02em;
+  }
+
+  /* the phone header's two glyphs, big enough to read and to hit */
+  .nav-cta-icon {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    stroke-width: 1.4;
+  }
+
+  .nav-menu i {
+    width: 1.45rem;
+    height: 1.5px;
+  }
+
+  .nav-menu-lines {
+    gap: 0.4rem;
   }
 }
 
@@ -2151,7 +2348,7 @@ body {
 }
 
 .fig-node {
-  fill: #141418;
+  fill: hsl(var(--surface-0));
   stroke: currentColor;
   stroke-width: 1;
 }
@@ -2163,7 +2360,7 @@ body {
 
 .fig-pulse {
   fill: var(--brand-bright);
-  filter: drop-shadow(0 0 3px rgba(238, 247, 180, 0.9));
+  filter: drop-shadow(0 0 3px hsl(var(--brand-bright-hsl) / 0.9));
   offset-rotate: 0deg;
   animation: fig-travel var(--d, 4s) linear infinite;
   animation-delay: var(--delay, 0s);
@@ -2258,7 +2455,7 @@ body {
 
 .fig-lamp {
   fill: var(--brand-bright);
-  filter: drop-shadow(0 0 4px rgba(238, 247, 180, 0.8));
+  filter: drop-shadow(0 0 4px hsl(var(--brand-bright-hsl) / 0.8));
 }
 
 .fig-led {
@@ -2294,7 +2491,7 @@ body {
 }
 
 .fig-cheese {
-  fill: rgba(238, 247, 180, 0.16);
+  fill: hsl(var(--brand-bright-hsl) / 0.16);
   stroke: var(--brand-bright);
   stroke-width: 0.9;
 }
@@ -2342,14 +2539,14 @@ body {
    a consecutive direct child of its OWN <g>: the .fig-led:nth-child stagger
    above selects by position and would otherwise bleed onto sibling shapes. */
 .fig-chassis {
-  fill: #141418;
+  fill: hsl(var(--surface-0));
   stroke: currentColor;
   stroke-width: 1;
   stroke-linejoin: round;
 }
 
 .fig-screen {
-  fill: rgba(238, 247, 180, 0.05);
+  fill: hsl(var(--brand-bright-hsl) / 0.05);
   stroke: currentColor;
   stroke-width: 0.6;
   opacity: 0.85;
@@ -2400,7 +2597,7 @@ body {
 }
 
 .fig-chip {
-  fill: rgba(238, 247, 180, 0.16);
+  fill: hsl(var(--brand-bright-hsl) / 0.16);
   stroke: var(--brand-bright);
   stroke-width: 0.5;
 }
@@ -2540,14 +2737,6 @@ body {
   text-underline-offset: 0.3em;
 }
 
-.sol-contact .legal-links {
-  margin-top: 2.2rem;
-}
-
-.sol-contact .legal-links + .finale-fine {
-  margin-top: 1.2rem;
-}
-
 /* menu sheet: a column under the section links */
 .sheet-legal {
   flex-direction: column;
@@ -2556,4 +2745,13 @@ body {
   margin-top: 1.2rem;
   padding-top: 0.8rem;
   border-top: 1px solid var(--brand-faint);
+}
+
+/* the home's footer is in view: the fixed side index and the progress rail
+   step aside instead of sitting over its last column */
+.at-footer .sidenav,
+.at-footer .rail {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
 }

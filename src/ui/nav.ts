@@ -5,17 +5,18 @@ import { scrollToSection } from '../lib/scroll'
 /**
  * `top` is the 3D story itself: it has no DOM element, so `scrollToSection`
  * sends it to y=0 and it reads as active whenever no in-flow section is in
- * view. It is not one of the sections, so the side index and the mobile sheet
- * show it apart, above the list.
+ * view. It is not one of the sections, so the side index shows it apart,
+ * above the list.
  */
 export const HOME = { id: 'top', msg: M.navInicio } as const
 
-/** The sections, in page order: the three solutions, then contact. */
+/** The home's in-flow sections after the story, in page order (see HomeHooks). */
 export const NAV = [
-  { id: 'silos', msg: M.navSilos },
-  { id: 'cultivo', msg: M.navCultivo },
-  { id: 'maduracion', msg: M.navMaduracion },
-  { id: 'contacto', msg: M.navContacto },
+  { id: 'solutions', msg: M.siteSolutions },
+  { id: 'product', msg: M.siteProduct },
+  // the designer's hook (#designer) is a product's space, not a nav entry
+  { id: 'resources', msg: M.siteResources },
+  { id: 'contact', msg: M.navContacto },
 ] as const
 
 /** Click handler for `href="#id"` links: jump there without a native fragment scroll. */

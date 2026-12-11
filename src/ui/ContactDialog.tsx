@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { FormattedMessage, useIntl } from 'react-intl'
 import { M } from '../i18n/messages'
-import { whatsappUrl } from '../lib/contact'
+import ContactForm from './ContactForm'
 
 export default function ContactDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const intl = useIntl()
-  const [name, setName] = useState('')
-  const [msg, setMsg] = useState(() => intl.formatMessage(M.dialogDefaultMsg))
   const firstRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -23,13 +21,6 @@ export default function ContactDialog({ open, onClose }: { open: boolean; onClos
   }, [open, onClose])
 
   if (!open) return null
-
-  const send = () => {
-    const prefix = name.trim() ? intl.formatMessage(M.dialogNamePrefix, { name: name.trim() }) : ''
-    const text = prefix + msg.trim()
-    window.open(whatsappUrl(text), '_blank', 'noopener,noreferrer')
-    onClose()
-  }
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -52,32 +43,7 @@ export default function ContactDialog({ open, onClose }: { open: boolean; onClos
         <p className="dialog-sub">
           <FormattedMessage {...M.dialogSub} />
         </p>
-
-        <label className="dialog-field">
-          <span>
-            <FormattedMessage {...M.dialogNameLabel} />
-          </span>
-          <input
-            ref={firstRef}
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={intl.formatMessage(M.dialogNamePlaceholder)}
-          />
-        </label>
-
-        <label className="dialog-field">
-          <span>
-            <FormattedMessage {...M.dialogMsgLabel} />
-          </span>
-          <textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={3} />
-        </label>
-
-        <button type="button" className="cta dialog-send" onClick={send}>
-          <span className="cta-label">
-            <FormattedMessage {...M.dialogSend} />
-          </span>
-        </button>
+        <ContactForm firstRef={firstRef} onSent={onClose} />
       </div>
     </div>
   )

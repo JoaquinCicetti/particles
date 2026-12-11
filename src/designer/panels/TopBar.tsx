@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { useIntl } from 'react-intl'
-import LangPicker from '../../ui/LangPicker'
-import { onNavClick } from '../../lib/route'
+import { Link, useNavigate } from 'react-router'
 import { D } from '../i18n/messages'
 import { openDesignFile } from '../actions'
 import { MOD_KEY } from '../labels'
@@ -14,6 +13,7 @@ import TabStrip from './TabStrip'
 export default function TopBar() {
   const intl = useIntl()
   const t = intl.formatMessage
+  const navigate = useNavigate()
   const kind = useKind()
   const canUndo = useDesigner((s) => (s.history[s.activeId]?.past.length ?? 0) > 0)
   const canRedo = useDesigner((s) => (s.history[s.activeId]?.future.length ?? 0) > 0)
@@ -24,13 +24,8 @@ export default function TopBar() {
 
   return (
     <header className="dz-top">
-      <a className="dz-brand" href="/" onClick={onNavClick} aria-label={t(D.backHome)} title={t(D.backHome)}>
-        <span className="dz-logo">
-          <span className="brand-mark" aria-hidden />
-          <span className="dz-wordmark">Growcast</span>
-        </span>
-        <span className="dz-brand-kicker">{t(KINDS[kind].text.kicker)}</span>
-      </a>
+      {/* the site header above carries the brand and the languages; this bar names the tool */}
+      <span className="dz-top-kicker kicker">{t(KINDS[kind].text.kicker)}</span>
 
       <KindNav />
       <TabStrip />
@@ -68,7 +63,7 @@ export default function TopBar() {
           aria-label={t(D.importBtn)}
           title={t(D.importHint)}
         >
-          <Glyph name="upload" />
+          <Glyph name="download" />
           <span className="dz-btn-label">{t(D.importBtn)}</span>
         </button>
         <input
@@ -79,7 +74,7 @@ export default function TopBar() {
           onChange={(e) => {
             const file = e.target.files?.[0]
             e.target.value = ''
-            if (file) void openDesignFile(file, intl)
+            if (file) void openDesignFile(file, intl, navigate)
           }}
         />
         <button
@@ -89,12 +84,9 @@ export default function TopBar() {
           aria-label={t(D.finish)}
           title={t(D.finishHint)}
         >
-          <Glyph name="send" />
+          <Glyph name="upload" />
           <span className="dz-btn-label">{t(D.finish)}</span>
         </button>
-        <div className="dz-lang">
-          <LangPicker />
-        </div>
       </div>
     </header>
   )
@@ -107,17 +99,16 @@ function KindNav() {
   return (
     <nav className="dz-kindnav" aria-label={t(D.kindNavAria)}>
       {DESIGN_KINDS.map((k) => (
-        <a
+        <Link
           key={k}
-          href={KINDS[k].path}
-          onClick={onNavClick}
+          to={KINDS[k].path}
           className={k === kind ? 'is-on' : undefined}
           aria-current={k === kind ? 'page' : undefined}
           title={t(KINDS[k].text.kicker)}
         >
           <Glyph name={KINDS[k].glyph} />
           <span>{t(KINDS[k].text.nav)}</span>
-        </a>
+        </Link>
       ))}
     </nav>
   )

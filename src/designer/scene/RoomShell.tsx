@@ -5,6 +5,7 @@ import { roofRise } from '../model/geometry'
 import type { Room } from '../model/schema'
 import { LINE, MAT, ROOF_GEO, noRaycast } from './materials'
 import { Lines } from './parts'
+import { useSceneTheme } from '../../scene/theme'
 
 /**
  * The zone itself. A box (a room, a cell, a shed): floor with a grid,
@@ -13,9 +14,50 @@ import { Lines } from './parts'
  * round zone (a silo) gets the same treatment as a cylinder, with rings every
  * 2 m, under a see-through cone roof.
  */
-function RoomShell({ room }: { room: Room }) {
-  return room.shape === 'round' ? <RoundShell room={room} /> : <BoxShell room={room} />
+function RoomShell({ room, apron = 0 }: { room: Room; apron?: number }) {
+  return (
+    <>
+      {room.shape === 'round' ? <RoundShell room={room} /> : <BoxShell room={room} />}
+      {apron > 0 && <Apron room={room} apron={apron} />}
+    </>
+  )
 }
+
+/** The ground around the zone where Growcast's board may stand: a dashed-looking outline on the floor. */
+const Apron = memo(function Apron({ room, apron }: { room: Room; apron: number }) {
+  const pts = useMemo(() => {
+    const p: number[] = []
+    const y = 0.006
+    if (room.shape === 'round') {
+      // every other segment, so it reads as a boundary and not a wall
+      const r = room.width / 2 + apron
+      const n = 96
+      for (let i = 0; i < n; i += 2) {
+        const a = (i / n) * Math.PI * 2
+        const b = ((i + 1) / n) * Math.PI * 2
+        p.push(Math.cos(a) * r, y, Math.sin(a) * r, Math.cos(b) * r, y, Math.sin(b) * r)
+      }
+    } else {
+      const x = room.width / 2 + apron
+      const z = room.length / 2 + apron
+      const dash = 0.5
+      const side = (x0: number, z0: number, x1: number, z1: number) => {
+        const len = Math.hypot(x1 - x0, z1 - z0)
+        for (let t = 0; t < len; t += dash * 2) {
+          const u = t / len
+          const v = Math.min(1, (t + dash) / len)
+          p.push(x0 + (x1 - x0) * u, y, z0 + (z1 - z0) * u, x0 + (x1 - x0) * v, y, z0 + (z1 - z0) * v)
+        }
+      }
+      side(-x, -z, x, -z)
+      side(x, -z, x, z)
+      side(x, z, -x, z)
+      side(-x, z, -x, -z)
+    }
+    return p
+  }, [room.shape, room.width, room.length, apron])
+  return <Lines points={pts} material={LINE.dim} />
+})
 
 /** Grid pitch grows with the space: 10 cm in a room, 1 m across a big zone. */
 const gridCell = (span: number) => (span > 30 ? 1 : 0.1)
@@ -26,6 +68,8 @@ const gridCell = (span: number) => (span > 30 ? 1 : 0.1)
  * floor and the two flicker through each other.
  */
 function Floor({ w, l, span, round }: { w: number; l: number; span: number; round: boolean }) {
+  // the grids' inks by theme (scene/theme)
+  const { dark } = useSceneTheme()
   const cell = gridCell(span)
   const lift = cell * 0.02
   return (
@@ -39,7 +83,7 @@ function Floor({ w, l, span, round }: { w: number; l: number; span: number; roun
           args={[w, l]}
           cellSize={cell}
           cellThickness={0.5}
-          cellColor="#3a3c30"
+          cellColor={dark ? '#3a3c30' : '#b5b9a0'}
           sectionSize={cell * 10}
           sectionThickness={1}
           sectionColor="#7d8a4e"
@@ -53,10 +97,10 @@ function Floor({ w, l, span, round }: { w: number; l: number; span: number; roun
         infiniteGrid
         cellSize={cell * 10}
         cellThickness={0.4}
-        cellColor="#24252a"
+        cellColor={dark ? '#24252a' : '#cfcfc9'}
         sectionSize={cell * 50}
         sectionThickness={0.7}
-        sectionColor="#33362c"
+        sectionColor={dark ? '#33362c' : '#b6baa8'}
         fadeDistance={span * 4}
         fadeStrength={1.5}
         raycast={noRaycast}

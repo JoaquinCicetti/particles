@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import {
@@ -13,6 +13,7 @@ import {
 } from './particles/curves'
 import { createRandom } from '../lib/random'
 import { scrollState } from '../lib/scroll'
+import { useSceneTheme } from './theme'
 import { smoothstep } from '../lib/math'
 
 /**
@@ -464,42 +465,46 @@ export default function Structures() {
     }
   }, [])
 
+  // the limes: added light over the dark ground, deeper inks over the light one (scene/theme)
+  const { dark, blending } = useSceneTheme()
   const materials = useMemo(() => {
+    const c = dark ? { line: '#93a84e', grid: '#4f5e28', sensor: '#eaffc4', grow: '#b9d06a' } : { line: '#5a6a1c', grid: '#7d8f3c', sensor: '#33400e', grow: '#5f7420' }
     const line = new THREE.LineBasicMaterial({
-      color: '#93a84e',
+      color: c.line,
       transparent: true,
       opacity: 0.6,
-      blending: THREE.AdditiveBlending,
+      blending,
       depthWrite: false,
     })
     const grid = new THREE.LineBasicMaterial({
-      color: '#4f5e28',
+      color: c.grid,
       transparent: true,
       opacity: 0.16,
-      blending: THREE.AdditiveBlending,
+      blending,
       depthWrite: false,
     })
     const sensor = new THREE.PointsMaterial({
-      color: '#eaffc4',
+      color: c.sensor,
       size: 0.28,
       sizeAttenuation: true,
       transparent: true,
       opacity: 1,
-      blending: THREE.AdditiveBlending,
+      blending,
       depthWrite: false,
     })
     // hydroponic grow nodes — the plants on the racks, gently pulsing
     const grow = new THREE.PointsMaterial({
-      color: '#b9d06a',
+      color: c.grow,
       size: 0.06,
       sizeAttenuation: true,
       transparent: true,
       opacity: 0.75,
-      blending: THREE.AdditiveBlending,
+      blending,
       depthWrite: false,
     })
     return { line, grid, sensor, grow }
-  }, [])
+  }, [dark, blending])
+  useEffect(() => () => Object.values(materials).forEach((m) => m.dispose()), [materials])
 
   useFrame(({ clock }) => {
     const fade = 1 - smoothstep(0.3, 0.44, scrollState.smooth)

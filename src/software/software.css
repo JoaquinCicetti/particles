@@ -1,0 +1,2620 @@
+/* ── /software: the platform page ──
+   The chrome (nav, stage grid, beats, sections, FAQ wrap, contact, footer)
+   is hardware.css, shared with /hardware. This file adds the flying-cards
+   stage, the app mocks in the tool register (`.dz`), and the token bridge
+   for shadcn, Kibo UI, React Flow and echarts. */
+
+@property --a {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --r {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.sw {
+  --a: 0;
+  --r: 0deg;
+  --fit: 1;
+  /* the tool register's surfaces (designer.css scopes them under .dz; the
+     app mocks here are the same register, so the same tokens) */
+  --dz-panel: hsl(var(--surface-2));
+  --dz-stage: hsl(var(--surface-1));
+  --dz-menu: hsl(var(--surface-3));
+  --dz-line: hsl(var(--foreground) / 0.1);
+  --dz-line-strong: hsl(var(--foreground) / 0.2);
+  --dz-text-2: hsl(var(--foreground) / 0.62);
+  --dz-field: hsl(var(--foreground) / 0.05);
+  --dz-danger: hsl(var(--destructive));
+}
+/* The app frames. Not `.dz`: that is the designer's root (`position: fixed;
+   inset: 0`, an opaque background), and its stylesheet reaches this page as
+   soon as the designer's chunk is prefetched — every mock then became a
+   full-screen panel over the page, which read as the page going blank. */
+.sw .sw-dz {
+  font-size: 14px;
+  color: var(--fg);
+}
+
+.sw-link {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--fg-dim);
+  border-bottom: 1px solid var(--brand-faint);
+  padding-bottom: 0.35rem;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.sw-link:hover {
+  color: var(--brand-bright);
+  border-color: var(--brand);
+}
+.sw-hero .metric-note {
+  margin-top: 2rem;
+}
+
+/* ── the stage: cards in depth beside the copy, levitating ── */
+.sw-stage {
+  --a: 0;
+  --r: 0deg;
+}
+.sw-stage .sw-pin {
+  /* the cards may overhang the column; nothing clips them */
+  overflow: visible;
+  z-index: 1;
+}
+.sw-glow {
+  position: absolute;
+  width: min(74%, 560px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(var(--primary) / 0.14), transparent 70%);
+  pointer-events: none;
+}
+
+/* the perspective host, pulled toward the copy */
+.sw-scene {
+  position: relative;
+  width: 100%;
+  max-width: 700px;
+  height: min(62vh, 540px);
+  margin-left: clamp(-2.5rem, -3vw, 0rem);
+  perspective: 1400px;
+  perspective-origin: 42% 45%;
+}
+.sw-cards {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: scale(var(--fit)) rotateX(calc(8deg - var(--a) * 6deg)) rotateY(calc(-16deg + var(--a) * 10deg + var(--r)));
+}
+
+/* pose layer: the scroll fly-in, no transition (it follows the wheel) */
+.sw-fc {
+  --d: 0;
+  --w: 0.7;
+  --ai: clamp(0, calc((var(--a) - var(--d)) / var(--w)), 1);
+  --x0: 0px;
+  --y0: 0px;
+  --z0: -400px;
+  --ry0: 0deg;
+  --z1: 0px;
+  position: absolute;
+  transform-style: preserve-3d;
+  opacity: calc(0.72 + var(--ai) * 0.28);
+  transform: translate3d(calc(var(--x0) * (1 - var(--ai))), calc(var(--y0) * (1 - var(--ai))), calc(var(--z0) + (var(--z1) - var(--z0)) * var(--ai)))
+    rotateY(calc(var(--ry0) * (1 - var(--ai))));
+}
+
+/* front/back layer: the beat's card steps up to the first plane */
+.sw-fc-in {
+  --fz: 0px;
+  --fs: 1;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--fz)) scale(var(--fs));
+  transition: transform 0.7s var(--ease-pop, cubic-bezier(0.2, 0.8, 0.3, 1)), filter 0.6s ease;
+}
+.sw-fc.is-front .sw-fc-in {
+  --fz: 150px;
+  --fs: 1.05;
+}
+.sw-fc.is-back .sw-fc-in {
+  --fz: -70px;
+  --fs: 0.96;
+  filter: brightness(0.78);
+}
+.sw-fc-window.is-back .sw-fc-in {
+  --fz: -40px;
+  --fs: 0.98;
+  filter: brightness(0.88);
+}
+
+/* surface + levitation layer */
+.sw-fc-bob {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  backface-visibility: hidden;
+  will-change: transform;
+  animation: sw-bob 5s ease-in-out infinite;
+  transition: box-shadow 0.5s ease, border-color 0.5s ease;
+}
+.sw-fc.is-front .sw-fc-bob {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 1px var(--brand-dim), 0 0 36px hsl(var(--primary) / 0.24), 0 22px 56px rgba(0, 0, 0, 0.6);
+}
+@keyframes sw-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+.sw-fc-ana .sw-fc-bob {
+  animation-duration: 4.3s;
+  animation-delay: -1.2s;
+}
+.sw-fc-alarm .sw-fc-bob {
+  animation-duration: 5.6s;
+  animation-delay: -2.4s;
+}
+.sw-fc-rule .sw-fc-bob {
+  animation-duration: 4.8s;
+  animation-delay: -0.6s;
+}
+.sw-fc-agent .sw-fc-bob {
+  animation-duration: 6.2s;
+  animation-delay: -3.1s;
+}
+
+/* the window: the picture of the platform */
+.sw-fc-window {
+  --d: 0;
+  --w: 0.7;
+  --z0: -420px;
+  --ry0: 16deg;
+  --z1: -30px;
+  left: 50%;
+  top: 50%;
+  width: min(64%, 560px);
+  height: 300px;
+  margin: -150px 0 0 min(-32%, -280px);
+}
+.sw-fc-window .sw-fc-bob {
+  display: flex;
+  flex-direction: column;
+  background: var(--dz-stage);
+  border: 1px solid var(--dz-line-strong);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
+/* the analytics: top left, closest to the copy */
+.sw-fc-ana {
+  --d: 0.1;
+  --w: 0.6;
+  --x0: -80px;
+  --y0: 80px;
+  --z0: -260px;
+  --ry0: 30deg;
+  --z1: 90px;
+  left: -2%;
+  top: -6%;
+  width: min(44%, 300px);
+}
+.sw-fc-ana .sw-fc-bob {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.8rem 0.9rem 0.75rem;
+  background: hsl(var(--background) / 0.92);
+  border: 1px solid var(--brand-dim);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+}
+.sw-fc-sub {
+  font-size: 0.62rem;
+  color: var(--dz-text-2);
+  white-space: nowrap;
+}
+.sw-fc-note {
+  margin-top: 0.6rem;
+}
+.sw-ana {
+  width: 100%;
+  height: 96px;
+  margin-top: 0.4rem;
+}
+.sw-ana-band {
+  fill: hsl(var(--primary) / 0.08);
+  stroke: var(--brand-dim);
+  stroke-width: 1;
+}
+.sw-ana-thr {
+  fill: none;
+  stroke: hsl(var(--warning));
+  stroke-opacity: 0.6;
+  stroke-dasharray: 4 5;
+}
+.sw-ana-hum {
+  fill: none;
+  stroke: hsl(var(--info));
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.sw-ana-temp {
+  fill: none;
+  stroke: hsl(var(--warning));
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.sw-ana-on {
+  fill: none;
+  stroke: var(--brand-bright);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.sw-ana-axis {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  color: var(--dz-text-2);
+}
+.sw-ana-legend {
+  margin-top: 0.35rem;
+  font-size: 0.55rem;
+}
+
+.sw-fc-alarm {
+  --d: 0.18;
+  --w: 0.6;
+  --x0: 80px;
+  --y0: -60px;
+  --z0: -180px;
+  --ry0: -28deg;
+  --z1: 110px;
+  right: 1%;
+  top: -2%;
+  width: min(38%, 270px);
+}
+.sw-fc-alarm .sw-fc-bob {
+  padding: 0.85rem 1rem;
+  background: var(--glass);
+  border: 1px solid hsl(var(--warning));
+  box-shadow: var(--shadow-menu);
+}
+.sw-fc-alarm p {
+  margin: 0.55rem 0 0;
+  font-weight: 300;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--fg-dim);
+}
+
+.sw-fc-rule {
+  --d: 0.24;
+  --w: 0.6;
+  --x0: -60px;
+  --y0: 110px;
+  --z0: -320px;
+  --ry0: 24deg;
+  --z1: 100px;
+  left: 4%;
+  bottom: -2%;
+  width: min(58%, 380px);
+}
+.sw-fc-rule .sw-fc-bob {
+  padding: 0.85rem 1rem 0.9rem;
+  background: var(--glass);
+  border: 1px solid var(--brand-dim);
+  box-shadow: var(--shadow-menu);
+}
+
+.sw-fc-trace {
+  --d: 0.27;
+  --w: 0.6;
+  --x0: 60px;
+  --y0: 40px;
+  --z0: -380px;
+  --ry0: -26deg;
+  --z1: 70px;
+  right: 1%;
+  top: 38%;
+  width: min(34%, 250px);
+}
+.sw-fc-trace .sw-fc-bob {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 0.9rem;
+  background: hsl(var(--background) / 0.92);
+  border: 1px solid var(--dz-line-strong);
+  box-shadow: var(--shadow-menu);
+}
+.sw-fc-trace .sw-fc-bob {
+  animation-duration: 5.2s;
+  animation-delay: -1.8s;
+}
+.sw-fc-log {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.sw-fc-log li {
+  position: relative;
+  padding-left: 0.85rem;
+  font-size: 0.66rem;
+  font-weight: 300;
+  line-height: 1.35;
+  color: var(--fg-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sw-fc-log li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.35rem;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.sw-fc-log li.is-warning::before {
+  background: hsl(var(--warning));
+}
+.sw-fc-log li.is-bright::before {
+  background: var(--brand-bright);
+  box-shadow: var(--glow-dot);
+}
+
+.sw-fc-agent {
+  --d: 0.3;
+  --w: 0.6;
+  --x0: 80px;
+  --y0: 90px;
+  --z0: -520px;
+  --ry0: -32deg;
+  --z1: 60px;
+  right: 2%;
+  bottom: 4%;
+  width: min(34%, 250px);
+}
+.sw-fc-agent .sw-fc-bob {
+  padding: 0.8rem 0.9rem;
+  background: var(--dz-menu);
+  border: 1px solid var(--dz-line-strong);
+  box-shadow: var(--shadow-menu);
+}
+.sw-fc-agent p {
+  margin: 0.5rem 0 0;
+  font-size: 0.74rem;
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--fg-dim);
+}
+.sw-fc-agent small {
+  display: block;
+  margin-top: 0.55rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--dz-line);
+  font-size: 0.72rem;
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--brand-bright);
+}
+
+/* inside the window */
+.sw-fc-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--dz-line);
+}
+.sw-fc-tabs .brand-mark {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.sw-fc-tabs .wordmark {
+  font-size: 0.82rem;
+}
+.sw-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 1.9rem;
+  padding: 0 0.7rem;
+  font-size: 0.74rem;
+  color: var(--dz-text-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+.sw-tab i {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--brand-dim);
+}
+.sw-tab.is-active {
+  margin-left: auto;
+  color: var(--fg);
+  border-color: var(--dz-line-strong);
+  background: hsl(var(--primary) / 0.12);
+  box-shadow: inset 0 -2px 0 var(--brand);
+}
+.sw-tab.is-active i {
+  background: var(--brand-bright);
+  box-shadow: 0 0 6px hsl(var(--brand-bright-hsl) / 0.7);
+}
+.sw-fc-body {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  flex: 1;
+  min-height: 0;
+}
+.sw-fc-plot,
+.sw-fc-side {
+  min-width: 0;
+}
+.sw-fc-plot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--dz-line);
+  border-radius: var(--radius);
+  background: hsl(var(--foreground) / 0.02);
+}
+.sw-fc-plot svg {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+.sw-fc-grid {
+  fill: none;
+  stroke: hsl(var(--foreground) / 0.08);
+}
+.sw-fc-area {
+  fill: var(--brand);
+  fill-opacity: 0.14;
+}
+.sw-fc-line {
+  fill: none;
+  stroke: var(--brand-bright);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.sw-fc-set {
+  fill: none;
+  stroke: var(--brand-dim);
+  stroke-dasharray: 4 6;
+}
+.sw-fc-vals {
+  display: flex;
+  gap: 1.1rem;
+}
+.sw-fc-vals span {
+  font-weight: 300;
+  font-size: 1.3rem;
+  color: var(--brand-bright);
+}
+.sw-fc-vals small {
+  margin-left: 0.25rem;
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.14em;
+  color: var(--dz-text-2);
+}
+.sw-fc-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.sw-fc-out {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  overflow: hidden;
+  border: 1px solid var(--dz-line);
+  border-radius: var(--radius);
+  background: hsl(var(--foreground) / 0.02);
+}
+.sw-fc-out em {
+  margin-left: auto;
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  color: var(--brand);
+}
+.sw-fc-events {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 0;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--dz-line);
+  border-radius: var(--radius);
+  background: hsl(var(--foreground) / 0.02);
+}
+.sw-fc-events small {
+  font-size: 0.62rem;
+  color: var(--dz-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sw-fc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.sw-fc-label.is-warning {
+  color: hsl(var(--warning));
+}
+.sw-fc-label svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sw-fc-chips {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+.sw-fc-chips i {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.18em;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--brand-faint);
+  border-radius: 999px;
+  color: var(--fg-dim);
+}
+
+/* the rule as the editor draws it: a chain of nodes */
+.sw-chain {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr auto 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 0;
+  row-gap: 0.55rem;
+  margin-top: 0.7rem;
+}
+.sw-mini {
+  padding: 0.3rem 0.45rem;
+  font-size: 0.58rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 1px solid var(--dz-line-strong);
+  border-radius: 0.3rem;
+  background: var(--dz-panel);
+}
+.sw-mini-cond {
+  font-family: var(--mono);
+  color: var(--brand-bright);
+}
+.sw-mini-delay {
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--dz-danger);
+  border-color: var(--dz-danger);
+  background: hsl(var(--destructive) / 0.08);
+}
+.sw-mini-and {
+  padding-inline: 0.6rem;
+  font-size: 0.66rem;
+  color: hsl(var(--info));
+  border-color: hsl(var(--info));
+  background: hsl(var(--info) / 0.1);
+}
+.sw-mini-out {
+  color: var(--brand-bright);
+  border-color: var(--brand);
+  background: hsl(var(--primary) / 0.14);
+  box-shadow: 0 0 12px hsl(var(--primary) / 0.2);
+}
+.sw-chain > :nth-child(-n + 7) {
+  grid-row: 1;
+}
+.sw-chain > :nth-child(1) { grid-column: 1; }
+.sw-chain > :nth-child(2) { grid-column: 2; }
+.sw-chain > :nth-child(3) { grid-column: 3; }
+.sw-chain > :nth-child(4) { grid-column: 4; }
+.sw-chain > :nth-child(5) { grid-column: 5; }
+.sw-chain > :nth-child(6) { grid-column: 6; }
+.sw-chain > :nth-child(7) { grid-column: 7; }
+.sw-mini-time {
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: end;
+  font-family: var(--mono);
+  color: var(--fg);
+}
+.sw-chain-link {
+  height: 1px;
+  min-width: 0.6rem;
+  background: hsl(var(--foreground) / 0.3);
+}
+.sw-chain-link::after {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: -1.5px 0 0 auto;
+  border-top: 1px solid hsl(var(--foreground) / 0.5);
+  border-right: 1px solid hsl(var(--foreground) / 0.5);
+  transform: rotate(45deg);
+}
+/* the time range joins the link into the AND from below: an L up into row 1 */
+.sw-chain-up {
+  position: relative;
+  grid-column: 4;
+  grid-row: 2;
+  justify-self: start;
+  align-self: stretch;
+  width: 50%;
+  height: 50%;
+  border-bottom: 1px solid hsl(var(--foreground) / 0.3);
+  border-right: 1px solid hsl(var(--foreground) / 0.3);
+  border-radius: 0 0 4px 0;
+  pointer-events: none;
+}
+.sw-chain-up::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: 100%;
+  width: 1px;
+  height: calc(0.55rem + 0.75rem);
+  background: hsl(var(--foreground) / 0.3);
+}
+
+/* the beats column: the hero first, then the four numbered beats; the hero
+   sits right under the nav instead of centring in a full screen */
+.sw-beats .hw-beat.sw-hero {
+  min-height: 0;
+  justify-content: flex-start;
+  padding: calc(var(--hw-nav) + 3.5rem) 0 4rem;
+}
+
+/* no motion: the cards settle in a plain stack and the stage is a normal section */
+.sw-stage.is-static {
+  --a: 1;
+}
+.sw-stage.is-static .sw-pin {
+  position: relative;
+  height: auto;
+  padding: 5.5rem 0 2rem;
+}
+.sw-stage.is-static .sw-scene {
+  height: auto;
+  margin-left: 0;
+  perspective: none;
+}
+.sw-stage.is-static .sw-cards {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transform: none;
+}
+.sw-stage.is-static .sw-fc {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  margin: 0;
+  transform: none;
+  opacity: 1;
+}
+.sw-stage.is-static .sw-fc-in {
+  transform: none;
+  filter: none;
+}
+.sw-stage.is-static .sw-fc-bob {
+  animation: none;
+}
+/* off screen (FlyingCards): the levitation pauses */
+.sw-stage.is-off .sw-fc-bob {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-caret,
+  .sw-agent-think i,
+  .sw-agent-reply,
+  .sw-flow-rules .react-flow__node > .af-node,
+  .sw-flow-rules .react-flow__edges,
+  .sw-ana-select,
+  .sw-day-dots .is-fresh,
+  .sw .sw-tasks .sw-task.is-fresh {
+    animation: none;
+  }
+  .sw-stage {
+    --a: 1;
+  }
+  .sw-fc,
+  .sw-fc-in {
+    transition: none;
+  }
+  .sw-fc-bob {
+    animation: none;
+  }
+}
+
+/* ── section furniture ── */
+.sw-section-tint {
+  background: linear-gradient(180deg, hsl(var(--background) / 0.5), transparent);
+}
+.sw-wrap-wide {
+  max-width: 104rem;
+}
+.sw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.6rem;
+  margin-bottom: 3rem;
+}
+.sw-head-lede {
+  max-width: 30rem;
+  margin-top: 0;
+  font-size: 1rem;
+}
+.sw-mock-note {
+  display: block;
+  margin-top: 1.4rem;
+}
+.sw-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+.sw-list {
+  margin-top: 1.6rem;
+}
+.sw-list svg {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--brand-bright);
+}
+.sw-chips {
+  margin-top: 1.8rem;
+}
+.sw-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.sw-stat {
+  padding: 0.7rem 0.9rem;
+}
+.sw-stat .metric-value {
+  font-size: 1.25rem;
+  white-space: normal;
+}
+
+/* eight modules: four across, two rows. The grid and the card were the
+   hardware page's capability cards once; that section is gone, so they live
+   here now. The panel brings the frame and the lime corners; the padding is ours. */
+.sw-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.2rem;
+  margin-top: 3.4rem;
+}
+.sw-mod {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.6rem 1.5rem 1.7rem;
+  transition: border-color 0.25s ease;
+}
+.sw-mod:hover {
+  border-color: var(--brand);
+}
+.sw-mod p {
+  margin: 0;
+  font-weight: 300;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--fg-dim);
+}
+.sw-mod-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--brand);
+  stroke-width: 1.4;
+}
+.sw-mod .hw-h3 {
+  margin-top: 0;
+  font-size: 1.18rem;
+}
+.sw-mod .metric-note {
+  margin-top: auto;
+}
+
+/* ── the app register: dense, flat, 14px, on --dz surfaces ── */
+.sw-app {
+  display: flex;
+  border: 1px solid var(--dz-line-strong);
+  border-radius: var(--radius);
+  background: var(--dz-stage);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+.sw-app-col {
+  flex-direction: column;
+}
+.sw-app-main {
+  flex: 1;
+  min-width: 0;
+}
+.sw-app-pad {
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+.sw-rail {
+  flex: none;
+  width: 2.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.9rem 0;
+  border-right: 1px solid var(--dz-line);
+  color: var(--dz-text-2);
+}
+.sw-rail svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.4;
+}
+.sw-rail svg.is-active {
+  color: var(--brand);
+}
+.sw-rail-mark {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 0.3rem;
+  background: var(--brand-faint);
+  border: 1px solid var(--brand-dim);
+}
+
+.sw-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--dz-line);
+}
+.sw-bar-foot {
+  border-bottom: 0;
+  border-top: 1px solid var(--dz-line);
+}
+.sw-bar-title {
+  font-size: 1.02rem;
+}
+.sw-bar-note {
+  margin-left: auto;
+  font-size: 0.55rem;
+}
+.sw-bar > .sw-badge-select,
+.sw-bar > .sw-btn,
+.sw-bar > .sw-status-live {
+  margin-left: auto;
+}
+.sw-bar > .sw-badge-select ~ .sw-btn,
+.sw-bar > .sw-status-live ~ .sw-btn,
+.sw-bar > .sw-btn ~ .sw-btn {
+  margin-left: 0;
+}
+
+/* shadcn on the app surfaces */
+.sw .sw-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.85rem 0.95rem 0.95rem;
+  min-width: 0;
+  border-color: var(--dz-line);
+  border-radius: var(--radius);
+  background: var(--dz-panel);
+  box-shadow: none;
+}
+.sw .sw-w-2 {
+  grid-column: span 2;
+}
+.sw .sw-w-3 {
+  grid-column: span 3;
+}
+.sw .sw-w-4 {
+  grid-column: span 4;
+}
+.sw .sw-card-alarm {
+  border-color: hsl(var(--warning));
+  background: hsl(var(--warning) / 0.06);
+}
+.sw-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+}
+.sw-title-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--dz-text-2);
+  stroke-width: 1.6;
+}
+.sw-title-icon.is-warning,
+.is-warning {
+  color: hsl(var(--warning));
+}
+.sw-sub {
+  font-size: 0.62rem;
+  color: var(--dz-text-2);
+}
+
+.sw .sw-btn {
+  height: 1.9rem;
+  padding: 0 0.7rem;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--fg);
+  background: hsl(var(--foreground) / 0.03);
+  border-color: var(--dz-line-strong);
+  border-radius: var(--radius);
+  box-shadow: none;
+  pointer-events: none;
+}
+.sw .sw-btn svg {
+  width: 12px;
+  height: 12px;
+  color: var(--brand);
+}
+.sw .sw-btn-primary {
+  color: var(--bg);
+  background: var(--brand);
+  border-color: var(--brand);
+}
+.sw .sw-btn-ack {
+  align-self: flex-start;
+  margin-top: 0.2rem;
+}
+
+.sw .sw-badge-select {
+  gap: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--dz-text-2);
+  border-color: var(--dz-line-strong);
+  border-radius: var(--radius);
+}
+.sw .sw-badge-select svg {
+  width: 11px;
+  height: 11px;
+}
+.sw .sw-badge-on {
+  padding: 0.15rem 0.45rem;
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: var(--brand);
+  border-color: var(--brand-dim);
+  border-radius: 999px;
+}
+.sw .sw-badge-stage {
+  align-self: flex-start;
+  gap: 0.35rem;
+  padding: 0.15rem 0.5rem 0.15rem 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg);
+  border-color: var(--dz-line);
+  border-radius: 999px;
+}
+
+.sw .sw-progress {
+  height: 4px;
+  background: var(--dz-line-strong);
+}
+.sw .sw-progress > div {
+  background: var(--brand);
+}
+.sw .sw-progress.is-over > div {
+  background: hsl(var(--destructive));
+}
+
+/* the widget head: title left (truncates), range pinned right */
+.sw-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.sw-card-head .sw-card-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sw .sw-range,
+.sw .sw-tabs-list {
+  display: inline-flex;
+  flex: none;
+  gap: 0;
+  height: auto;
+  margin: 0;
+  padding: 0.3rem;
+  background: hsl(var(--card));
+  border: 0;
+  border-radius: 999px;
+}
+.sw .sw-range {
+  margin-left: auto;
+}
+.sw .sw-tabs {
+  display: flex;
+  justify-content: center;
+}
+.sw .sw-tabs-list {
+  margin: 0.85rem auto;
+}
+.sw .sw-range button,
+.sw .sw-tabs-list button {
+  height: auto;
+  min-width: 3.1rem;
+  padding: 0.42rem 0.7rem;
+  font-family: var(--body);
+  font-size: 0.86rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: hsl(var(--foreground) / 0.72);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.sw .sw-range button:hover,
+.sw .sw-tabs-list button:hover {
+  color: var(--fg);
+  background: none;
+}
+.sw .sw-range button[data-state='on'],
+.sw .sw-tabs-list button[data-state='active'] {
+  color: var(--brand-bright);
+  font-weight: 600;
+  background: hsl(var(--accent));
+  box-shadow: none;
+}
+.sw .sw-range button:focus-visible,
+.sw .sw-tabs-list button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Kibo: status, pills, rating, mini calendar */
+.sw .sw-status {
+  gap: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.sw .sw-status-live {
+  gap: 0.45rem;
+}
+.sw .sw-status-live span:last-child {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  color: hsl(var(--success));
+}
+.sw-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+.sw .sw-pill {
+  padding: 0.3rem 0.62rem;
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: var(--dz-text-2);
+  background: none;
+  border: 1px solid var(--dz-line);
+}
+.sw .sw-pill.is-on {
+  color: var(--bg);
+  background: var(--brand);
+  border-color: var(--brand);
+}
+.sw .sw-rating button {
+  padding: 0;
+  color: hsl(var(--warning));
+}
+.sw .sw-rating svg:not(.fill-current) {
+  color: var(--dz-line-strong);
+}
+.sw .sw-minical {
+  padding: 0.2rem;
+  background: transparent;
+  border-color: var(--dz-line);
+  border-radius: var(--radius);
+}
+.sw .sw-minical button {
+  pointer-events: none;
+  box-shadow: none;
+}
+.sw .sw-minical > button {
+  height: 1.8rem;
+  width: 1.8rem;
+  color: var(--dz-text-2);
+}
+.sw .sw-minical > div button {
+  min-width: 2.1rem;
+  padding: 0.3rem 0.2rem;
+  border-radius: 0.3rem;
+}
+.sw .sw-minical > div button span:first-child {
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dz-text-2);
+}
+.sw .sw-minical > div button span:last-child {
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+.sw .sw-minical > div button.bg-primary {
+  background: hsl(var(--primary) / 0.16);
+  border: 1px solid var(--brand-dim);
+  color: var(--fg);
+}
+.sw .sw-minical > div button.bg-primary span {
+  color: var(--brand);
+}
+
+/* ── the widgets the blog's boards add to the panel: hardware, the digital gauge, the supplies table ── */
+.sw-hw .sw-row {
+  padding: 0.3rem 0;
+}
+.sw-hw .sw-hw-mod {
+  padding-left: 1rem;
+}
+.sw-hw .sw-hw-mod .sw-row-text em {
+  font-size: 0.8rem;
+}
+.sw-digital {
+  padding: 0.2rem 0 0.1rem;
+}
+.sw-digital .sw-row-text em {
+  font-size: 1.05rem;
+}
+.sw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.sw-table th,
+.sw-table td {
+  padding: 0.42rem 0;
+  text-align: left;
+  border-bottom: 1px solid var(--dz-line);
+}
+.sw-table th {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dz-text-2);
+}
+.sw-table th:last-child,
+.sw-table td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sw-table td:last-child {
+  color: var(--brand-bright);
+}
+.sw-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* the panel grid: four columns, widgets spanning by class */
+.sw-widgets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+  padding: 1rem;
+}
+.sw-widgets-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  padding: 1rem 0 0;
+}
+.sw-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.sw-row-boxed {
+  padding: 0.55rem;
+  border: 1px solid var(--dz-line);
+  border-radius: var(--radius);
+  background: hsl(var(--foreground) / 0.02);
+}
+.sw-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sw-row-text em {
+  font-style: normal;
+  font-size: 0.76rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sw-row-text small {
+  font-size: 0.62rem;
+  color: var(--dz-text-2);
+}
+.sw-row-meta {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--dz-text-2);
+  white-space: nowrap;
+}
+.sw-row-meta-2 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--body);
+  font-size: 0.66rem;
+}
+.sw-row-meta-2 small {
+  font-size: 0.55rem;
+}
+.sw-row-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 0.35rem;
+}
+.sw-row-icon svg {
+  width: 12px;
+  height: 12px;
+}
+.sw-row-icon.is-info {
+  color: hsl(var(--info));
+  background: hsl(var(--info) / 0.14);
+}
+.sw-row-icon.is-success {
+  color: hsl(var(--success));
+  background: hsl(var(--success) / 0.14);
+}
+.sw-row-icon.is-danger {
+  color: var(--dz-danger);
+  background: hsl(var(--destructive) / 0.14);
+}
+.sw-list {
+  display: flex;
+  flex-direction: column;
+}
+.sw-list .sw-row {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--dz-line);
+}
+.sw-list .sw-row:last-child {
+  border-bottom: 0;
+}
+.sw-list .sw-row.is-fresh {
+  animation: sw-rise 0.5s ease both;
+}
+.sw .sw-list .sw-badge-on {
+  margin-left: auto;
+}
+.sw-hum-time {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  color: var(--dz-text-2);
+}
+.sw-tiles {
+  display: flex;
+  gap: 0.5rem;
+}
+.sw-tile {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--dz-line);
+  border-radius: var(--radius);
+  background: hsl(var(--foreground) / 0.02);
+}
+.sw-tile small {
+  font-size: 0.62rem;
+  color: var(--dz-text-2);
+}
+.sw-tile strong {
+  font-weight: 300;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.sw-tile strong span {
+  margin-left: 0.2rem;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--dz-text-2);
+}
+.sw-big {
+  font-weight: 300;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--brand-bright);
+}
+.sw-big span {
+  margin-left: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  color: var(--dz-text-2);
+}
+.sw-big.is-brand {
+  font-size: 1.5rem;
+}
+.sw-big.is-danger {
+  font-size: 1.5rem;
+  color: var(--dz-danger);
+}
+.sw-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+.sw-stats span {
+  display: flex;
+  flex-direction: column;
+}
+.sw-stats small {
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.16em;
+  color: var(--dz-text-2);
+}
+.sw-stat-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.62rem;
+}
+.sw-stat-foot em {
+  font-style: normal;
+}
+.sw-stat-foot small {
+  color: var(--dz-text-2);
+}
+.is-brand {
+  color: var(--brand);
+}
+.is-danger {
+  color: var(--dz-danger);
+}
+.sw-stat-now {
+  font-style: normal;
+  font-size: 0.72rem;
+}
+.sw-stat-now.is-destructive {
+  color: hsl(var(--destructive));
+}
+.sw-stat-now.is-warning {
+  color: hsl(var(--warning));
+}
+.sw-stat-now.is-success {
+  color: hsl(var(--success));
+}
+
+.sw-dot {
+  display: inline-block;
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--dz-text-2);
+}
+.sw-dot.is-on,
+.sw-dot.is-success {
+  background: hsl(var(--success));
+}
+.sw-dot.is-warning {
+  background: hsl(var(--warning));
+}
+.sw-dot.is-brand {
+  background: var(--brand);
+}
+.sw-dot.is-info {
+  background: hsl(var(--info));
+}
+.sw-dot.is-danger {
+  background: var(--dz-danger);
+}
+.sw-dot.is-destructive {
+  background: hsl(var(--destructive));
+}
+
+.sw-series-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.sw-series-name i {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+}
+
+/* the analytics reader: cursor, tooltip and the selection before the zoom */
+.sw-ana-box {
+  position: relative;
+}
+.sw-ana-overlay {
+  position: absolute;
+  inset: 8px 8px 28px;
+  pointer-events: none;
+}
+.sw-ana-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: hsl(var(--foreground) / 0.45);
+}
+.sw-ana-select {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: hsl(var(--primary) / 0.12);
+  border-left: 1px solid var(--brand);
+  border-right: 1px solid var(--brand);
+  animation: sw-fade 0.3s ease both;
+}
+.sw-ana-tip {
+  position: absolute;
+  top: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-left: 0.7rem;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.68rem;
+  white-space: nowrap;
+  border: 1px solid var(--dz-line-strong);
+  border-radius: var(--radius);
+  background: hsl(var(--background) / 0.94);
+  box-shadow: var(--shadow-menu);
+}
+.sw-ana-tip.is-right {
+  margin-left: -0.7rem;
+  transform: translateX(-100%);
+}
+.sw-ana-tip small {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.16em;
+  color: var(--dz-text-2);
+}
+.sw-ana-tip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--dz-text-2);
+}
+.sw-ana-tip span i {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+}
+.sw-ana-tip em {
+  margin-left: auto;
+  padding-left: 0.6rem;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+/* the event axis under the analytics chart: one line on the chart's own
+   axis (its plot runs edge to edge inside 8px margins), events as spans and dots */
+.sw-events-axis {
+  position: relative;
+  height: 1.1rem;
+  margin: 0.55rem 8px 0;
+}
+.sw-events-axis::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--dz-line-strong);
+}
+.sw-events-span {
+  position: absolute;
+  top: calc(50% - 0.25rem);
+  height: 0.5rem;
+  border-radius: 999px;
+  opacity: 0.7;
+}
+.sw-events-dot {
+  position: absolute;
+  top: calc(50% - 0.26rem);
+  width: 0.52rem;
+  height: 0.52rem;
+  margin-left: -0.26rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--dz-stage);
+}
+
+/* charts */
+.sw-chart-box {
+  width: 100%;
+  min-width: 0;
+  /* the charts are pictures: nothing in them takes the pointer, so a wheel
+     or a finger over them scrolls the page (echarts otherwise swallows both) */
+  pointer-events: none;
+}
+.sw .sw-chart {
+  font-family: var(--mono);
+}
+.sw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 0.58rem;
+  color: var(--dz-text-2);
+}
+.sw-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.sw-legend i {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+}
+.sw-cycle-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.sw-cycle-head em {
+  display: block;
+  font-style: normal;
+  font-weight: 300;
+  font-size: 1.2rem;
+  margin-bottom: 0.4rem;
+}
+.sw-cycle-bar {
+  flex: 1;
+  min-width: 0;
+}
+.sw-cycle-bar .sw-progress {
+  width: 100%;
+}
+.sw-cycle-match {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+}
+.sw-cycle-match em {
+  font-style: normal;
+  font-weight: 300;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--brand-bright);
+}
+.sw-cycle-match small {
+  margin-top: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.45rem;
+  letter-spacing: 0.16em;
+  color: var(--dz-text-2);
+}
+.sw-cycle-lot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.sw-cycle-lot em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+.sw-cycle-lot small {
+  font-size: 0.62rem;
+  color: var(--dz-text-2);
+}
+.sw-cycle-days {
+  font-style: normal;
+  font-weight: 300;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--brand-bright);
+}
+
+/* gantt: names on the left, bars with their stage inside, today's line */
+.sw-gantt {
+  display: flex;
+  gap: 0.8rem;
+  font-size: 0.62rem;
+}
+.sw-gantt-names {
+  flex: none;
+  width: 9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.sw-gantt-names span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 1.3rem;
+  white-space: nowrap;
+}
+.sw-gantt-names em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+}
+.sw-gantt-names small {
+  font-size: 0.58rem;
+  color: var(--dz-text-2);
+}
+.sw-gantt-bars {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.sw-gantt-today {
+  position: absolute;
+  top: -0.3rem;
+  bottom: -0.3rem;
+  width: 1px;
+  background: var(--brand);
+  box-shadow: var(--glow-dot);
+  z-index: 1;
+}
+.sw-gantt-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 1.3rem;
+  padding: 0 0.5rem;
+  font-size: 0.55rem;
+  letter-spacing: 0.06em;
+  color: var(--fg-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  border: 1px solid var(--dz-line-strong);
+  border-radius: 3px;
+  background: hsl(var(--foreground) / 0.05);
+}
+.sw-gantt-bar.is-brand {
+  border-color: var(--brand-dim);
+  background: hsl(var(--primary) / 0.12);
+}
+.sw-gantt-bar.is-success {
+  border-color: hsl(var(--success) / 0.4);
+  background: hsl(var(--success) / 0.12);
+}
+.sw-gantt-bar.is-info {
+  border-color: hsl(var(--info) / 0.4);
+  background: hsl(var(--info) / 0.12);
+}
+.sw-gantt-bar.is-destructive {
+  border-color: hsl(var(--destructive));
+  background: hsl(var(--destructive) / 0.14);
+}
+
+.sw-alarm-text {
+  font-style: normal;
+  font-size: 0.76rem;
+}
+
+/* ── planning ── */
+.sw-side-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dz-text-2);
+}
+.sw-lots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+.sw-lot-days {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+}
+.sw-lot-days em {
+  font-style: normal;
+}
+.sw-lot-days span {
+  color: var(--dz-text-2);
+}
+.sw-lot-days .is-over {
+  color: hsl(var(--destructive));
+}
+.sw-plan-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+}
+.sw-plan-head > .sw-btn,
+.sw-plan-month {
+  margin-left: auto;
+}
+.sw-plan-month {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.74rem;
+  color: var(--dz-text-2);
+}
+.sw-week {
+  margin-top: 0.5rem;
+  border: 1px solid var(--dz-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.sw-week-head,
+.sw-week-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.sw-week-head {
+  background: hsl(var(--foreground) / 0.02);
+  border-bottom: 1px solid var(--dz-line);
+}
+.sw-week-head span {
+  padding: 0.4rem;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.18em;
+  color: var(--dz-text-2);
+}
+.sw-day {
+  min-height: 4rem;
+  padding: 0.4rem;
+  border-right: 1px solid var(--dz-line);
+}
+.sw-day:last-child {
+  border-right: 0;
+}
+.sw-day.is-today {
+  background: hsl(var(--primary) / 0.07);
+}
+.sw-day em {
+  display: block;
+  font-style: normal;
+  font-size: 0.62rem;
+  color: var(--dz-text-2);
+  text-align: right;
+}
+.sw-day.is-today em {
+  color: var(--fg);
+}
+.sw-day-dots {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.3rem;
+}
+.sw-day-dots i {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+}
+.sw-day-dots .is-info {
+  background: hsl(var(--info) / 0.18);
+}
+.sw-day-dots .is-brand {
+  background: hsl(var(--primary) / 0.16);
+}
+.sw-day-dots .is-success {
+  background: hsl(var(--success) / 0.18);
+}
+.sw-day-dots .is-warning {
+  background: hsl(var(--warning) / 0.18);
+}
+.sw-day-dots .is-danger {
+  background: hsl(var(--destructive) / 0.2);
+}
+.sw-day-bar {
+  display: block;
+  height: 2px;
+  margin-top: 0.45rem;
+}
+.sw-day-bar.is-info {
+  background: hsl(var(--info));
+}
+.sw-day-bar.is-brand {
+  background: var(--brand);
+}
+.sw-day-bar.is-success {
+  background: hsl(var(--success));
+}
+.sw-day-bar.is-warning {
+  background: hsl(var(--warning));
+}
+.sw-day-bar.is-danger {
+  background: var(--dz-danger);
+}
+.sw-tasks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+.sw .sw-tasks .sw-card {
+  width: min(100%, 17rem);
+}
+/* the task not yet added keeps its room (see PlanningMock) */
+.sw .sw-tasks .sw-task.is-pending {
+  visibility: hidden;
+}
+.sw .sw-tasks .sw-card {
+  flex-direction: row;
+  align-items: center;
+  padding: 0.7rem 0.75rem;
+  transition: opacity 0.5s ease, border-color 0.5s ease;
+}
+.sw .sw-tasks .sw-task.is-done {
+  opacity: 0.55;
+}
+.sw .sw-tasks .sw-task.is-done .sw-row-text em {
+  text-decoration: line-through;
+  text-decoration-color: var(--dz-text-2);
+}
+.sw .sw-tasks .sw-task.is-fresh {
+  border-color: var(--brand-dim);
+  animation: sw-rise 0.5s ease both;
+}
+.sw-row-icon.is-brand {
+  color: var(--brand);
+  background: hsl(var(--primary) / 0.14);
+}
+.sw-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-left: auto;
+  border: 1px solid var(--dz-line-strong);
+  border-radius: 50%;
+  color: var(--bg);
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+.sw-check svg {
+  width: 11px;
+  height: 11px;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-pop, ease);
+}
+.sw-check.is-on {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+.sw-check.is-on svg {
+  opacity: 1;
+  transform: scale(1);
+}
+.sw-day-dots .is-fresh {
+  animation: sw-pop 0.45s var(--ease-pop, ease) both;
+}
+@keyframes sw-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+.sw .sw-btn.is-pressed {
+  background: hsl(var(--primary) / 0.14);
+  border-color: var(--brand-dim);
+}
+
+/* ── React Flow ── */
+.sw-flow-frame {
+  position: relative;
+  border-top: 1px solid var(--dz-line);
+}
+.sw-flow {
+  width: 100%;
+  height: clamp(300px, 44vh, 420px);
+  /* a picture of the editor, not the editor: the pointer goes through it, so
+     the page scrolls over it and nothing pans, zooms or drags */
+  pointer-events: none;
+}
+.sw-flow-lots {
+  height: clamp(320px, 42vh, 400px);
+}
+.sw-flow .react-flow.dark {
+  --xy-background-color-default: transparent;
+  --xy-background-pattern-dots-color-default: hsl(var(--foreground) / 0.12);
+  --xy-edge-stroke-default: hsl(var(--foreground) / 0.28);
+  --xy-edge-stroke-width-default: 1.2;
+  --xy-attribution-background-color-default: hsl(var(--background) / 0.6);
+  font-family: var(--body);
+}
+.sw-flow .react-flow__attribution a {
+  color: var(--dz-text-2);
+  font-size: 9px;
+}
+.sw-flow-lots .react-flow__handle {
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+}
+.sw-flow .react-flow__pane {
+  touch-action: pan-y;
+  cursor: default;
+}
+.sw-flow .react-flow__edge-textbg {
+  fill: var(--dz-stage);
+}
+.sw-memory {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.9rem;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+  width: 8rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--dz-line);
+  border-radius: var(--radius);
+  background: hsl(var(--background) / 0.85);
+}
+.sw-memory small {
+  font-size: 0.62rem;
+  color: var(--dz-text-2);
+  white-space: nowrap;
+}
+
+/* the agent's pane and the tree, at one height so the tab switch does not jump */
+.sw-flow-frame-fixed {
+  height: clamp(300px, 44vh, 420px);
+}
+.sw-flow-frame-fixed .sw-flow {
+  height: 100%;
+}
+.sw-agent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  height: 100%;
+  padding: 1.2rem 1.4rem;
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.6;
+}
+.sw-agent-user {
+  max-width: 78%;
+  min-height: 2.6rem;
+}
+.sw-caret {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--brand-bright);
+  animation: sw-caret 0.9s steps(2) infinite;
+}
+@keyframes sw-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.sw-agent-think {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-self: flex-start;
+  padding: 0.85rem 1rem;
+}
+.sw-agent-think i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+  animation: sw-think 1.1s ease-in-out infinite;
+}
+.sw-agent-think i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.sw-agent-think i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes sw-think {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+.sw-agent-reply {
+  align-self: flex-start;
+  max-width: 82%;
+  animation: sw-rise 0.45s ease both;
+}
+@keyframes sw-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+/* the tree the agent built appears node by node — animated on the node's
+   own surface, never on .react-flow__node, whose transform is its position */
+.sw-flow-rules .react-flow__node > .af-node {
+  animation: sw-rise 0.5s ease both;
+}
+.sw-flow-rules .react-flow__node:nth-child(2) > .af-node { animation-delay: 0.12s; }
+.sw-flow-rules .react-flow__node:nth-child(3) > .af-node { animation-delay: 0.24s; }
+.sw-flow-rules .react-flow__node:nth-child(4) > .af-node { animation-delay: 0.36s; }
+.sw-flow-rules .react-flow__node:nth-child(5) > .af-node { animation-delay: 0.48s; }
+.sw-flow-rules .react-flow__node:nth-child(6) > .af-node { animation-delay: 0.6s; }
+.sw-flow-rules .react-flow__node:nth-child(7) > .af-node { animation-delay: 0.72s; }
+.sw-flow-rules .react-flow__edges {
+  animation: sw-fade 0.6s ease 0.7s both;
+}
+@keyframes sw-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.sw-lot {
+  width: 220px;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--brand);
+  border-radius: var(--radius);
+  background: var(--dz-panel);
+  box-shadow: 0 0 18px hsl(var(--primary) / 0.12);
+  font-size: 14px;
+}
+.sw-lot:not(.sw-lot-child) {
+  border-color: var(--dz-line-strong);
+  box-shadow: none;
+}
+.sw-lot-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.sw-lot-head em {
+  font-style: normal;
+  font-size: 0.86rem;
+}
+.sw-lot-head span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+  font-size: 0.6rem;
+  color: var(--dz-text-2);
+}
+.sw-lot-head .sw-dot {
+  width: 0.35rem;
+  height: 0.35rem;
+}
+.sw-lot-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.35rem;
+  font-size: 0.7rem;
+}
+.sw-lot-row:first-of-type {
+  margin-top: 0.7rem;
+}
+.sw-lot-row span {
+  color: var(--dz-text-2);
+}
+.sw-lot-row em {
+  font-style: normal;
+}
+
+/* ── traceability: the lot's report. The frame, bars, tiles and timeline are
+   the shared report parts (src/ui/report); this is only the two-column body ── */
+.sw-trace-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+.sw-trace-gen {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--dz-line);
+}
+.sw-trace-gen > .rep-side-label,
+.sw-trace-rec > .rep-side-label {
+  padding: 0.9rem 1.1rem 0;
+}
+.sw-trace-gen .sw-flow-frame {
+  flex: 1;
+  margin-top: 0.7rem;
+}
+.sw-trace-rec {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 1rem;
+}
+.sw-trace-rec .sw-chart-box,
+.sw-trace-rec .sw-legend {
+  padding: 0 1.1rem;
+}
+.sw-trace-envstats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.6rem 1.1rem 0;
+}
+.sw-trace-envstat {
+  flex: 1;
+  gap: 0.8rem;
+  justify-content: flex-start;
+  align-items: flex-end;
+  min-width: 14rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--dz-line);
+  border-radius: var(--radius);
+  background: hsl(var(--foreground) / 0.02);
+}
+.sw-trace-envname {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.4rem;
+  margin-right: auto;
+  font-size: 0.66rem;
+  color: var(--dz-text-2);
+  white-space: nowrap;
+}
+.sw-trace-envname i {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+}
+.sw-trace-rec .sw-chart-box {
+  margin-top: 0.6rem;
+}
+
+/* ── MCP chat ── */
+.sw .sw-chat {
+  border-color: var(--brand-dim);
+  border-radius: 0;
+  background: var(--dialog);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+.sw-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--brand-faint);
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.22em;
+  color: var(--brand);
+}
+.sw-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-bright);
+  box-shadow: var(--glow-dot);
+  animation: sw-live 1.6s ease-in-out infinite;
+}
+@keyframes sw-live {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.sw-chat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.1rem;
+  font-size: 0.86rem;
+  font-weight: 300;
+  line-height: 1.6;
+}
+.sw-msg-user {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 0.6rem 0.8rem;
+  background: hsl(var(--foreground) / 0.05);
+  border: 1px solid var(--dz-line);
+  border-radius: var(--radius);
+}
+.sw-msg-agent {
+  max-width: 92%;
+  padding: 0.7rem 0.85rem;
+  border-left: 1px solid var(--brand);
+  background: hsl(var(--primary) / 0.06);
+}
+.sw-accent {
+  color: var(--brand-bright);
+}
+.sw-chat-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+.sw .sw-tool {
+  padding: 0.22rem 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  border-color: var(--brand-faint);
+  border-radius: 999px;
+}
+.sw-chat-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+/* ── tablets ── */
+@media (max-width: 1200px) {
+  .sw-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sw-widgets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sw .sw-w-3,
+  .sw .sw-w-4 {
+    grid-column: span 2;
+  }
+}
+
+/* ── one column ──
+   The cluster stays the desktop one, pinned edge to edge at the bottom on an
+   opaque ground (so the copy slides under it and disappears, nothing of it
+   showing at the sides); the scene is a fixed 640px frame scaled to the
+   column, and the beats follow close together, ending with room for the pin.
+   These override hardware.css's one-column .hw-pin/.hw-beats rules (height:
+   auto, padding), so they carry the stage in the selector: the two files
+   are separate chunks and which one lands last in the cascade depends on
+   load order — direct on /software, WebKit resolved them the other way
+   round and the pin had no height. */
+@media (max-width: 960px) {
+  .sw-stage {
+    --sw-pin: max(240px, 32dvh);
+  }
+  .sw-stage .sw-pin {
+    z-index: 3;
+    height: var(--sw-pin);
+    margin: 0 -1.25rem;
+    padding: 0 0 env(safe-area-inset-bottom);
+    overflow: hidden;
+    background: var(--hw-dots) 0 0 / 28px 28px, var(--bg);
+    border-top: 1px solid var(--brand-faint);
+    /* the copy fades out before it reaches the ground (a shadow, so the clip keeps it) */
+    box-shadow: 0 -1.2rem 1.6rem var(--bg);
+  }
+  .sw-scene {
+    position: absolute;
+    top: 0.6rem;
+    bottom: calc(0.6rem + env(safe-area-inset-bottom));
+    left: 50%;
+    width: 640px;
+    max-width: none;
+    height: auto;
+    margin: 0 0 0 -320px;
+    perspective: 1200px;
+    perspective-origin: 50% 45%;
+  }
+  .sw-stage .sw-beats {
+    padding-bottom: calc(var(--sw-pin) + 2rem);
+  }
+  .sw-glow {
+    z-index: 0;
+  }
+  /* the first look is the cluster itself: the cards start nearer, brighter */
+  .sw-fc {
+    opacity: calc(0.86 + var(--ai) * 0.14);
+  }
+  .sw-fc-window {
+    --z0: -200px;
+    width: 380px;
+    height: 250px;
+    margin: -125px 0 0 -190px;
+  }
+  .sw-fc-ana {
+    --z0: -120px;
+    --x0: -40px;
+    left: 10%;
+    width: 240px;
+  }
+  .sw-fc-alarm {
+    --z0: -90px;
+    --x0: 40px;
+    right: 10%;
+    width: 220px;
+  }
+  .sw-fc-rule {
+    --z0: -150px;
+    --x0: -30px;
+    left: 12%;
+    width: 300px;
+  }
+  .sw-fc-trace {
+    --z0: -180px;
+    --x0: 30px;
+    right: 10%;
+    width: 210px;
+  }
+  .sw-fc-agent {
+    --z0: -240px;
+    --x0: 40px;
+    right: 12%;
+    width: 200px;
+  }
+  /* the beats read as one column of copy, no screen-high gaps */
+  .sw-beats .hw-beat,
+  .sw-beats .hw-beat.sw-hero {
+    min-height: 0;
+    padding: 2rem 0;
+  }
+  .sw-beats .hw-beat.sw-hero {
+    padding-top: 2.4rem;
+  }
+  .sw-trace-body {
+    grid-template-columns: 1fr;
+  }
+  .sw-trace-gen {
+    border-right: 0;
+    border-bottom: 1px solid var(--dz-line);
+  }
+}
+
+@media (max-width: 600px) {
+  .sw-grid,
+  .sw-widgets {
+    grid-template-columns: 1fr;
+  }
+  .sw .sw-w-2,
+  .sw .sw-w-3,
+  .sw .sw-w-4 {
+    grid-column: auto;
+  }
+  /* the panel keeps six widgets on a phone */
+  .sw .sw-hide-m {
+    display: none;
+  }
+  /* the lots: one row, one and a bit visible, scrolling sideways */
+  .sw-lots {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0.6rem -1.1rem 0;
+    padding: 0 1.1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 1.1rem;
+    scrollbar-width: none;
+  }
+  .sw-lots::-webkit-scrollbar {
+    display: none;
+  }
+  .sw .sw-lots .sw-card {
+    flex: 0 0 80%;
+    scroll-snap-align: start;
+  }
+  /* the event chips: one row, scrolling sideways */
+  .sw-pills {
+    flex-wrap: nowrap;
+    margin-left: -1.1rem;
+    margin-right: -1.1rem;
+    padding: 0 1.1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sw-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .sw .sw-pill {
+    flex: none;
+  }
+  .sw-gantt-names {
+    width: 6rem;
+  }
+  .sw-gantt-names small {
+    display: none;
+  }
+  /* on a phone the cards never overlap: the deck shows the beat's card
+     alone, centred; the ones already read wait off-screen left, the ones
+     to come off-screen right, and each slides in when its beat arrives */
+  .sw-scene {
+    left: 0;
+    right: 0;
+    width: auto;
+    margin: 0;
+    perspective: none;
+  }
+  .sw-cards {
+    transform: none;
+  }
+  .sw-fc,
+  .sw-fc-window,
+  .sw-fc-ana,
+  .sw-fc-alarm,
+  .sw-fc-rule,
+  .sw-fc-trace,
+  .sw-fc-agent {
+    --off: 0vw;
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: 88%;
+    max-width: 24rem;
+    height: auto;
+    margin: 0;
+    opacity: 1;
+    transform: translate(-50%, -50%) translateX(var(--off));
+    transition: transform 0.7s var(--ease-pop, cubic-bezier(0.2, 0.8, 0.3, 1));
+  }
+  .sw-fc.is-left {
+    --off: -120vw;
+  }
+  .sw-fc.is-right {
+    --off: 120vw;
+  }
+  .sw-fc-in,
+  .sw-fc.is-back .sw-fc-in,
+  .sw-fc.is-front .sw-fc-in {
+    transform: none;
+    filter: none;
+  }
+  /* the window keeps the desktop layout — outputs and events included — zoomed to the column */
+  .sw-fc-window {
+    width: auto;
+    max-width: none;
+  }
+  .sw-fc-window .sw-fc-bob {
+    width: 560px;
+    height: 280px;
+    zoom: var(--wz, 0.66);
+  }
+  .sw-fc-ana .sw-fc-bob,
+  .sw-fc-alarm .sw-fc-bob,
+  .sw-fc-rule .sw-fc-bob,
+  .sw-fc-trace .sw-fc-bob,
+  .sw-fc-agent .sw-fc-bob {
+    width: 100%;
+  }
+  .sw-chain {
+    grid-template-columns: auto 1fr auto 1fr auto 1fr auto;
+  }
+}
+
+/* ── no entry animations on /software ──
+   The sections below the stage are heavy subtrees (echarts canvases, a React
+   Flow viewport, the dashboard grid). Fading each one in on a transform +
+   opacity transition promotes it to its own compositor layer mid-scroll, and
+   this is the one page that blanked while scrolling. The copy is simply there. */
+.sw [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* ── the mocks are pictures ──
+   Every app screen on this page is an illustration: nothing in it answers a
+   pointer, takes focus, selects, or scrolls on its own. `inert` on the wrapper
+   keeps the keyboard and assistive tech out; these rules keep the pointer out
+   (no hover states, no cursor changes) and leave the wheel to the page. */
+.sw-still,
+.sw-still * {
+  pointer-events: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default !important;
+  touch-action: pan-y;
+  scroll-snap-type: none !important;
+}
+.sw-still .sw-lots,
+.sw-still .sw-pills {
+  overflow: clip;
+}

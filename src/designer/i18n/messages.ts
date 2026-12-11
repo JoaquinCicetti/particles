@@ -60,6 +60,7 @@ export const D = defineMessages({
 
   // object palette (one filterable list, no steps)
   addTitle: { id: 'dz.add.title', defaultMessage: 'Agregar al diseño' },
+  panelToggle: { id: 'dz.panel.toggle', defaultMessage: 'Mostrar u ocultar el panel' },
   inRoom: { id: 'dz.add.inRoom', defaultMessage: 'En el diseño' },
   searchPh: { id: 'dz.add.searchPh', defaultMessage: 'Buscar…' },
   noMatches: { id: 'dz.add.noMatches', defaultMessage: 'Nada coincide con la búsqueda.' },
@@ -216,6 +217,21 @@ export const D = defineMessages({
   kbDelete: { id: 'dz.kb.delete', defaultMessage: 'Eliminar' },
   kbUndo: { id: 'dz.kb.undo', defaultMessage: 'Deshacer / rehacer' },
   kbDeselect: { id: 'dz.kb.deselect', defaultMessage: 'Deseleccionar' },
+  typeTank: { id: 'dz.type.tank', defaultMessage: 'Tanque' },
+  typePump: { id: 'dz.type.pump', defaultMessage: 'Bomba' },
+  typePipe: { id: 'dz.type.pipe', defaultMessage: 'Cañería' },
+  elevation: { id: 'dz.insp.elevation', defaultMessage: 'Elevación' },
+  elevationHint: { id: 'dz.insp.elevationHint', defaultMessage: 'Para apoyarlo sobre una mesa, un estante u otro equipo.' },
+  restOnBelow: { id: 'dz.insp.restOnBelow', defaultMessage: 'Apoyar sobre lo de abajo' },
+  multiTitle: { id: 'dz.insp.multiTitle', defaultMessage: '{n} elementos' },
+  multiHint: { id: 'dz.insp.multiHint', defaultMessage: 'Arrastrá cualquiera para mover el grupo. Shift + clic suma o quita elementos.' },
+  multiToggle: { id: 'dz.view.multi', defaultMessage: 'Selección múltiple' },
+  outside: { id: 'dz.room.outside', defaultMessage: 'Exterior' },
+  kbAddSelect: { id: 'dz.kb.addSelect', defaultMessage: 'Sumar o quitar de la selección' },
+  kbSelectAll: { id: 'dz.kb.selectAll', defaultMessage: 'Seleccionar todo' },
+  kbMarquee: { id: 'dz.kb.marquee', defaultMessage: 'Seleccionar un área en el plano' },
+  clickKey: { id: 'dz.kb.click', defaultMessage: 'clic' },
+  dragKey: { id: 'dz.kb.drag', defaultMessage: 'arrastrar' },
 
   // summary
   summary: { id: 'dz.sum.title', defaultMessage: 'Resumen para cotizar' },
@@ -243,6 +259,18 @@ export const D = defineMessages({
     id: 'dz.view.hint3d',
     defaultMessage: 'Arrastrá un elemento para moverlo · Arrastrá el fondo para girar · Rueda para zoom',
   },
+  airflow: { id: 'dz.view.airflow', defaultMessage: 'Simular el flujo de aire' },
+  airflowNote: { id: 'dz.view.airflowNote', defaultMessage: 'Flujo de aire ilustrativo, no es un cálculo' },
+  airflowNone: { id: 'dz.view.airflowNone', defaultMessage: 'Agregá equipos que muevan aire para ver el flujo' },
+  flowCool: { id: 'dz.flow.cool', defaultMessage: 'Aire frío' },
+  flowWarm: { id: 'dz.flow.warm', defaultMessage: 'Aire caliente' },
+  flowAir: { id: 'dz.flow.air', defaultMessage: 'Aire en movimiento' },
+  flowMist: { id: 'dz.flow.mist', defaultMessage: 'Humedad' },
+  flowGrain: { id: 'dz.flow.grain', defaultMessage: 'Aireación del grano' },
+  airPower: { id: 'dz.flow.power', defaultMessage: 'Potencia' },
+  airSpread: { id: 'dz.flow.spread', defaultMessage: 'Dispersión' },
+  airflowGroup: { id: 'dz.insp.airflow', defaultMessage: 'Flujo de aire' },
+  airTuneHint: { id: 'dz.flow.tuneHint', defaultMessage: 'Elegí un equipo para ajustar su potencia y dispersión.' },
   hintPlan: { id: 'dz.view.hintPlan', defaultMessage: 'Arrastrá los elementos · Rueda para zoom · Arrastrá el fondo para desplazar' },
 
   // import errors

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
+import type { NavigateFunction } from 'react-router'
 import { whatsappUrl } from '../lib/contact'
-import { navigate } from '../lib/route'
 import { D } from './i18n/messages'
 import { EXTRA_SPECS, ITEM_SPECS, SENSOR_SPECS } from './model/catalog'
 import { downloadDesign, readDesignFile } from './model/io'
@@ -15,7 +15,7 @@ import { getActiveDesign, useDesigner, useUi } from './store'
  * plant dropped on the grow-room page takes you to the silo page — and
  * anything else shows why and loads nothing.
  */
-export async function openDesignFile(file: File, intl: IntlShape) {
+export async function openDesignFile(file: File, intl: IntlShape, navigate: NavigateFunction) {
   const res = await readDesignFile(file)
   const ui = useUi.getState()
   if (!res.ok) {

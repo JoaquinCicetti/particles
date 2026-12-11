@@ -24,9 +24,19 @@ export function setSection(id: string | null) {
   scrollState.section = id
   // The hash follows the section you are actually looking at, INCLUDING back
   // to nothing: scrolling up out of the solutions used to leave a stale
-  // #cultivo in the bar forever.
-  history.replaceState(null, '', id ? `#${id}` : bareUrl())
+  // #growing in the bar forever.
+  history.replaceState(history.state, '', id ? `#${id}` : bareUrl())
   window.dispatchEvent(new CustomEvent(SECTION_EVENT, { detail: id }))
+}
+
+/**
+ * Forget the active section without touching the URL — for a page leaving:
+ * by then the address bar already shows the next page, hash and all.
+ */
+export function clearSection() {
+  if (scrollState.section === null) return
+  scrollState.section = null
+  window.dispatchEvent(new CustomEvent(SECTION_EVENT, { detail: null }))
 }
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
@@ -48,7 +58,7 @@ export function bindScroll(track: HTMLElement | null) {
   // windows all assume scroll 0 — so a reload after clicking an anchor must
   // not land mid-story. setSection re-adds the hash as you travel.
   const hadHash = !!location.hash
-  if (hadHash) history.replaceState(null, '', bareUrl())
+  if (hadHash) history.replaceState(history.state, '', bareUrl())
   window.scrollTo(0, 0)
 
   // Clearing the hash is not enough on a cold load: the browser schedules its
@@ -109,5 +119,5 @@ export function scrollToSection(id: string) {
     snapNext = true
     window.scrollTo({ top: y, behavior: 'instant' })
   }
-  history.replaceState(null, '', id === 'top' ? location.pathname : `#${id}`)
+  history.replaceState(history.state, '', id === 'top' ? location.pathname : `#${id}`)
 }
